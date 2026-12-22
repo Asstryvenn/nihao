@@ -1,0 +1,59 @@
+/* Заменители Supabase, Resend и Telegram для проверки без ключей */
+import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
+export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [] };
+export const mails = [], tgs = [];
+export const flags = { mailFail: 0, tg403: 0 };
+const DEF = {
+  profiles: () => ({ name: '', data: {}, email_verified: false, telegram_chat_id: null, telegram_username: null, notify_email: true, notify_telegram: true, notify_plan: false, two_factor_enabled: true }),
+  otp_codes: () => ({ id: randomUUID(), attempts: 0, used_at: null, created_at: new Date().toISOString() }),
+};
+const PK = { profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'] };
+const val = v => (v === 'null' ? null : v === 'true' ? true : v === 'false' ? false : v);
+const pass = (r, q) => [...q].every(([k, v]) => {
+  if (['select', 'order', 'limit', 'on_conflict', 'columns'].includes(k)) return true;
+  const i = v.indexOf('.'), op = v.slice(0, i), x = v.slice(i + 1), a = r[k];
+  if (op === 'eq') return String(a) === x;
+  if (op === 'is') return a === val(x);
+  if (op === 'gt') return a != null && String(a) > x;
+  if (op === 'gte') return a != null && String(a) >= x;
+  if (op === 'in') return x.slice(1, -1).split(',').map(s => s.replace(/"/g, '')).includes(String(a));
+  throw Error('op ' + op);
+});
+export const start = port => new Promise(res => {
+  const s = createServer(async (req, rs) => {
+    let t = ''; for await (const c of req) t += c;
+    const b = t ? JSON.parse(t) : null, u = new URL(req.url, 'http://x'), out = (o, c = 200) => { rs.writeHead(c, { 'content-type': 'application/json' }); rs.end(o === undefined ? '' : JSON.stringify(o)); }, p = u.pathname;
+    try {
+      if (p === '/emails') { if (flags.mailFail) return out({ message: 'no' }, 500); mails.push(b); return out({ id: '1' }); }
+      if (p.startsWith('/bot')) { if (flags.tg403) return out({ ok: false, error_code: 403, description: 'blocked' }, 403); tgs.push(b); return out({ ok: true, result: {} }); }
+      if (p === '/auth/v1/admin/users') { if (T.users.some(x => x.email === b.email)) return out({ msg: 'exists' }, 422); const x = { id: randomUUID(), email: b.email, password: b.password }; T.users.push(x); return out({ id: x.id, email: x.email }); }
+      const m = p.match(/^\/auth\/v1\/admin\/users\/(.+)/);
+      if (m) { const x = T.users.find(x => x.id === m[1]); if (req.method === 'DELETE') { T.users.splice(T.users.indexOf(x), 1); for (const k in PK) T[k] = T[k].filter(r => (r.user_id ?? r.id) !== m[1]); return out({}); } Object.assign(x, b); return out({ id: x.id, email: x.email }); }
+      if (p === '/auth/v1/token') { const x = T.users.find(x => x.email === b.email && x.password === b.password); return x ? out({ access_token: 'a.b.c', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, user: { id: x.id, email: x.email } }) : out({ error_code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400); }
+      if (p === '/rest/v1/rpc/use_otp') {
+        const r = T.otp_codes.filter(x => x.user_id === b.p_user && x.purpose === b.p_purpose && !x.used_at).at(-1);
+        if (!r) return out('none'); if (new Date(r.expires_at) < new Date()) return out('expired'); if (r.attempts >= 5) return out('locked');
+        if (r.code_hash === b.p_hash) { r.used_at = 'x'; return out('ok'); } r.attempts++; return out(r.attempts >= 5 ? 'locked' : 'wrong');
+      }
+      const k = p.replace('/rest/v1/', ''), q = u.searchParams, pref = req.headers.prefer || '', one = (req.headers.accept || '').includes('vnd.pgrst.object');
+      if (!T[k]) return out({ message: 'нет таблицы ' + k }, 404);
+      const give = a => (one ? (a.length === 1 ? out(a[0]) : out({ code: 'PGRST116', message: 'rows', details: `The result contains ${a.length} rows` }, 406)) : out(a));
+      if (req.method === 'GET') {
+        let a = T[k].filter(r => pass(r, q)); const o = q.get('order')?.split('.');
+        if (o) a = [...a].sort((x, y) => (x[o[0]] < y[o[0]] ? -1 : 1) * (o[1] === 'desc' ? -1 : 1));
+        if (q.get('limit')) a = a.slice(0, +q.get('limit'));
+        if (q.get('select')?.includes('plan:data')) a = a.map(r => ({ ...r, plan: r.data.planLine ?? null }));
+        return give(a);
+      }
+      if (req.method === 'POST') {
+        const up = pref.includes('merge-duplicates'), a = [];
+        for (const r of [b].flat()) { const e = T[k].find(x => PK[k].every(c => x[c] === r[c]) && PK[k].every(c => r[c] !== undefined)); if (e && !up) return out({ code: '23505', message: 'duplicate' }, 409); if (e) { Object.assign(e, r); a.push(e); } else { const n = { ...(DEF[k]?.() || {}), ...r }; T[k].push(n); a.push(n); } }
+        return pref.includes('return=representation') ? give(a) : out(undefined, 201);
+      }
+      const hit = T[k].filter(r => pass(r, q));
+      if (req.method === 'PATCH') hit.forEach(r => Object.assign(r, b)); else T[k] = T[k].filter(r => !hit.includes(r));
+      return pref.includes('return=representation') ? give(hit) : (rs.writeHead(204), rs.end());
+    } catch (e) { console.error(e); out({ message: String(e) }, 500); }
+  }).listen(port, '127.0.0.1', () => res(s));
+});

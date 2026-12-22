@@ -1,0 +1,50 @@
+/* npm run build && npm test: вся серверная часть на заменителях, настоящие ключи не нужны */
+import { spawn } from 'node:child_process';
+import { start, T, mails, tgs, flags } from './fake.mjs';
+const FP = 8931, P = 8932, B = `http://127.0.0.1:${P}`, F = `http://127.0.0.1:${FP}`;
+const env = { ...process.env, NODE_ENV: 'production', INSECURE_COOKIES: '1', MAIL_GAP_MS: '0', NEXT_PUBLIC_SITE_URL: 'https://nihao.test', SUPABASE_URL: F, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', SESSION_SECRET: 'test-session', RESEND_API_KEY: 'r', RESEND_URL: F, EMAIL_FROM: 'Nihao <no-reply@nihao.test>', TELEGRAM_URL: F, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_BOT_USERNAME: 'nihao_test_bot', TELEGRAM_WEBHOOK_SECRET: 'hook', CRON_SECRET: 'cron' };
+const fake = await start(FP), app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(P)], { env, stdio: ['ignore', 'ignore', 'pipe'] });
+let errs = ''; app.stderr.on('data', d => (errs += d));
+for (let i = 0; i < 80; i++) { try { if ((await fetch(B + '/api/health')).ok) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
+let n = 0, bad = 0; const t = (name, c, x = '') => { n++; if (!c) { bad++; console.log('НЕ ТАК:', name, x); } };
+class C { jar = {}; async f(m, u, b, h = {}) { const r = await fetch(B + '/api' + u, { method: m, headers: { 'content-type': 'application/json', cookie: Object.entries(this.jar).map(x => x.join('=')).join('; '), ...h }, body: b && JSON.stringify(b) }); for (const c of r.headers.getSetCookie()) { const [k, v] = c.split(';')[0].split('='); /Max-Age=0|1970/.test(c) || !v ? delete this.jar[k] : (this.jar[k] = v); } return { s: r.status, ...(await r.json().catch(() => ({}))) }; } }
+const code = () => mails.at(-1).subject.slice(0, 6), old = () => T.otp_codes.forEach(x => (x.created_at = new Date(Date.now() - 61e3).toISOString()));
+const iso = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+try {
+  const home = await (await fetch(B + '/')).text(); t('сайт открывается', home.includes('Nihao')); t('сервер включён в сайте', (await (await fetch(B + '/js/content.js')).text()).includes("api:'/api'"));
+  const a = new C(); let r;
+  t('без входа 401', (await a.f('GET', '/me')).s === 401);
+  t('слабый пароль', (await a.f('POST', '/auth/register', { email: 'a@b.co', password: '123' })).s === 400);
+  t('чужой сайт', (await a.f('POST', '/auth/register', {}, { origin: 'https://evil.test' })).s === 403);
+  r = await a.f('POST', '/auth/register', { email: ' A@b.co ', password: 'Panda-2026', name: 'Тест' }); t('регистрация просит код', r.next === 'code', JSON.stringify(r));
+  t('письмо ушло', mails.length === 1 && mails[0].to[0] === 'a@b.co' && /^\d{6}$/.test(code())); t('код хранится хешем', !JSON.stringify(T.otp_codes).includes(code()));
+  t('до кода входа нет', (await a.f('GET', '/me')).s === 401);
+  r = await a.f('POST', '/auth/otp/send'); t('повтор раньше 60 с', r.s === 429 && r.wait > 0 && r.wait <= 60);
+  const wrong = code() === '000000' ? '111111' : '000000';
+  for (let i = 0; i < 4; i++) t('неверный код', (await a.f('POST', '/auth/otp/verify', { code: wrong })).state === 'wrong');
+  t('пятая попытка блокирует', (await a.f('POST', '/auth/otp/verify', { code: wrong })).state === 'locked'); t('верный после блокировки не проходит', (await a.f('POST', '/auth/otp/verify', { code: code() })).s === 429);
+  old(); t('новый код', (await a.f('POST', '/auth/otp/send')).s === 200); r = await a.f('POST', '/auth/otp/verify', { code: code() }); t('код принят', r.next === 'done', JSON.stringify(r));
+  r = await a.f('GET', '/me'); t('профиль', r.email === 'a@b.co' && r.name === 'Тест' && !r.telegram.on); t('код одноразовый', T.otp_codes.every(x => x.used_at));
+  t('занятая почта', (await new C().f('POST', '/auth/register', { email: 'a@b.co', password: 'Panda-2026' })).s === 409);
+  const b = new C(); t('чужой пароль', (await b.f('POST', '/auth/login', { email: 'a@b.co', password: 'nope' })).s === 401);
+  old(); t('вход просит код', (await b.f('POST', '/auth/login', { email: 'a@b.co', password: 'Panda-2026' })).next === 'code'); T.otp_codes.at(-1).expires_at = '2020-01-01T00:00:00Z'; t('старый код', (await b.f('POST', '/auth/otp/verify', { code: code() })).state === 'expired');
+  await a.f('PATCH', '/me', { two_factor_enabled: false, telegram_chat_id: 5, email_verified: false }); t('лишние поля не пишутся', T.profiles[0].telegram_chat_id === null && T.profiles[0].email_verified);
+  t('вход без кода, если выключил', (await b.f('POST', '/auth/login', { email: 'a@b.co', password: 'Panda-2026' })).next === 'done' && (await b.f('GET', '/me')).s === 200);
+  const f = new C(); f.jar.nihao_s = a.jar.nihao_s.slice(0, -3) + 'abc'; t('подделка cookie', (await f.f('GET', '/me')).s === 401); f.jar.nihao_s = seal(); function seal() { return a.jar.nihao_pre || 'x.y'; } t('чужой вид cookie', (await f.f('GET', '/me')).s === 401);
+  old(); const c = new C(); r = await c.f('POST', '/auth/reset', { email: 'a@b.co' }); const r2 = await new C().f('POST', '/auth/reset', { email: 'no@b.co' }); t('сброс не выдаёт аккаунты', JSON.stringify(r) === JSON.stringify(r2));
+  t('пароль до кода нельзя', (await c.f('POST', '/auth/password', { password: 'New-panda-1' })).s === 401); t('код сброса', (await c.f('POST', '/auth/otp/verify', { code: code() })).next === 'password'); t('новый пароль', (await c.f('POST', '/auth/password', { password: 'New-panda-1' })).next === 'done'); t('старый пароль не подходит', (await b.f('POST', '/auth/login', { email: 'a@b.co', password: 'Panda-2026' })).s === 401);
+  const hook = (text, id = 77, sec = 'hook') => fetch(B + '/api/telegram/webhook', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': sec, 'content-type': 'application/json' }, body: JSON.stringify({ message: { text, chat: { id, type: 'private' }, from: { username: 'panda' } } }) });
+  r = await a.f('POST', '/telegram/link'); const tok = r.url.split('start=')[1]; t('ссылка на бота', r.url.startsWith('https://t.me/nihao_test_bot?start=') && tok.length === 32); t('токен хранится хешем', !JSON.stringify(T.telegram_links).includes(tok));
+  t('чужой webhook', (await hook('/start ' + tok, 77, 'bad')).status === 401 && !T.profiles[0].telegram_chat_id);
+  await hook('/start ' + tok); t('привязка', T.profiles[0].telegram_chat_id === 77 && tgs.at(-1).text.includes('подключён')); await hook('/start ' + tok, 88); t('токен одноразовый', T.profiles[0].telegram_chat_id === 77 && tgs.at(-1).text.includes('устарела')); t('статус в профиле', (await a.f('GET', '/me')).telegram.username === 'panda'); t('тестовое сообщение', (await a.f('POST', '/telegram/test')).ok && tgs.at(-1).chat_id === 77);
+  r = await a.f('PUT', '/saved', { list: [{ id: 'thu', name: 'Цинхуа <b>', deadline: iso(7), category: 'Грант CSC', missing: ['Паспорт'] }, { id: 'pku', name: 'PKU', deadline: iso(61) }, { id: 'old', name: 'Old', deadline: iso(-1) }, { id: 'z', name: 'Z', deadline: iso(1) }, { id: 'bad', name: 'Bad', deadline: 'завтра' }] }); t('вузы сохранены', r.saved === 5);
+  await a.f('PATCH', '/me', { notify_plan: true, data: { planLine: '10 задач по физике' } });
+  const cron = s => fetch(B + '/api/cron/daily-deadlines', { headers: { authorization: 'Bearer ' + s } }); t('cron без ключа', (await cron('x')).status === 401);
+  const m0 = mails.length, g0 = tgs.length; r = await (await cron('cron')).json(); t('рассылка', r.email === 1 && r.telegram === 1 && !r.errors, JSON.stringify(r)); const M = mails.at(-1), G = tgs.at(-1).text;
+  t('в письме только 60 дней', M.html.includes('осталось 7 дней') && M.html.includes('остался 1 день') && !M.html.includes('PKU') && !M.html.includes('Old')); t('имя экранировано', M.html.includes('Цинхуа &lt;b&gt;') && G.includes('Цинхуа &lt;b&gt;')); t('документы, план и ссылка', G.includes('Паспорт') && G.includes('10 задач по физике') && G.includes('https://nihao.test/#vuz-thu')); t('ближайший первым', M.subject.startsWith('Z:')); t('важный срок выделен', G.includes('<b>ОСТАЛОСЬ 7 ДНЕЙ</b>'));
+  await cron('cron'); t('второй раз за день не шлёт', mails.length === m0 + 1 && tgs.length === g0 + 1);
+  T.notification_log.length = 0; flags.mailFail = 1; flags.tg403 = 1; r = await (await cron('cron')).json(); t('сбой почты виден', r.errors === 1 && !T.notification_log.some(x => x.channel === 'email')); t('блокировка бота отвязывает', T.profiles[0].telegram_chat_id === null); flags.mailFail = flags.tg403 = 0;
+  await a.f('PATCH', '/me', { notify_email: false }); T.notification_log.length = 0; const k = mails.length; await cron('cron'); t('письма выключаются', mails.length === k);
+  await b.f('POST', '/auth/logout'); t('выход', (await b.f('GET', '/me')).s === 401); await a.f('DELETE', '/me'); t('удаление аккаунта', !T.users.length && !T.profiles.length && (await a.f('GET', '/me')).s === 401);
+} catch (e) { bad++; console.error(e); } finally { app.kill(); fake.close(); }
+console.log(`Проверок ${n}, не прошло ${bad}`); if (bad) console.log(errs.slice(-3000)); process.exit(bad ? 1 : 0);

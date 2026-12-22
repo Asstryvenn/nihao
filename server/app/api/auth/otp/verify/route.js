@@ -1,0 +1,22 @@
+import { cookies } from 'next/headers';
+import { route, json, fail, body } from '@/lib/http.js';
+import { patch } from '@/lib/db.js';
+import { check } from '@/lib/otp.js';
+import { pre, setSession, seal } from '@/lib/session.js';
+
+const SAY = { wrong: 'Код не подходит', expired: 'Код устарел. Запроси новый', locked: 'Пять неверных попыток. Запроси новый код', none: 'Запроси новый код' };
+export const POST = route(async req => {
+  const s = await pre(), code = String((await body(req)).code || '');
+  if (!s) return fail('Время вышло. Начни вход заново', 401);
+  if (!/^\d{6}$/.test(code)) return fail('В коде 6 цифр');
+  const r = s.uid ? await check(s.uid, s.purpose, code) : 'wrong';
+  if (r !== 'ok') return fail(SAY[r] || SAY.wrong, r === 'locked' ? 429 : 400, { state: r });
+  if (s.purpose === 'reset') {
+    const c = await cookies();
+    c.set('nihao_pre', seal({ uid: s.uid, purpose: 'newpass', k: 'pre' }, 600), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' && !process.env.INSECURE_COOKIES, path: '/', maxAge: 600 });
+    return json({ next: 'password' });
+  }
+  if (s.purpose === 'signup') await patch(s.uid, { email_verified: true });
+  await setSession(s.uid);
+  return json({ next: 'done' });
+});
