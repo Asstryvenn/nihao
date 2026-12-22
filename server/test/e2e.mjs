@@ -1,8 +1,8 @@
 /* npm run build && npm test: вся серверная часть на заменителях, настоящие ключи не нужны */
 import { spawn } from 'node:child_process';
-import { start, T, mails, tgs, flags } from './fake.mjs';
+import { start, G as GG, T, mails, tgs, flags } from './fake.mjs';
 const FP = 8931, P = 8932, B = `http://127.0.0.1:${P}`, F = `http://127.0.0.1:${FP}`;
-const env = { ...process.env, NODE_ENV: 'production', INSECURE_COOKIES: '1', MAIL_GAP_MS: '0', NEXT_PUBLIC_SITE_URL: 'https://nihao.test', SUPABASE_URL: F, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', SESSION_SECRET: 'test-session', RESEND_API_KEY: 'r', RESEND_URL: F, EMAIL_FROM: 'Nihao <no-reply@nihao.test>', TELEGRAM_URL: F, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_BOT_USERNAME: 'nihao_test_bot', TELEGRAM_WEBHOOK_SECRET: 'hook', CRON_SECRET: 'cron' };
+const env = { ...process.env, NODE_ENV: 'production', INSECURE_COOKIES: '1', MAIL_GAP_MS: '0', NEXT_PUBLIC_SITE_URL: 'https://nihao.test', SUPABASE_URL: F, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', SESSION_SECRET: 'test-session', GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsec', GOOGLE_TOKEN_URL: F + '/token', RESEND_API_KEY: 'r', RESEND_URL: F, EMAIL_FROM: 'Nihao <no-reply@nihao.test>', TELEGRAM_URL: F, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_BOT_USERNAME: 'nihao_test_bot', TELEGRAM_WEBHOOK_SECRET: 'hook', CRON_SECRET: 'cron' };
 const fake = await start(FP), app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(P)], { env, stdio: ['ignore', 'ignore', 'pipe'] });
 let errs = ''; app.stderr.on('data', d => (errs += d));
 for (let i = 0; i < 80; i++) { try { if ((await fetch(B + '/api/health')).ok) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
@@ -11,7 +11,7 @@ class C { jar = {}; async f(m, u, b, h = {}) { const r = await fetch(B + '/api' 
 const code = () => mails.at(-1).subject.slice(0, 6), old = () => T.otp_codes.forEach(x => (x.created_at = new Date(Date.now() - 61e3).toISOString()));
 const iso = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 try {
-  const home = await (await fetch(B + '/')).text(); t('сайт открывается', home.includes('Nihao')); t('сервер включён в сайте', (await (await fetch(B + '/js/content.js')).text()).includes("api:'/api'"));
+  const home = await (await fetch(B + '/')).text(); t('сайт открывается', home.includes('Nihao')); t('защитные заголовки', (await fetch(B + '/')).headers.get('content-security-policy')?.includes('frame-ancestors')); t('сервер включён в сайте', (await (await fetch(B + '/js/content.js')).text()).includes("api:'/api'"));
   const a = new C(); let r;
   t('без входа 401', (await a.f('GET', '/me')).s === 401);
   t('слабый пароль', (await a.f('POST', '/auth/register', { email: 'a@b.co', password: '123' })).s === 400);
@@ -32,7 +32,7 @@ try {
   t('вход без кода, если выключил', (await b.f('POST', '/auth/login', { email: 'a@b.co', password: 'Panda-2026' })).next === 'done' && (await b.f('GET', '/me')).s === 200);
   const f = new C(); f.jar.nihao_s = a.jar.nihao_s.slice(0, -3) + 'abc'; t('подделка cookie', (await f.f('GET', '/me')).s === 401); f.jar.nihao_s = seal(); function seal() { return a.jar.nihao_pre || 'x.y'; } t('чужой вид cookie', (await f.f('GET', '/me')).s === 401);
   old(); const c = new C(); r = await c.f('POST', '/auth/reset', { email: 'a@b.co' }); const r2 = await new C().f('POST', '/auth/reset', { email: 'no@b.co' }); t('сброс не выдаёт аккаунты', JSON.stringify(r) === JSON.stringify(r2));
-  t('пароль до кода нельзя', (await c.f('POST', '/auth/password', { password: 'New-panda-1' })).s === 401); t('код сброса', (await c.f('POST', '/auth/otp/verify', { code: code() })).next === 'password'); t('новый пароль', (await c.f('POST', '/auth/password', { password: 'New-panda-1' })).next === 'done'); t('старый пароль не подходит', (await b.f('POST', '/auth/login', { email: 'a@b.co', password: 'Panda-2026' })).s === 401);
+  t('пароль до кода нельзя', (await c.f('POST', '/auth/password', { password: 'New-panda-1' })).s === 401); t('код сброса', (await c.f('POST', '/auth/otp/verify', { code: code() })).next === 'password'); t('новый пароль', (await c.f('POST', '/auth/password', { password: 'New-panda-1' })).next === 'done' && (await c.f('GET', '/me')).s === 200); t('старые входы закрыты', (await a.f('GET', '/me')).s === 401); a.jar = { ...c.jar }; b.jar = { ...c.jar }; t('старый пароль не подходит', (await b.f('POST', '/auth/login', { email: 'a@b.co', password: 'Panda-2026' })).s === 401);
   const hook = (text, id = 77, sec = 'hook') => fetch(B + '/api/telegram/webhook', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': sec, 'content-type': 'application/json' }, body: JSON.stringify({ message: { text, chat: { id, type: 'private' }, from: { username: 'panda' } } }) });
   r = await a.f('POST', '/telegram/link'); const tok = r.url.split('start=')[1]; t('ссылка на бота', r.url.startsWith('https://t.me/nihao_test_bot?start=') && tok.length === 32); t('токен хранится хешем', !JSON.stringify(T.telegram_links).includes(tok));
   t('чужой webhook', (await hook('/start ' + tok, 77, 'bad')).status === 401 && !T.profiles[0].telegram_chat_id);
@@ -45,6 +45,23 @@ try {
   await cron('cron'); t('второй раз за день не шлёт', mails.length === m0 + 1 && tgs.length === g0 + 1);
   T.notification_log.length = 0; flags.mailFail = 1; flags.tg403 = 1; r = await (await cron('cron')).json(); t('сбой почты виден', r.errors === 1 && !T.notification_log.some(x => x.channel === 'email')); t('блокировка бота отвязывает', T.profiles[0].telegram_chat_id === null); flags.mailFail = flags.tg403 = 0;
   await a.f('PATCH', '/me', { notify_email: false }); T.notification_log.length = 0; const k = mails.length; await cron('cron'); t('письма выключаются', mails.length === k);
+  /* Google */
+  const go = async (cl, over = {}, qs = {}) => {
+    const H = () => ({ cookie: Object.entries(cl.jar).map(x => x.join('=')).join('; ') }), keep = r => { for (const c of r.headers.getSetCookie()) { const [k, v] = c.split(';')[0].split('='); v ? (cl.jar[k] = v) : delete cl.jar[k]; } };
+    const r1 = await fetch(B + '/api/auth/google', { redirect: 'manual', headers: H() }); keep(r1); const u = new URL(r1.headers.get('location'));
+    GG.claims = { iss: 'https://accounts.google.com', aud: 'gid', nonce: u.searchParams.get('nonce'), exp: Date.now() / 1000 + 600, email: 'G@b.co', email_verified: true, given_name: 'Гость', ...over };
+    const r2 = await fetch(B + '/api/auth/google/callback?' + new URLSearchParams({ code: 'good', state: u.searchParams.get('state'), ...qs }), { redirect: 'manual', headers: H() }); keep(r2); return { u, to: r2.headers.get('location') };
+  };
+  const g = new C(); let q = await go(g); t('Google: адрес и PKCE', q.u.host === 'accounts.google.com' && q.u.searchParams.get('code_challenge_method') === 'S256' && q.u.searchParams.get('redirect_uri') === 'https://nihao.test/api/auth/google/callback');
+  t('Google: вход', q.to === 'https://nihao.test/?google=ok#profile' && GG.last.client_secret === 'gsec' && GG.last.code_verifier.length > 40, q.to); r = await g.f('GET', '/me'); t('Google: профиль', r.email === 'g@b.co' && r.name === 'Гость');
+  const nu = T.users.length; await go(new C()); t('Google: второй вход без нового аккаунта', T.users.length === nu);
+  for (const [nm2, o, qs] of [['чужой aud', { aud: 'x' }], ['чужой nonce', { nonce: 'x' }], ['почта не подтверждена', { email_verified: false }], ['устарел', { exp: 1 }], ['чужой iss', { iss: 'https://evil.test' }], ['чужой state', {}, { state: 'x' }], ['плохой код', {}, { code: 'bad' }]]) { const x = new C(), z = await go(x, o, qs); t('Google: ' + nm2, z.to.includes('google=error') && !x.jar.nihao_s, z.to); }
+  t('Google: отмена', (await go(new C(), {}, { error: 'access_denied' })).to.includes('google=cancel'));
+  const h1 = new C(); await h1.f('POST', '/auth/register', { email: 'v@b.co', password: 'Hacker-2026' }); await go(new C(), { email: 'v@b.co' }); t('Google: чужой пароль сброшен', (await new C().f('POST', '/auth/login', { email: 'v@b.co', password: 'Hacker-2026' })).s === 401);
+  /* гонка: чужой меняет пароль, пока человек вводит код */
+  const w1 = new C(), w2 = new C(); await w1.f('POST', '/auth/register', { email: 'w@b.co', password: 'Victim-2026' }); const wc = code(); await w2.f('POST', '/auth/register', { email: 'w@b.co', password: 'Hacker-2026' }); t('код не подтверждает чужой пароль', (await w1.f('POST', '/auth/otp/verify', { code: wc })).s === 409 && !T.profiles.find(x => x.email === 'w@b.co').email_verified);
+  await w1.f('POST', '/auth/register', { email: 'w@b.co', password: 'Victim-2026' }); t('повторная регистрация работает', (await w1.f('POST', '/auth/otp/verify', { code: wc })).next === 'done');
+  for (const e of ['g@b.co', 'v@b.co', 'w@b.co']) { const x = T.users.find(z => z.email === e); T.users.splice(T.users.indexOf(x), 1); T.profiles = T.profiles.filter(z => z.id !== x.id); }
   await b.f('POST', '/auth/logout'); t('выход', (await b.f('GET', '/me')).s === 401); await a.f('DELETE', '/me'); t('удаление аккаунта', !T.users.length && !T.profiles.length && (await a.f('GET', '/me')).s === 401);
 } catch (e) { bad++; console.error(e); } finally { app.kill(); fake.close(); }
 console.log(`Проверок ${n}, не прошло ${bad}`); if (bad) console.log(errs.slice(-3000)); process.exit(bad ? 1 : 0);

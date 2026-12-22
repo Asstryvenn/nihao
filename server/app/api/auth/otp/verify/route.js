@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { route, json, fail, body } from '@/lib/http.js';
-import { patch } from '@/lib/db.js';
+import { admin, ok, patch } from '@/lib/db.js';
 import { check } from '@/lib/otp.js';
 import { pre, setSession, seal } from '@/lib/session.js';
 
@@ -9,6 +9,7 @@ export const POST = route(async req => {
   const s = await pre(), code = String((await body(req)).code || '');
   if (!s) return fail('Время вышло. Начни вход заново', 401);
   if (!/^\d{6}$/.test(code)) return fail('В коде 6 цифр');
+  if (s.purpose === 'signup' && ok(await admin().auth.admin.getUserById(s.uid)).user?.app_metadata?.reg !== s.reg) return fail('Эту почту зарегистрировали ещё раз. Начни заново', 409, { state: 'expired' });
   const r = s.uid ? await check(s.uid, s.purpose, code) : 'wrong';
   if (r !== 'ok') return fail(SAY[r] || SAY.wrong, r === 'locked' ? 429 : 400, { state: r });
   if (s.purpose === 'reset') {

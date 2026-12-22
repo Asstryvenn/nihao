@@ -13,6 +13,7 @@ create table if not exists public.profiles (
   notify_telegram boolean not null default true,
   notify_plan boolean not null default false,
   two_factor_enabled boolean not null default true,
+  session_from timestamptz, -- входы раньше этого времени не действуют
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

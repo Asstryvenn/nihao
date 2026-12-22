@@ -111,9 +111,10 @@ const TRK=['Выбран','Собираю документы','Подано','И
 Object.assign(ACT,{
  logout(){Store.sync();const k={lang:st.lang,theme:st.theme,cur:st.cur};st={...fresh(),...k};save();head();foot();location.hash='home';toast('Ты вышел из аккаунта')}});
 const em=f=>f.elements.e.value.trim().toLowerCase();
+const nameOf=e=>{const n=e.split('@')[0].replace(/[._\-+\d]+/g,' ').trim().split(' ')[0]||'Ученик';return n[0].toUpperCase()+n.slice(1,24)};
 const okE=f=>err(f,'e',mailOk(em(f))?'':'Проверь почту, например name@mail.com'),okP=f=>err(f,'p',f.elements.p.value.length>=8?'':'Нужно хотя бы 8 символов')&&(!f.elements.p2||err(f,'p2',f.elements.p2.value===f.elements.p.value?'':'Пароли не совпадают'));
 const busy=async(f,fn)=>{const b=$('.btn',f);b.disabled=true;try{await fn()}finally{b.disabled=false}};
-FORM.regf=f=>{const n=f.elements.n.value.trim();if(!err(f,'n',n?'':'Напиши имя')||!okE(f)||!okP(f))return;return busy(f,async()=>{const e=em(f);if(Store.has(e))return err(f,'e','Такой аккаунт уже есть. Войди');const nu=!st.user?.email;st.user={...(st.user||{}),name:n,email:e};if(!await Store.register(e,f.elements.p.value,st))return;if(nu)addXP(20,'Создал аккаунт');save();Store.sync();head();foot();location.hash='profile';toast('Аккаунт создан')})};
+FORM.regf=f=>{if(!okE(f)||!okP(f))return;return busy(f,async()=>{const e=em(f),n=st.user?.name||nameOf(e);if(Store.has(e))return err(f,'e','Такой аккаунт уже есть. Войди');const nu=!st.user?.email;st.user={...(st.user||{}),name:n,email:e};if(!await Store.register(e,f.elements.p.value,st))return;if(nu)addXP(20,'Создал аккаунт');save();Store.sync();head();foot();location.hash='profile';toast('Аккаунт создан')})};
 FORM.logf=f=>{if(!okE(f)||!err(f,'p',f.elements.p.value?'':'Введи пароль'))return;return busy(f,async()=>{const e=em(f);if(!Store.has(e))return err(f,'e','На этом устройстве такого аккаунта нет');const d=await Store.login(e,f.elements.p.value);if(!d)return err(f,'p','Пароль не подходит');const g=st;st=fresh();merge(d);st.fav=[...new Set([...st.fav,...g.fav])];if(!st.plan&&g.plan)st.plan=g.plan;if(g.xp.n>st.xp.n&&!g.user)st.xp=g.xp;save();head();foot();location.hash='profile';toast('С возвращением')})};
 FORM.resf=f=>{if(!okE(f)||!okP(f))return;return busy(f,async()=>{if(!await Store.reset(em(f),f.elements.p.value))return err(f,'e','На этом устройстве такого аккаунта нет');toast('Пароль изменён');location.hash='login'})};
 addEventListener('pagehide',()=>Store.sync());
@@ -151,7 +152,7 @@ V.sources=()=>`<div class="top"><div class="wrap nar art">${cr('Источник
 
 /* ---------- переходы ---------- */
 const PARTS={karta:1,progulki:1,ceny:1},OLD={kampusy:'progulki',ekzameny:'csca',signup:'register',testy:'csca'};let sub1='',was='';
-const nav=()=>$$('[data-n]').forEach(a=>{const h=location.hash.slice(1)||'home',n=a.dataset.n,on=n===h||n===base&&!(h in PARTS)||n==='csca'&&['urok','test'].includes(base)||n==='hsk'&&['vdorogu','dialogi','tutory','film','pismo','rech'].includes(base)||n==='vuzy'&&['podbor','professii'].includes(base)||n==='profile'&&['nastroyki','login','register','zabyl','saved'].includes(base);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+const nav=()=>$$('[data-n]').forEach(a=>{const h=location.hash.slice(1)||'home',n=a.dataset.n,on=n===h||n===base&&!(h in PARTS)||n==='csca'&&['urok','test','zhivoi'].includes(base)||n==='hsk'&&['vdorogu','dialogi','tutory','film','pismo','rech'].includes(base)||n==='vuzy'&&['podbor','professii'].includes(base)||n==='profile'&&['nastroyki','login','register','zabyl','saved'].includes(base);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
 V.nf=()=>oops('Такой страницы нет','Похоже, она уехала в Шанхай на скоростном поезде. Давай вернёмся в кампус.');
 V.err=()=>oops('Что-то пошло не так','Сервер уехал в Шанхай на скоростном поезде. Твои данные на месте, попробуй ещё раз.',`<button class="btn big s" data-do="reload">Обновить страницу</button>`);
 ACT.reload=()=>location.reload();
@@ -160,7 +161,7 @@ function route(){if(quiet){quiet=false;return}let h=location.hash.slice(1)||'hom
  const id=h.startsWith('vuz-')&&by(h.slice(4))?h.slice(4):null;if(id){if(!$('#main').firstChild){base='home';render()}utab='o';return uni(id)}
  if(dlg.open)dlg.close();clearInterval(tick);if($('#over').firstChild){$('#over').innerHTML='';G=null;document.body.style.overflow=''}
  if(h==='test'){if(!$('#main').firstChild){base='csca';render()}return run()}
- if(h.startsWith('urok-')){sub1=h.slice(5);lx=[];h='urok'}else if(h.startsWith('gayd-')){sub1=h.slice(5);h=GUIDES.some(g=>g.id===sub1)?'gayd':'nf'}const part=PARTS[h]?h:'';base=part?'home':Object.hasOwn(V,h)?h:'nf';if(was&&was!==base+sub1)flash();was=base+sub1;if(h!=='plan')pf=null;render();
+ if(h.startsWith('urok-')){sub1=h.slice(5);lx=[];h='urok'}else if(h==='zhivoi'||h.startsWith('zhivoi-')){sub1=h.slice(7);h='zhivoi'}else if(h.startsWith('gayd-')){sub1=h.slice(5);h=GUIDES.some(g=>g.id===sub1)?'gayd':'nf'}const part=PARTS[h]?h:'';base=part?'home':Object.hasOwn(V,h)?h:'nf';if(was&&was!==base+sub1)flash();was=base+sub1;if(h!=='plan')pf=null;render();
  if(part)requestAnimationFrame(()=>$('#s-'+part)?.scrollIntoView());else scrollTo(0,0)}
 addEventListener('hashchange',route);
 addEventListener('claude:export',e=>e.detail.setRows('#list',U.map(u=>({Вуз:u.name,Город:u.city,'QS 2027':u.qs||'','Обучение от, ¥ в год':String(u.min),'Общежитие от, ¥ в год':String(u.dorm||''),'Подача до':u.dl?u.dl[1]:'',Гранты:u.grants.map(g=>g[0]).join(', '),Источник:u.url}))));

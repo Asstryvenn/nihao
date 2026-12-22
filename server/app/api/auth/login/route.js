@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { route, json, fail, body, mail } from '@/lib/http.js';
-import { anon, profile } from '@/lib/db.js';
+import { admin, ok, anon, profile } from '@/lib/db.js';
 import { issue } from '@/lib/otp.js';
 import { setPre, setSession } from '@/lib/session.js';
 
@@ -12,6 +13,8 @@ export const POST = route(async req => {
   if (!p) return fail('Почта или пароль не подходят', 401);
   if (p.email_verified && !p.two_factor_enabled) { await setSession(id); return json({ next: 'done' }); }
   const purpose = p.email_verified ? 'login' : 'signup', wait = await issue(id, email, purpose);
-  await setPre(id, purpose);
+  const reg = purpose === 'signup' ? randomUUID() : '';
+  if (reg) ok(await admin().auth.admin.updateUserById(id, { app_metadata: { reg } }));
+  await setPre(id, purpose, reg);
   return json({ next: 'code', wait: wait || 60 });
 });

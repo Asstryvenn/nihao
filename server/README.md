@@ -14,12 +14,18 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 3. Чтобы письма самого Supabase тоже шли от имени проекта: Authentication → Emails → SMTP Settings → Enable custom SMTP.
    Host `smtp.resend.com`, port `465`, username `resend`, password это API-ключ Resend, sender такой же, как в `EMAIL_FROM`.
 
-## 3. Telegram
+## 3. Вход через Google
+1. На console.cloud.google.com создай проект, открой Google Auth Platform и заполни название, почту поддержки и Audience: External.
+2. Clients → Create client → Web application. В Authorized redirect URIs впиши `https://адрес-сайта/api/auth/google/callback`. Для своего компьютера добавь `http://localhost:3000/api/auth/google/callback`.
+3. Client ID это `GOOGLE_CLIENT_ID`, Client secret это `GOOGLE_CLIENT_SECRET`. Кнопка на сайте включится при следующей сборке.
+4. В Audience нажми Publish app, иначе войти смогут только тестовые почты.
+
+## 4. Telegram
 1. В @BotFather команда `/newbot`. Токен это `TELEGRAM_BOT_TOKEN`, имя бота без @ это `TELEGRAM_BOT_USERNAME`.
 2. `TELEGRAM_WEBHOOK_SECRET` придумай сам: `openssl rand -hex 24`.
 3. Когда сайт уже на Vercel, впиши его адрес в `NEXT_PUBLIC_SITE_URL` в `.env.local` и запусти `npm run telegram:webhook`.
 
-## 4. Vercel
+## 5. Vercel
 1. Add New → Project → этот репозиторий. Root Directory: `server`. Включи «Include files outside the root directory».
 2. В Environment Variables добавь все переменные из таблицы.
 3. Рассылка стоит в `vercel.json`: каждый день в 04:00 UTC. Vercel сам подставит `CRON_SECRET`. На бесплатном тарифе запуск может сдвинуться в пределах часа.
@@ -29,6 +35,7 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 | `NEXT_PUBLIC_SITE_URL` | адрес сайта, https, без слеша в конце |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | ключи Supabase |
 | `SESSION_SECRET` | `openssl rand -hex 32` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | вход через Google |
 | `RESEND_API_KEY`, `EMAIL_FROM` | письма |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | бот |
 | `CRON_SECRET` | `openssl rand -hex 32` |
@@ -46,6 +53,8 @@ npm run build && npm test
 
 ## Как это защищено
 - Код из 6 цифр хранится хешем, живёт 10 минут, 5 попыток, новый раз в 60 секунд, не больше 6 в час.
+- Google: код меняется на сервере, проверяются state, PKCE, nonce и подтверждённая почта. Код из письма при таком входе не нужен.
+- Код регистрации подтверждает только тот пароль, который ввели в этом же браузере.
 - Сессия в httpOnly cookie. Ссылка на бота одноразовая, живёт 15 минут.
 - Таблицы закрыты RLS, с ними работает только сервер.
 - Одному человеку рассылка уходит раз в день, даже если cron сработал дважды.

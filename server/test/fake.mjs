@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [] };
 export const mails = [], tgs = [];
+export const G = { claims: {}, last: {} };
 export const flags = { mailFail: 0, tg403: 0 };
 const DEF = {
   profiles: () => ({ name: '', data: {}, email_verified: false, telegram_chat_id: null, telegram_username: null, notify_email: true, notify_telegram: true, notify_plan: false, two_factor_enabled: true }),
@@ -23,13 +24,14 @@ const pass = (r, q) => [...q].every(([k, v]) => {
 export const start = port => new Promise(res => {
   const s = createServer(async (req, rs) => {
     let t = ''; for await (const c of req) t += c;
+    if (req.url === '/token') { const q = new URLSearchParams(t); G.last = Object.fromEntries(q); rs.writeHead(q.get('code') === 'good' ? 200 : 400, { 'content-type': 'application/json' }); return rs.end(JSON.stringify({ id_token: 'x.' + Buffer.from(JSON.stringify(G.claims)).toString('base64url') + '.y' })); }
     const b = t ? JSON.parse(t) : null, u = new URL(req.url, 'http://x'), out = (o, c = 200) => { rs.writeHead(c, { 'content-type': 'application/json' }); rs.end(o === undefined ? '' : JSON.stringify(o)); }, p = u.pathname;
     try {
       if (p === '/emails') { if (flags.mailFail) return out({ message: 'no' }, 500); mails.push(b); return out({ id: '1' }); }
       if (p.startsWith('/bot')) { if (flags.tg403) return out({ ok: false, error_code: 403, description: 'blocked' }, 403); tgs.push(b); return out({ ok: true, result: {} }); }
-      if (p === '/auth/v1/admin/users') { if (T.users.some(x => x.email === b.email)) return out({ msg: 'exists' }, 422); const x = { id: randomUUID(), email: b.email, password: b.password }; T.users.push(x); return out({ id: x.id, email: x.email }); }
+      if (p === '/auth/v1/admin/users') { if (T.users.some(x => x.email === b.email)) return out({ msg: 'exists' }, 422); const x = { id: randomUUID(), email: b.email, password: b.password, app_metadata: b.app_metadata }; T.users.push(x); return out({ id: x.id, email: x.email }); }
       const m = p.match(/^\/auth\/v1\/admin\/users\/(.+)/);
-      if (m) { const x = T.users.find(x => x.id === m[1]); if (req.method === 'DELETE') { T.users.splice(T.users.indexOf(x), 1); for (const k in PK) T[k] = T[k].filter(r => (r.user_id ?? r.id) !== m[1]); return out({}); } Object.assign(x, b); return out({ id: x.id, email: x.email }); }
+      if (m) { const x = T.users.find(x => x.id === m[1]); if (req.method === 'DELETE') { T.users.splice(T.users.indexOf(x), 1); for (const k in PK) T[k] = T[k].filter(r => (r.user_id ?? r.id) !== m[1]); return out({}); } if (req.method !== 'GET') Object.assign(x, b); return out({ id: x.id, email: x.email, app_metadata: x.app_metadata }); }
       if (p === '/auth/v1/token') { const x = T.users.find(x => x.email === b.email && x.password === b.password); return x ? out({ access_token: 'a.b.c', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, user: { id: x.id, email: x.email } }) : out({ error_code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400); }
       if (p === '/rest/v1/rpc/use_otp') {
         const r = T.otp_codes.filter(x => x.user_id === b.p_user && x.purpose === b.p_purpose && !x.used_at).at(-1);

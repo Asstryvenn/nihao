@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { need } from './env.js';
+import { profile } from './db.js';
 
 const mac = s => createHmac('sha256', need('SESSION_SECRET')).update(s).digest('base64url');
 export const same = (a, b) => {
@@ -20,15 +21,21 @@ export const open = t => {
   } catch { return null; }
 };
 
-const base = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' && !process.env.INSECURE_COOKIES, path: '/' };
+export const base = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' && !process.env.INSECURE_COOKIES, path: '/' };
 const DAY = 86400;
 /* nihao_pre: пароль верный, ждём код. nihao_s: человек вошёл */
-export const setPre = async (uid, purpose) => (await cookies()).set('nihao_pre', seal({ uid, purpose, k: 'pre' }, 900), { ...base, maxAge: 900 });
+/* reg: метка последней регистрации, чтобы код подтвердил именно тот пароль, который ввёл этот браузер */
+export const setPre = async (uid, purpose, reg = '') => (await cookies()).set('nihao_pre', seal({ uid, purpose, reg, k: 'pre' }, 900), { ...base, maxAge: 900 });
 export const setSession = async uid => {
   const c = await cookies();
-  c.set('nihao_s', seal({ uid, k: 's' }, 30 * DAY), { ...base, maxAge: 30 * DAY });
+  c.set('nihao_s', seal({ uid, k: 's', at: Date.now() }, 30 * DAY), { ...base, maxAge: 30 * DAY });
   c.delete('nihao_pre');
 };
 export const clear = async () => { const c = await cookies(); c.delete('nihao_s'); c.delete('nihao_pre'); };
 export const pre = async () => { const o = open((await cookies()).get('nihao_pre')?.value); return o?.k === 'pre' ? o : null; };
-export const user = async () => { const o = open((await cookies()).get('nihao_s')?.value); return o?.k === 's' ? o.uid : null; };
+export const user = async () => {
+  const o = open((await cookies()).get('nihao_s')?.value); if (o?.k !== 's') return null;
+  /* после смены пароля старые входы больше не действуют */
+  const p = await profile(o.uid);
+  return p && !(p.session_from && new Date(p.session_from).getTime() > o.at) ? o.uid : null;
+};

@@ -27,13 +27,15 @@ Object.assign(ACT,{async kagain(){const r=await api('POST','/auth/otp/send');otp
 /* ----- формы входа через сервер ----- */
 if(SrvOn){
  const say=(f,r,k='p')=>err(f,k,T(r.error||'Нет связи с сервером'));
- FORM.regf=f=>{const n=f.elements.n.value.trim();if(!err(f,'n',n?'':'Напиши имя')||!okE(f)||!okP(f))return;return busy(f,async()=>{const e=em(f),r=await api('POST','/auth/register',{email:e,password:f.elements.p.value,name:n});if(r.next!=='code')return say(f,r,r.s===409?'e':'p');otpNext='reg';toKod(e,r.wait)})};
+ FORM.regf=f=>{if(!okE(f)||!okP(f))return;return busy(f,async()=>{const e=em(f),n=st.user?.name||nameOf(e),r=await api('POST','/auth/register',{email:e,password:f.elements.p.value,name:n});if(r.next!=='code')return say(f,r,r.s===409?'e':'p');otpNext='reg';toKod(e,r.wait)})};
  FORM.logf=f=>{if(!okE(f)||!err(f,'p',f.elements.p.value?'':'Введи пароль'))return;return busy(f,async()=>{const e=em(f),r=await api('POST','/auth/login',{email:e,password:f.elements.p.value});if(r.next==='done')return srvIn('С возвращением');if(r.next!=='code')return say(f,r);otpNext='log';toKod(e,r.wait)})};
  V.zabyl=()=>otpNext==='pass'?auth('Новый пароль','Код подошёл. Придумай новый пароль.',`<form id="resf" novalidate>${pwF('p','Новый пароль','new-password',meter())}${pwF('p2','Повтори пароль','new-password',again)}<button class="btn big w">Сменить пароль</button></form>`):auth('Новый пароль','Пришлём код на почту.',`<form id="resf" novalidate>${mailF}<button class="btn big w">Получить код</button></form><p style="margin-top:16px"><a href="#login">Вернуться ко входу</a></p>`);
  FORM.resf=f=>{if(otpNext==='pass'){if(!okP(f))return;return busy(f,async()=>{const r=await api('POST','/auth/password',{password:f.elements.p.value});if(r.next!=='done')return say(f,r);otpNext='';srvIn('Пароль изменён')})}if(!okE(f))return;return busy(f,async()=>{const e=em(f),r=await api('POST','/auth/reset',{email:e});if(r.next!=='code')return say(f,r,'e');otpNext='reset';toKod(e,r.wait)})};
  const lo=ACT.logout,wi=ACT.wipe;ACT.logout=async(...a)=>{await api('POST','/auth/logout');ME=null;lo?.(...a)};
  ACT.wipe=async(x,b)=>{if(armed&&ME){const r=await api('DELETE','/me');if(!r.ok)return toast(r.error);ME=null}wi(x,b)};
- srvMe(false).then(o=>{if(o&&base==='profile')render(1)});
+ const gq=new URLSearchParams(location.search).get('google');if(gq)history.replaceState(null,'',location.pathname+location.hash);
+ srvMe(gq==='ok').then(o=>{if(gq==='ok')toast(o?'С возвращением':'Нет связи с сервером');if(o&&base==='profile')render(1)});
+ if(gq&&gq!=='ok')toast(gq==='cancel'?'Вход через Google отменён':'Через Google войти не вышло. Попробуй ещё раз');
 }
 
 /* ----- уведомления в профиле ----- */

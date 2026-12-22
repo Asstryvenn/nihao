@@ -8,6 +8,7 @@ export const POST = route(async req => {
   if (!strong(password)) return fail('Пароль от 8 до 72 символов');
   ok(await admin().auth.admin.updateUserById(s.uid, { password }));
   await patch(s.uid, { email_verified: true });
+  await patch(s.uid, { session_from: new Date().toISOString() });
   await setSession(s.uid);
   return json({ next: 'done' });
 });
