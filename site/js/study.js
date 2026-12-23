@@ -1,7 +1,7 @@
 /* ---------- учёба: тренажёр, карточки, пробный экзамен, план, эссе, диалоги ---------- */
 const V={},AFTER={};
 const cr=(...a)=>`<nav class="cr" aria-label="Путь"><a href="#home">Главная</a>${a.map(x=>`<span aria-hidden="true">/</span>${Array.isArray(x)?`<a href="#${x[0]}">${x[1]}</a>`:`<span>${x}</span>`}`).join('')}</nav>`;
-const topH=(c,t,p='')=>`<div class="top"><div class="wrap">${c}<h1>${t}</h1>${p?`<p class="lead">${p}</p>`:''}</div></div>`;
+const topH=(c,t)=>`<div class="top"><div class="wrap"><h1>${t}</h1></div></div>`;
 const tabs=(list,val,act)=>`<div class="tabs" role="tablist">${list.map(x=>`<button role="tab" data-do="${act}:${x[0]}" aria-selected="${x[0]===val}">${x[1]}</button>`).join('')}</div>`;
 const pick=(list,val,act)=>`<div class="pick">${list.map(x=>`<button type="button" data-do="${act}:${x[0]}" aria-pressed="${Array.isArray(val)?val.includes(x[0]):String(val)===String(x[0])}">${x[1]}</button>`).join('')}</div>`;
 const guest=()=>st.user||!(st.xp.n||st.fav.length||st.plan)?'':`<p class="gst">${ic('lock')}<span>Прогресс хранится только на этом устройстве.</span> <a href="#register">Сохранить в аккаунт</a></p>`;
@@ -41,7 +41,7 @@ const TDN=['Базовый','Средний','Сложный'];
 const qtags=q=>q.sub?`${q.gk?`<span class="qtg gk">Гаокао ${q.gk[0]}, № ${q.gk[1]}</span>`:''}<span class="qtg">${q.k}</span><span class="qtg l${TDIF[q.k]??1}">${TDN[TDIF[q.k]??1]}</span>`:q.hq||q.hsk?`<span class="qtg">HSK</span>`:'';
 const langs=q=>q.e?`<div class="sgm xs" role="group" aria-label="Язык условия" data-raw>${[['ru','RU'],['en','EN'],...(zhQ(q)?[['zh','中文']]:[])].map(x=>`<button data-do="ql:${x[0]}" aria-pressed="${qlang()===x[0]}">${x[1]}</button>`).join('')}</div>`:'';
 const cheat=q=>q.sub&&lget(q.sub,q.k)?`<button class="ib" data-do="konsp" aria-label="Шпаргалка" title="Шпаргалка">${ic('book')}</button>`:'';
-const qzBox=(q,body)=>`<div class="qz"><div class="qzt"><div class="tgsq">${qtags(q)}</div>${langs(q)}</div>${body}</div>`;
+const qzBox=(q,body)=>`<div class="qz"><div class="qzt"><div class="tgsq">${qtags(q)}</div>${langs(q)}${qMark(q)}</div>${body}</div>`;
 const mmss=ms=>{const s=Math.max(0,Math.round(ms/1e3));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 function flyXP(n){const r=$('.ops .ok')?.getBoundingClientRect();if(!r||calm)return;const f=document.createElement('div');f.className='fly';f.textContent='+'+n+' XP';f.style.cssText=`left:${r.right-96}px;top:${r.top}px`;document.body.append(f);setTimeout(()=>f.remove(),1000)}
 function drawGo(){const o=$('#over'),g=G,it=g.items[g.i],n=g.items.length;if(!it)return endGo();

@@ -14,7 +14,7 @@ const by=id=>U.find(u=>u.id===id),tour=id=>TOURS.find(t=>t.id===id);
 /* ---------- состояние. Ключ и поля старой версии сохранены ---------- */
 const KEY='china-uni-v1',F0={q:'',lang:'',sort:'rank',city:'',csc:false,nohsk:false};
 const fresh=()=>({fav:[],city:'Пекин',live:1500,docs:[],f:{...F0},cur:'CNY',user:null,ank:{sys:'5',gpa:'',lang:'no',bud:'any',dir:'',ach:[],cls:'',csca:'',txt:''},got:[],ess:{uni:'',dir:'it',sec:{},yr:{}},prep:{n:0,ok:0,days:[],t:{},mock:[]},cs:{sub:'math',mode:'train',en:false,ql:''},exam:null,mode:'full',
- lang:'ru',theme:'light',xp:{n:0,log:[]},plan:null,trk:{},hsk:{},hk:{},ava:null,mail:'',essay:'',talk:{},set:{letters:true,time:'19:00'},h3:{},hv:{v:3,l:1,d:0},les:{},lst:{},wk7:[],mj:'',dk:[],soon:false,sn:{}});
+ lang:'en',theme:'light',xp:{n:0,log:[]},plan:null,trk:{},hsk:{},hk:{},ava:null,mail:'',essay:'',talk:{},set:{letters:true,time:'19:00'},h3:{},hv:{v:3,l:1,d:0},les:{},lst:{},wk7:[],mj:'',dk:[],soon:false,sn:{}});
 let st=fresh();
 const isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v),kind=v=>Array.isArray(v)?'a':isO(v)?'o':typeof v;
 const blend=(base,d)=>{const r={...base};for(const k of Object.keys(d)){const b=base[k],v=d[k];if(v==null)continue;if(b==null){r[k]=v;continue}if(kind(b)!==kind(v))continue;r[k]=isO(b)?blend(b,v):v}return r};
@@ -24,8 +24,10 @@ const merge=d=>{if(!isO(d))return;const keep=Object.keys(st);d=Object.fromEntrie
  if(!isO(st.user))st.user=null;if(!isO(st.ava)||!(typeof st.ava.img==='string'&&st.ava.img.startsWith('data:image/')||(Number.isInteger(st.ava.i)&&st.ava.i>=0&&st.ava.i<8)))st.ava=null;
  for(const k of Object.keys(st.trk))if(!by(k)||!isO(st.trk[k]))delete st.trk[k];
  for(const k of Object.keys(st.prep.t))if(!Array.isArray(st.prep.t[k]))delete st.prep.t[k];
- st.fav=st.fav.filter(by);if(!CITY[st.city])st.city='Пекин';if(st.f.city&&!CITY[st.f.city])st.f.city='';if(!PREP[st.cs.sub])st.cs.sub='math';if(!['ru','kk','en'].includes(st.lang))st.lang='ru';if(!['CNY','KZT','RUB','UZS','USD'].includes(st.cur))st.cur='CNY'};
+ st.fav=st.fav.filter(by);if(!CITY[st.city])st.city='Пекин';if(st.f.city&&!CITY[st.f.city])st.f.city='';if(!PREP[st.cs.sub])st.cs.sub='math';if(!['ru','kk','en'].includes(st.lang))st.lang='en';if(!['CNY','KZT','RUB','UZS','USD'].includes(st.cur))st.cur='CNY'};
 try{merge(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+/* сайт теперь на английском: один раз переключаем и тех, кто заходил раньше */
+if(!st.sn.en1){st.lang='en';st.sn.en1=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Память браузера заполнена')}window.claude?.hot?.snapshot?.(()=>st);window.onSave?.()};
 
 /* ---------- аккаунты. Сейчас адаптер пишет в браузер.
@@ -67,6 +69,7 @@ function walk(root){if(st.lang==='ru')return;if(root.nodeType===3){if(!skip(root
 new MutationObserver(m=>{if(st.lang!=='ru')for(const x of m){if(x.type==='characterData')walk(x.target);else x.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
 const cnt=n=>n+' '+plural(n,'вуз','вуза','вузов');
+const RKK=()=>st.lang==='kk'?'data-raw':'';const RUK=()=>st.lang==='kk'?RUS():'';
 const RUS=()=>st.lang==='ru'?'':`<p class="nt" style="margin:18px 0">Этот текст пока только на русском.</p>`;
 
 /* ---------- деньги ---------- */
@@ -161,7 +164,7 @@ document.addEventListener('click',e=>{const li=e.target.closest('.dd li');if(li)
  const a=e.target.closest('a[href^="#"]');if(a){menuX();if(a.getAttribute('href')===location.hash){e.preventDefault();route()}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('.tipb'))return $('.tipb').remove();if($('#menu'))menuX();else if($('#hpw').firstChild)$('#hpw').innerHTML='';else if($('#over').firstChild&&!dlg.open)window.overX?.()});
 document.addEventListener('keydown',e=>{const m=$('#menu');if(!m||e.key!=='Tab')return;const f=$$('a,button',m),a=document.activeElement;if(e.shiftKey&&a===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&a===f.at(-1)){e.preventDefault();f[0].focus()}});
-addEventListener('scroll',()=>{$('#hd').classList.toggle('on',scrollY>8);const u=$('#up');if(u)u.hidden=scrollY<900;const h=$('.hero>img');if(h&&!calm&&scrollY<1200)h.style.setProperty('--py',scrollY*.12+'px')},{passive:true});
+addEventListener('scroll',()=>{$('#hd').classList.toggle('on',scrollY>8);const u=$('#up');if(u)u.hidden=scrollY<900},{passive:true});
 /* формы: ошибка под полем, без alert */
 const mailOk=s=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 const err=(f,n,t)=>{const i=f.elements[n],p=i.closest('.f')?.querySelector('.er')||f.querySelector('.er');p.textContent=T(t);i.setAttribute('aria-invalid',!!t);if(t)i.focus();return !t};

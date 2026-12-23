@@ -1,0 +1,104 @@
+# uni|name|chinese name|title|unit|field|topics|email|source page|own site
+# Everything except the Chinese names is copied from the official page in the source column.
+@ https://ac.cs.tsinghua.edu.cn/faculty.html thu_ac
+thu|Jie Tang|唐杰|Professor|Computer Science and Technology|it|Social network analysis;Data mining;Machine learning|jietang@tsinghua.edu.cn
+thu|Minlie Huang|黄民烈|Professor|Computer Science and Technology|it|Natural language processing;Deep learning|aihuang@tsinghua.edu.cn
+thu|Zhiyuan Liu|刘知远|Associate Professor|Computer Science and Technology|it|Knowledge graphs;Natural language processing|liuzy@tsinghua.edu.cn
+thu|Guoliang Li|李国良|Professor|Computer Science and Technology|it|AI + databases;Big data|liguoliang@tsinghua.edu.cn
+thu|Yuanchun Shi|史元春|Professor|Computer Science and Technology|it|Human-computer interaction;Pervasive computing|shiyc@tsinghua.edu.cn
+thu|Ting Chen|陈挺|Professor|Computer Science and Technology|it|Computational biology;Precision medicine;Machine learning|tingchen@tsinghua.edu.cn
+thu|Huaping Liu|刘华平|Professor|Computer Science and Technology|eng|Robot control;Visual tracking|hpliu@tsinghua.edu.cn
+thu|Fuchun Sun|孙富春|Professor|Computer Science and Technology|eng|Dexterous robots;Cross-modal learning|fcsun@tsinghua.edu.cn
+thu|Yong Cui|崔勇|Professor|Computer Science and Technology|it|Network architecture;Next generation internet|cuiyong@tsinghua.edu.cn
+thu|Jianxin Chen||Associate Professor|Computer Science and Technology|it|Quantum computing;AI for quantum|chenjianxin@tsinghua.edu.cn
+@ https://econ.pku.edu.cn/english/faculty/fulltimefaculty/sdfasd/50107jjxy305173.htm pku_qin
+pku|Xuezheng Qin|秦雪征|Professor|School of Economics|eco|Health economics;Labor economics;Applied econometrics|xqin@pku.edu.cn
+@ https://www.psy.pku.edu.cn/english/people/faculty/professor/yiqungan/index.htm pku_gan
+pku|Yiqun Gan|甘怡群|Professor|Psychological and Cognitive Sciences|med|Health psychology;Stress and coping|ygan@pku.edu.cn
+@ https://econ.fudan.edu.cn/en/Faculty/C.htm fdu_econ
+fdu|Shiyi Chen|陈诗一|Professor|School of Economics|eco|Applied econometrics;Risk management;Energy economics|shiyichen@fudan.edu.cn
+fdu|Xiaoyue Cai||Assistant Professor|School of Economics|eco|World economy;International trade|caixiaoyue@fudan.edu.cn
+@ https://chemistry.fudan.edu.cn/chemen/a3/d5/c22415a238549/page.htm fdu_li
+fdu|Fuyou Li|李富友|Professor|Department of Chemistry|chem|Inorganic chemistry;Chemical biology|fyli@fudan.edu.cn
+@ https://astro.fudan.edu.cn/astro_en/Faculty/list.htm fdu_astro
+fdu|Feng Yuan|袁峰|Professor|Astronomy and Astrophysics|phys|Black hole accretion;Galaxy formation|fyuan@fudan.edu.cn
+fdu|Cosimo Bambi||Professor|Astronomy and Astrophysics|phys|Black holes;X-ray astronomy;General Relativity|bambi@fudan.edu.cn
+fdu|Liang Dai||Professor|Astronomy and Astrophysics|phys|Cosmology;Multi-messenger astronomy|liangdai@fudan.edu.cn
+@ https://faculty.fudan.edu.cn/xuzenglin/en/index.htm fdu_xu
+fdu|Zenglin Xu||Professor|AI Innovation and Incubation Institute|it||zenglinxu@fudan.edu.cn
+@ http://www.cse.zju.edu.cn/cseenglish/39720/list.htm zju_cse
+zju|Jiming Chen|陈积明|Professor|Control Science and Engineering|eng|Cyber security;Industrial IoT;Big data|cjm@zju.edu.cn||https://person.zju.edu.cn/en/jmchen
+zju|Fei Gao||Associate Professor|Control Science and Engineering|eng|Aerial robotics;Motion planning;SLAM|fgaoaa@zju.edu.cn||https://person.zju.edu.cn/en/0019250
+zju|Ruilong Deng||Professor|Control Science and Engineering|eng|Cyber security;Smart grid|dengruilong@zju.edu.cn||https://person.zju.edu.cn/en/drl
+zju|Yunqi Cao||ZJU100 Young Professor|Control Science and Engineering|eng|Tactile sensors;Microfluidics;MEMS|caoyunqi@zju.edu.cn||https://person.zju.edu.cn/en/0020161
+@ https://zibs.zju.edu.cn/enzibs/82233/list3.htm zju_zibs
+zju|Shuo Yan||Associate Professor|International Business School|eco|Fintech;Behavior finance;Capital market|shuoyan@intl.zju.edu.cn
+@ https://physics.nju.edu.cn/english/Research/ByDepartment/DeptofPhysics/20221205/i233674.html nju_miao
+nju|Feng Miao|缪峰|Professor|School of Physics|phys|2D materials;Nanoelectronics|miao@nju.edu.cn||https://nano.nju.edu.cn/eng_index.html
+@ https://physics.nju.edu.cn/english/Research/ByDepartment/DeptofOpticalScience/20221205/i233789.html nju_peng
+nju|Ruwen Peng|彭茹雯|Professor|School of Physics|phys|Nanophotonics;Metamaterials;Photonic crystals|rwpeng@nju.edu.cn||http://plab.nju.edu.cn/
+@ https://physics.nju.edu.cn/english/Research/ByDepartment/DeptofPhysics/20221205/i233704.html nju_zhang
+nju|Peng Zhang||Professor|School of Physics|phys|Superconductors;Topological materials;ARPES|zhangpeng@nju.edu.cn||https://arpes.nju.edu.cn/
+@ https://stuex.nju.edu.cn/en_/wepartmentwofwwomputerwwciencewandwwngineering_23873/list.htm nju_cs
+nju|Zhihua Zhou|周志华|Professor|Computer Science and Technology|it|Machine learning;Data mining;Pattern recognition|zhouzh@nju.edu.cn
+nju|Guihai Chen|陈贵海|Professor|Computer Science and Technology|it|Internet of Things;Wireless sensor networks|gchen@nju.edu.cn
+nju|Yubin Yang||Professor|Computer Science and Technology|it|Image understanding;Data mining|yangyubin@nju.edu.cn
+@ https://stuex.nju.edu.cn/en_/wchoolwofwwhemistrywandwwhemicalwwngineering_23879/list.htm nju_chem
+nju|Zijian Guo|郭子建|Professor|Chemistry and Chemical Engineering|chem|Anticancer metal complexes;Coordination chemistry|zguo@nju.edu.cn
+nju|Leyong Wang||Professor|Chemistry and Chemical Engineering|chem|Supramolecular chemistry;Smart materials|lywang@nju.edu.cn||http://hysz.nju.edu.cn/supramol/index.htm
+nju|Daiqian Xie|谢代前|Professor|Chemistry and Chemical Engineering|chem|Molecular dynamics;Potential energy surfaces|dqxie@nju.edu.cn
+@ https://ddms.tongji.edu.cn/ddmsen/1a/b7/c13412a137911/page.htm tj_jia
+tongji|Liangjiu Jia|贾良玖|Professor|College of Civil Engineering|eng|Steel structures;Ductile fracture|lj_jia@tongji.edu.cn
+@ https://rsidea.whu.edu.cn/e-teachers.html whu_rs
+whu|Yanfei Zhong|钟燕飞|Professor|LIESMARS, Remote Sensing|eng|Hyperspectral remote sensing;Image processing|zhongyanfei@whu.edu.cn
+whu|Liangpei Zhang|张良培|Professor|LIESMARS, Remote Sensing|eng|Remote sensing;Artificial intelligence|
+@ https://en.hit.edu.cn/2026/0604/c12304a242520/page.htm hit_guo
+hit|Xitong Guo|郭熙铜|Professor|eHealth research group|eco||xitongguo@hit.edu.cn
+@ https://en.hit.edu.cn/2026/0415/c12304a241854/page.htm hit_han
+hit|Xiaojun Han|韩晓军|Professor|Prof. Han's research group|chem|Artificial cells;Organoids;Biosensors|hanxiaojun@hit.edu.cn
+@ https://en.hit.edu.cn/2026/0717/c12304a242900/page.htm hit_liu
+hit|Bingfeng Liu||Professor|School of Environment|eng|Low-carbon technology;Environment|lbf@hit.edu.cn
+@ https://pure.bit.edu.cn/en/persons/zixuan-liang/ bit_liang
+bit|Zixuan Liang||Professor|Aerospace Science and Technology|eng|Planetary landing;Deep space navigation|liangzx@bit.edu.cn
+@ https://pure.bit.edu.cn/en/persons/qiang-tian/ bit_tian
+bit|Qiang Tian|田强|Professor|Aerospace, Mechanics|eng|Spacecraft dynamics;Soft robots|tianq@bit.edu.cn
+@ https://pure.bit.edu.cn/en/persons/huaping-wang/ bit_wang
+bit|Huaping Wang||Associate Professor|Mechanical and Electrical Engineering|eng|Robotics;Micro and nano biotechnology|wanghuaping@bit.edu.cn
+@ https://zssom.sysu.edu.cn/en/faculty sysu_med
+sysu|Weibin Cai||Professor|School of Medicine|med|Myocardial injury and repair;Disease models|caiwb@mail.sysu.edu.cn
+sysu|Nan Cao||Professor|School of Medicine|med|Cardiac regeneration;Cell fate|caon3@mail.sysu.edu.cn
+sysu|Jun Chen||Professor|School of Medicine|med|Tumor immunology|chenjun23@mail.sysu.edu.cn
+sysu|Kai Deng||Professor|School of Medicine|med|Persistent virus infection;Immune response|dengkai6@mail.sysu.edu.cn
+sysu|Junchao Cai||Professor|School of Medicine|med|Molecular oncology|caijch3@mail.sysu.edu.cn
+sysu|Chuan Bai||Professor|School of Medicine|med|Chemical biology|baichuan@mail.sysu.edu.cn
+@ https://bus.sysu.edu.cn/en/Faculty/professor sysu_bus
+sysu|Chunfang Cao||Professor|Business School|eco|Corporate finance;Capital market|caochf@mail.sysu.edu.cn
+sysu|Ke Fu||Professor|Business School|eco|Operations management;Supply chain|fuke@mail.sysu.edu.cn
+sysu|Honghui Chen||Professor|Business School|eco|Corporate social responsibility;Business ethics|Lnschh@mail.sysu.edu.cn
+@ https://gr.xjtu.edu.cn/en/web/xiaojun_tang/engish xjtu_tang
+xjtu|Xiaojun Tang|汤晓君|Professor|Instrument Science and Technology|eng||
+@ https://eie.scu.edu.cn/eneieen/info/1003/1058.htm scu_teng
+scu|Qizhi Teng||Professor|Electronics and Information Engineering|it|Digital image processing;Pattern recognition|qzteng@scu.edu.cn
+@ https://cpst.xmu.edu.cn/eng/People/Faculty/Department_of_Physics.htm xmu_phys
+xmu|Duanjun Cai||Professor|Department of Physics|phys|Deep-UV LEDs;2D semiconductors;Nanowires|dcai@xmu.edu.cn
+xmu|Deyi Fu||Associate Professor|Department of Physics|phys|2D spintronics;Quantum transport|dyfu@xmu.edu.cn
+@ https://jianggroup.xmu.edu.cn/indexen.htm xmu_jiang
+xmu|Yunbao Jiang|江云宝|Professor|Chemistry and Chemical Engineering|chem|Supramolecular chirality;Optical chemosensors|ybjiang@xmu.edu.cn
+@ http://english.mat.hust.edu.cn/info/1251/1282.htm hust_huang
+hust|Yunhui Huang|黄云辉|Professor|Materials Science and Engineering|eng|Lithium-ion batteries;Battery safety|huangyh@hust.edu.cn
+@ http://english.mat.hust.edu.cn/info/1251/1204.htm hust_yun
+hust|Yun Zhang||Professor|Materials Science and Engineering|eng|Polymer processing;Simulation|marblezy@hust.edu.cn
+@ https://tc.seu.edu.cn/jt_en/2026/0402/c67620a560500/page.htm seu_cai
+seu|Chunsheng Cai||Chair Professor|School of Transportation|eng|Structural engineering|cscai@seu.edu.cn
+@ https://tc.seu.edu.cn/jt_en/2024/0206/c52678a480243/pagem.htm seu_zhu
+seu|Yichen Zhu||Associate Professor|School of Transportation|eng|Structural health monitoring;Digital twin;Machine learning|zhuyichen@seu.edu.cn
+@ https://bme.seu.edu.cn/gulab/ seu_gu
+seu|Zhongze Gu|顾忠泽|Professor|State Key Laboratory of Bioelectronics|med|Organ-on-a-chip;Colloidal crystals|gu@seu.edu.cn
+@ https://www2.scut.edu.cn/cs_en/2025/1118/c45160a610325/page.htm scut_wu
+scut|Si Wu||Professor|Computer Science and Engineering|it|Computer vision;Image generation;Large language models|cswusi@scut.edu.cn
+@ https://www2.scut.edu.cn/ce_en/2025/1205/c45549a613580/page.htm scut_qian
+scut|Yong Qian||Research Professor|Chemistry and Chemical Engineering|chem|Biomass lignocellulose;Bioelectronics|ceyqian@scut.edu.cn
+@ https://cfm.uestc.edu.cn/~yangyang/ uestc_yang
+uestc|Yang Yang|杨阳|Professor|Computer Science and Engineering|it|Multimedia retrieval;Machine learning|yang.yang@uestc.edu.cn
+@ https://faculty.uestc.edu.cn/changliang/en/index.htm uestc_chang
+uestc|Liang Chang||Associate Professor|School of Information and Communication Engineering|it|AI chips;In-memory computing|liangchang@uestc.edu.cn

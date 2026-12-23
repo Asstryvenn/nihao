@@ -37,11 +37,7 @@ const rounds=u=>(window.UX?.[u.id]?.r||(u.dl?[[u.dl[0],'Приём заявок'
 const nextR=u=>{const a=rounds(u);return a.find(x=>endOf(x[0])>Date.now())||a.at(-1)||null};
 const uIso=u=>nextR(u)?.[0]||'';
 const canGo=u=>{const d=dleft(uIso(u));return d.k==='ok'||d.k==='hot'};
-/* появление блоков при прокрутке, один раз */
-let rvO=null;
-const RVS='.sec .sh,.steps>a,.cards>.uc,.gd>a,.st>figure,.tl2>li,.crs>*,.mj>a,.uch>*,.g3>.tpc,.g3>.card,.drow';
-function reveal(){if(calm||!('IntersectionObserver' in window))return;rvO?.disconnect();rvO=new IntersectionObserver(es=>{let k=0;for(const e of es)if(e.isIntersecting){const x=e.target;rvO.unobserve(x);x.style.setProperty('--rd',Math.min(6,k++)*55+'ms');x.classList.add('in');setTimeout(()=>{x.classList.remove('rv','in');x.style.removeProperty('--rd')},1100)}},{rootMargin:'0px 0px -6% 0px'});
- $$(RVS,$('#main')).forEach(x=>{const r=x.getBoundingClientRect();if(r.top>innerHeight*.92){x.classList.add('rv');rvO.observe(x)}})}
+const reveal=()=>{}; // появление при прокрутке убрано: из-за него блоки налезали друг на друга
 /* свои файлы данных, грузятся один раз */
 const DJ={};const dj=n=>DJ[n]||(DJ[n]=fetch('data/'+n+'.json'+(window.VER||'')).then(r=>r.ok?r.json():Promise.reject(Error(n))).catch(e=>{delete DJ[n];throw e}));
 const srcL=t=>`<p class="srcl">${ic('book')}<span>${t}</span></p>`;
