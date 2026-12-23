@@ -151,3 +151,5 @@ input[type=range]{accent-color:var(--acc)}
 /* корень: в Geist его нет, а запасной слишком широкий */
 @font-face{font-family:Mt;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Liberation Sans");unicode-range:U+221A}
 .lvf,.lvr,.lvo button,.lvw,.gq,.ops button{font-family:var(--f)}
+
+.lvhp{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:18px}.lvhp button{min-height:36px;padding:0;font-size:14.5px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--bd);text-underline-offset:4px;transition:color .2s}.lvhp button:hover{color:var(--ink)}
