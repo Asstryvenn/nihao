@@ -107,7 +107,7 @@ function addXP(n,t,el){const l=level();st.xp.n+=n;const d=day(),a=st.xp.log,z=a[
 const touch=()=>{const d=day();if(!st.prep.days.includes(d))st.prep.days=[...st.prep.days,d].slice(-400)};
 function streak(){const s=new Set(st.prep.days),d=new Date();if(!s.has(day(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(day(d))){n++;d.setDate(d.getDate()-1)}return n}
 /* аватары */
-const AV=[['你','#3F3A9C'],['龙','#5B5870'],['山','#4A6258'],['月','#6A5A8C'],['虎','#7A6650'],['茶','#5A6A52'],['海','#4F6478'],['星','#18181B']];
+const AV=[['你','#2C49D8'],['龙','#5B5870'],['山','#4A6258'],['月','#6A5A8C'],['虎','#7A6650'],['茶','#5A6A52'],['海','#4F6478'],['星','#18181B']];
 const ava=(s='')=>{const a=st.ava;return a?.img?`<img class="ava" ${s} src="${esc(a.img)}" alt="">`:`<span class="ava" ${s?s:''} style="background:${AV[a?.i??0][1]}" data-raw>${a?AV[a.i][0]:esc((st.user?.name||'你')[0].toUpperCase())}</span>`};
 const tip=k=>`<button class="tip" data-do="tip:${k}" aria-label="Что это значит?">?</button>`;
 /* список вместо select */
