@@ -3,7 +3,7 @@
 const VOICE={dir:'',remote:['https://dict.youdao.com/dictvoice?type=2&audio=','https://fanyi.baidu.com/gettts?lan=zh&spd=3&source=web&text=']};
 let vIdx=null,vNow=null,vAC=null;const vPack={};
 const vLoad=()=>vIdx||(vIdx=fetch('data/voice.json'+(window.VER||'')).then(r=>r.ok?r.json():Promise.reject()).catch(()=>{vIdx=null;return {p:[],i:{}}}));
-const vBuf=n=>vPack[n]||(vPack[n]=fetch('audio/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(e=>{delete vPack[n];throw e}));
+const vBuf=n=>vPack[n]||(vPack[n]=fetch('audio/'+n+'.mp3'+(n.startsWith('live-')?window.VER||'':'')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(e=>{delete vPack[n];throw e}));
 const vStop=()=>{if(vNow){try{vNow.pause?vNow.pause():vNow.stop()}catch(e){}vNow=null}window.speechSynthesis?.cancel()};
 function wave(t,on){$$('[data-do^="say:"],[data-do^="slow:"]').forEach(b=>b.classList.toggle('snd',on&&b.dataset.do.slice(b.dataset.do.indexOf(':')+1)===t))}
 const vPlay=(src,rate,end)=>new Promise((ok,no)=>{const a=new Audio();a.preservesPitch=a.webkitPreservesPitch=true;a.src=src;a.playbackRate=rate;vNow=a;a.onended=end;a.onerror=()=>no(Error('audio'));a.play().then(()=>{a.playbackRate=rate;ok()},no)});

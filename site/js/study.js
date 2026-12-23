@@ -17,7 +17,10 @@ const lvl=()=>+st.hk.l||1;
 function words(l,n){const t=day(),a=HSK.filter(w=>w[4]===l),due=a.filter(w=>st.hsk[w[0]]&&st.hsk[w[0]][1]<=t),nw=a.filter(w=>!st.hsk[w[0]]),rest=a.filter(w=>st.hsk[w[0]]&&st.hsk[w[0]][1]>t);return [...shuf(due).slice(0,Math.ceil(n/2)),...shuf(nw),...shuf(due),...shuf(rest)].filter((x,i,z)=>z.indexOf(x)===i).slice(0,n)}
 /* EXT: готовые задачи из data/csca_tasks.json, первый вариант верный */
 const EXT={};
-const make=(sub,k)=>{const x=EXT[sub+':'+k];if(x?.length&&Math.random()<.18){const q=P1(x);return {k,sub,fast:q.fast,trap:q.trap,...mk(q.q,q.en||null,q.o,q.w)}}const a=PREP[sub].topics[k],gi=R(0,a.length-1);return {k,sub,gi,...a[gi]()}};
+const exQ=(q,sub,k)=>({k,sub,fast:q.fast,trap:q.trap,gk:q.gk,z:q.z,...mk(q.q,q.en||null,q.o,q.w)});
+/* настоящие задачи гаокао: поле gk [год, номер], перевод и сокращение наши */
+const gkL=s=>Object.entries(EXT).filter(([k])=>k.startsWith(s+':')).flatMap(([k,a])=>a.filter(q=>q.gk).map(q=>[q,s,k.slice(s.length+1)]));
+const make=(sub,k)=>{const x=EXT[sub+':'+k],r=x?.filter(q=>q.gk);if(r?.length&&Math.random()<.2)return exQ(P1(r),sub,k);if(x?.length&&Math.random()<.18)return exQ(P1(x),sub,k);const a=PREP[sub].topics[k],gi=R(0,a.length-1);return {k,sub,gi,...a[gi]()}};
 function series(sub,k,n){const o=[],seen=new Set();for(let g=0;o.length<n&&g<600;g++){const q=make(sub,k||P1(Object.keys(PREP[sub].topics)));if(!seen.has(q.t)||g>400){seen.add(q.t);o.push(q)}}return o}
 const qlang=()=>st.cs.ql||(st.lang==='en'?'en':'ru');
 const qt=q=>{const l=qlang();return mth(q.e&&l==='zh'&&zhQ(q)||(q.e&&l!=='ru'?enQ(q.e):q.t))};
@@ -35,7 +38,7 @@ const opts=(q,sel,show)=>`<div class="ops">${q.o.map((o,i)=>{const c=show&&sel!=
 const XPQ=q=>q.sub?15:5;
 const sol=(q,ok)=>{const t=q.sub?tipOf(q):null;return `<section class="sl2 ${ok?'ok':'no'}"><h3>${ok?`<span>Верно!</span> <span class="xp" data-raw>+${XPQ(q)} XP</span>`:`<span>Ошибка, давай разберёмся</span>`}${q.hq||q.hsk?spk(q.zh||q.t):''}</h3>${t?.[2]?`<p class="idea" data-raw><b>${T('Идея.')}</b> ${mth(t[2])}</p>`:''}${q.hq||q.hsk?q.w.map(w=>`<p data-raw>${esc(w)}</p>`).join(''):`<h4>Решение по шагам</h4><ol data-raw>${q.w.map(w=>`<li><span>${mth(w)}</span></li>`).join('')}</ol>`}${t?`<div class="ft2"><div class="fa">${ic('bolt')}<div><b>${q.sub==='zh'?'Быстрый способ':'Быстрый способ, без калькулятора'}</b><p data-raw>${mth(t[0])}</p></div></div>${t[1]?`<div class="tr1">${ic('warn')}<div><b>Где обычно ошибаются</b><p data-raw>${mth(t[1])}</p></div></div>`:''}</div>`:''}${q.src?srcL(q.src):''}${rep(q)}</section>`};
 const TDN=['Базовый','Средний','Сложный'];
-const qtags=q=>q.sub?`<span class="qtg">${q.k}</span><span class="qtg l${TDIF[q.k]??1}">${TDN[TDIF[q.k]??1]}</span>`:q.hq||q.hsk?`<span class="qtg">HSK</span>`:'';
+const qtags=q=>q.sub?`${q.gk?`<span class="qtg gk">Гаокао ${q.gk[0]}, № ${q.gk[1]}</span>`:''}<span class="qtg">${q.k}</span><span class="qtg l${TDIF[q.k]??1}">${TDN[TDIF[q.k]??1]}</span>`:q.hq||q.hsk?`<span class="qtg">HSK</span>`:'';
 const langs=q=>q.e?`<div class="sgm xs" role="group" aria-label="Язык условия" data-raw>${[['ru','RU'],['en','EN'],...(zhQ(q)?[['zh','中文']]:[])].map(x=>`<button data-do="ql:${x[0]}" aria-pressed="${qlang()===x[0]}">${x[1]}</button>`).join('')}</div>`:'';
 const cheat=q=>q.sub&&lget(q.sub,q.k)?`<button class="ib" data-do="konsp" aria-label="Шпаргалка" title="Шпаргалка">${ic('book')}</button>`:'';
 const qzBox=(q,body)=>`<div class="qz"><div class="qzt"><div class="tgsq">${qtags(q)}</div>${langs(q)}</div>${body}</div>`;
@@ -55,6 +58,7 @@ function endGo(){const g=G,n=g.items.length,bad=g.bad||[],p=Math.round(g.ok/n*10
 Object.assign(ACT,{overX:()=>window.overX(),card:v=>card(v),ql(l){st.cs.ql=l;save();G?drawGo():run()},rebad(){const b=shuf(G.bad),a=G.again;openGo('Работа над ошибками',b,{again:a})},lesgo(k){const [s,t]=k.split(/:(.*)/);window.overX();location.hash='urok-'+s+'-'+Object.keys(PREP[s].topics).indexOf(t)},next(){G.i++;G.sel=null;G.said=0;drawGo()},again(){const a=G.again;G=null;a()},
  ans(i,b){if(G){if(G.sel!=null)return;const q=G.items[G.i];G.sel=+i;const ok=+(G.sel===q.a);G.ok+=ok;if(ok)gain(XPQ(q));else G.bad.push(q);q.hq?(q.hw&&hlog(q.hw,ok),touch()):q.hsk?hlog(q.hsk,ok):(log(q.sub,q.k,ok),errLog(q,ok));save();drawGo();if(ok)flyXP(XPQ(q));if(q.hsk&&q.kind!==3&&ok)say(q.zh)}
   else if(st.exam&&!st.exam.done){st.exam.ans[st.exam.i]=+i;save();run()}},
+ gk(s){const f=()=>openGo('Задачи гаокао',shuf(gkL(s)).slice(0,12).map(a=>exQ(...a)),{again:f});f()},
  topic(a){const [s,...r]=a.split(':'),k=r.join(':'),f=()=>openGo(k||'Всё вперемешку',series(s,k,12),{again:f,mast:k&&(st.prep.t[s+':'+k]?.[0]||0)<10?DIFF[TDIF[k]??1][1]:0});f()},
  quiz(a){const [l,k]=a.split(':'),f=()=>openGo(HT[k],words(+l,10).map(w=>hskQ(w,+k)),{again:f});f()},
  ride(m){const n=+m*4,l=lvl(),f=()=>{const w=words(l,n),a=w.map((x,i)=>i%2?hskQ(x,i%3):{c:x});for(let i=5;i<a.length;i+=6)a[i]=series(P1(['math','physics','chem']),'',1)[0];openGo('Короткая сессия',a,{again:f})};f()},

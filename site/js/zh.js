@@ -327,6 +327,6 @@ What is the pH of * mol/L HCl at 25 °C?=25 °C 时，$1 mol/L 盐酸的 pH 是�
 How many structural isomers does * have?=$1 有多少种同分异构体？
 Find *.=求 $1。`.split('\n').map(l=>{const i=l.search(/=(?=[^ ])/),e=l.slice(0,i),z=l.slice(i+1);return [new RegExp('^'+e.replace(/[.?+()[\]{}|^$\\]/g,'\\$&').replace('a* *','an? *').replace(/\*/g,'(.+?)')+'$'),z,e.replace(/\*/g,'').length]}).sort((a,b)=>b[2]-a[2]);
 const zhC=new Map();
-function zhQ(q){const e=q.e;if(!e||/[а-яё]/i.test(q.o.join('')))return '';if(zhC.has(e))return zhC.get(e);let r='';for(const [x,z] of ZHT){const m=e.match(x);if(m){r=z.replace(/\$(\d)/g,(_,n)=>(m[n]||'').trim()).replace(/(\d),(\d)/g,'$1.$2');break}}if(zhC.size>900)zhC.clear();zhC.set(e,r);return r}
+function zhQ(q){if(q.z)return q.z;const e=q.e;if(!e||/[а-яё]/i.test(q.o.join('')))return '';if(zhC.has(e))return zhC.get(e);let r='';for(const [x,z] of ZHT){const m=e.match(x);if(m){r=z.replace(/\$(\d)/g,(_,n)=>(m[n]||'').trim()).replace(/(\d),(\d)/g,'$1.$2');break}}if(zhC.size>900)zhC.clear();zhC.set(e,r);return r}
 /* английский: точка в дробях, an перед гласным звуком */
 const enQ=e=>e.replace(/(\d),(?=\d)/g,'$1.').replace(/\b([Aa]) (?=(?:8|11|18|8\d)(?:[ .]|$)|[FNOS] atom|Al atom|[FNOS]₂? )/g,'$1n ');
