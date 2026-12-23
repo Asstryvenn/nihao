@@ -3,6 +3,8 @@
 Next.js на Vercel, база и пароли в Supabase, письма через Resend, бот в Telegram.
 Сайт из папки `site` попадает в `public` при сборке, поэтому всё живёт на одном адресе.
 
+Можно включать по частям. Самое быстрое: Supabase, Vercel и Google, домен для этого не нужен. Пока нет ключа Resend, на странице входа будет только кнопка Google.
+
 ## 1. Supabase
 1. Создай проект на supabase.com.
 2. Открой SQL Editor, вставь `supabase/migrations/20261223000000_nihao.sql` и запусти.

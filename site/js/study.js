@@ -99,7 +99,7 @@ const totals=p=>{let all=0,dn=0;for(let i=0,n=Math.min(800,diff(p.start,p.date))
 /* ----- ИИ. Внутри Claude работает сразу, на своём хостинге ходит на SERVER.api ----- */
 let AI=null;
 async function ask(input,onText){if(IN){AI=AI||await cap('sample');if(!AI)throw Error('off');const r=await AI(input,{onText:onText?x=>onText(x.text):undefined,cache:false});return r.text}
- if(SERVER.api){const r=await fetch(SERVER.api+'/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({input})});if(!r.ok)throw Error('off');return (await r.json()).text}throw Error('off')}
+ if(SERVER.ai){const r=await fetch(SERVER.api+'/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({input})});if(!r.ok)throw Error('off');return (await r.json()).text}throw Error('off')}
 const aiErr=e=>e?.code==='rate_limited'?'Слишком много запросов. Подожди минуту и попробуй снова.':'ИИ сейчас недоступен. Работает обычный режим без него.';
 const LN=()=>({ru:'русском',kk:'казахском',en:'английском'})[st.lang];
 
