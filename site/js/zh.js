@@ -1,5 +1,131 @@
 /* ---------- условия задач на китайском: шаблон на английском → перевод, * это число или формула ---------- */
-const ZHT=`Calculate *.=计算 $1。
+const ZHT=`On which interval is y = * increasing?=函数 y = $1 在哪个区间上单调递增？
+Which function is decreasing on (0; +∞)?=下列函数中，在 (0; +∞) 上单调递减的是
+The graph of y = xⁿ passes through *. Find n.=幂函数 y = xⁿ 的图象过点 $1，求 n。
+Given f(x) = x√x, find f(*).=已知 f(x) = x√x，求 f($1)。
+Which is the largest when x = *?=当 x = $1 时，下列各数中最大的是
+How many integers x satisfy *?=满足 $1 的整数 x 有多少个？
+Through which point does y = * (a > 0, a ≠ 1) always pass?=函数 y = $1（a > 0，a ≠ 1）的图象恒过哪个定点？
+The graph of y = sin x is shifted right by *. What is the new formula?=将 y = sin x 的图象向右平移 $1，所得图象的解析式是
+The graph of y = sin x is shifted left by *. What is the new formula?=将 y = sin x 的图象向左平移 $1，所得图象的解析式是
+In an arithmetic sequence a₁ = *, d = *. Find *.=等差数列中，a₁ = $1，d = $2，求 $3。
+A geometric sequence has first term * and ratio *. Find the sum of the first * terms.=等比数列的首项为 $1，公比为 $2，求前 $3 项和。
+A body moves so that s = * (m). Find its velocity at t = * s.=物体的位移 s = $1（m），求 t = $2 s 时的速度。
+Given f(x) = x², find the limit of (*)/h as h → 0.=已知 f(x) = x²，求 h → 0 时 ($1)/h 的极限。
+Point P lies on the ellipse * = 1. Find the sum of the distances from P to the foci.=点 P 在椭圆 $1 = 1 上，求 P 到两焦点的距离之和。
+P lies on the ellipse * = 1 with foci F₁ and F₂. Find the perimeter of triangle PF₁F₂.=点 P 在椭圆 $1 = 1 上，F₁、F₂ 为焦点，求 △PF₁F₂ 的周长。
+P lies on the hyperbola * = 1. Find the absolute difference of the distances from P to the foci.=点 P 在双曲线 $1 = 1 上，求 P 到两焦点距离之差的绝对值。
+A point on the parabola * has x-coordinate *. Find its distance to the focus.=抛物线 $1 上一点的横坐标为 $2，求该点到焦点的距离。
+A line through the focus of * meets it at A and B with x₁ + x₂ = *. Find AB.=过抛物线 $1 焦点的直线交抛物线于 A、B 两点，x₁ + x₂ = $2，求 AB。
+Vectors a = * and b = * are perpendicular. Find m.=向量 a = $1 与 b = $2 垂直，求 m。
+A cube has edge *. Find the distance between opposite vertices.=正方体的棱长为 $1，求体对角线的长。
+A stone falls from rest for * s (g = 10 m/s²). From what height did it fall, in metres?=石块由静止自由下落 $1 s（g = 10 m/s²），求下落的高度（m）。
+A body is dropped from * m (g = 10 m/s²). After how many seconds does it land?=物体从 $1 m 高处自由下落（g = 10 m/s²），经过多少秒落地？
+A ball is thrown upwards at * m/s (g = 10 m/s²). How high does it rise, in metres?=小球以 $1 m/s 的速度竖直上抛（g = 10 m/s²），求上升的最大高度（m）。
+A body falls freely from rest (g = 10 m/s²). What distance does it cover during second number *, in metres?=物体做自由落体运动（g = 10 m/s²），求第 $1 秒内的位移（m）。
+A person of mass * kg stands on scales in a lift accelerating upwards at * m/s² (g = 10 m/s²). What do the scales read, in newtons?=质量为 $1 kg 的人站在电梯内的台秤上，电梯以 $2 m/s² 加速上升（g = 10 m/s²），台秤示数为多少牛？
+A person of mass * kg stands on scales in a lift accelerating downwards at * m/s² (g = 10 m/s²). What do the scales read, in newtons?=质量为 $1 kg 的人站在电梯内的台秤上，电梯以 $2 m/s² 加速下降（g = 10 m/s²），台秤示数为多少牛？
+Blocks of * kg and * kg are joined by a string on a smooth table. The first is pulled with * N. Find the tension in the string, in newtons.=光滑桌面上，质量为 $1 kg 和 $2 kg 的两物块用细线相连，用 $3 N 的力拉第一个物块，求细线的拉力（N）。
+A * kg box is pulled along the floor with * N, the friction coefficient is * (g = 10 m/s²). Find the acceleration, in m/s².=用 $2 N 的水平力拉质量为 $1 kg 的箱子，动摩擦因数为 $3（g = 10 m/s²），求加速度（m/s²）。
+A sledge is pulled with * N at 60° to the road over * m. Find the work done, in joules.=用与路面成 60° 的 $1 N 的力拉雪橇前进 $2 m，求拉力做的功（J）。
+A body slides without friction from a height of * m (g = 10 m/s²). Find its speed at the bottom, in m/s.=物体从 $1 m 高处无摩擦滑下（g = 10 m/s²），求到达底端的速度（m/s）。
+A crane lifts * kg through * m in * s (g = 10 m/s²). Find the average power in watts.=起重机在 $3 s 内将 $1 kg 的重物提升 $2 m（g = 10 m/s²），求平均功率（W）。
+A car's speed increases * times. By what factor does the braking distance grow for the same braking force?=汽车速度变为原来的 $1 倍，制动力不变，制动距离变为原来的几倍？
+A body oscillates as x = * (cm). Find the period in seconds.=物体的振动方程为 x = $1（cm），求周期（s）。
+The amplitude is * cm. What distance does the body cover in * periods, in cm?=振幅为 $1 cm，物体在 $2 个周期内通过的路程是多少厘米？
+The string of a pendulum is made * times longer. By what factor does the period grow?=单摆的摆长变为原来的 $1 倍，周期变为原来的几倍？
+A wave has wavelength * m and frequency * Hz. Find its speed, in m/s.=波长为 $1 m，频率为 $2 Hz，求波速（m/s）。
+A wave has period * s and speed * m/s. Find its wavelength, in metres.=波的周期为 $1 s，波速为 $2 m/s，求波长（m）。
+The wavelength is * cm. What is the distance from a crest to the next trough, in cm?=波长为 $1 cm，相邻波峰与波谷之间的距离是多少厘米？
+Identical balls with charges * and * nC touch and separate. What is the charge on each, in nC?=两个相同的小球分别带电 $1 nC 和 $2 nC，接触后分开，每个小球带电多少 nC？
+Charges of * μC and * μC are 0.3 m apart (k = 9 · 10⁹). Find the force between them, in newtons.=两点电荷电量为 $1 μC 和 $2 μC，相距 0.3 m（k = 9 · 10⁹），求它们之间的作用力（N）。
+One charge is increased * times and the distance * times. By what factor does the force grow?=一个电荷的电量变为 $1 倍，距离变为 $2 倍，作用力变为几倍？
+The field strength is * V/m. Find the voltage between two points * m apart along the field.=匀强电场的场强为 $1 V/m，沿场强方向相距 $2 m 的两点间电压是多少？
+A charge of * C moves from a point at * V to a point at * V. What work does the field do, in joules?=$1 C 的电荷从电势 $2 V 处移到 $3 V 处，电场力做功多少焦？
+An electron is accelerated from rest through * V. What is its energy in electronvolts?=电子由静止经 $1 V 电压加速，它的动能是多少电子伏？
+* resistors of * Ω each are connected in parallel. Find the total resistance, in ohms.=$1 个 $2 Ω 的电阻并联，求总电阻（Ω）。
+Resistors of * Ω and * Ω are in series across * V. What is the voltage across the second one?=$1 Ω 和 $2 Ω 的电阻串联在 $3 V 电源上，第二个电阻两端的电压是多少？
+A * Ω resistor is in series with a parallel pair of * Ω and * Ω. Find the total resistance, in ohms.=$2 Ω 与 $3 Ω 并联后再与 $1 Ω 串联，求总电阻（Ω）。
+Resistors R and *R are in parallel, the total current is * A. What is the current through R?=电阻 R 与 $1R 并联，总电流为 $2 A，求通过 R 的电流。
+A * m wire with a current of * A is perpendicular to a * T field. Find the force on it, in newtons.=长 $1 m、通有 $2 A 电流的导线垂直于 $3 T 的磁场，求安培力（N）。
+The force on a wire perpendicular to the field is * N. The wire is turned to make 30° with the field. Find the new force, in newtons.=导线垂直于磁场时受力 $1 N，转到与磁场成 30° 角时，受力为多少牛？
+A * m wire carrying * A across a field feels a force of * N. Find the magnetic induction, in teslas.=长 $1 m、通有 $2 A 电流的导线垂直于磁场，受力 $3 N，求磁感应强度（T）。
+A particle moves in a circle in a magnetic field. Its speed grows * times. By what factor does the radius grow?=带电粒子在匀强磁场中做圆周运动，速度变为 $1 倍，半径变为几倍？
+In a velocity selector E = * V/m and B = * T. At what speed does a particle pass straight through, in m/s?=速度选择器中 E = $1 V/m，B = $2 T，粒子以多大速度沿直线通过（m/s）？
+The flux through a coil of * turn(s) rises from * to * Wb in * s. Find the induced EMF, in volts.=$1 匝线圈的磁通量在 $4 s 内由 $2 Wb 增加到 $3 Wb，求感应电动势（V）。
+A * m rod moves at * m/s across a * T field. Find the EMF, in volts.=长 $1 m 的导体棒以 $2 m/s 垂直切割 $3 T 的磁感线，求电动势（V）。
+Convert * °C to kelvins.=把 $1 °C 换算成热力学温度（K）。
+A gas is heated from * °C to * °C. By what factor does the average kinetic energy of its molecules grow?=气体由 $1 °C 加热到 $2 °C，分子平均动能变为原来的几倍？
+How many molecules are there in * mol of gas?=$1 mol 气体中有多少个分子？
+A gas of volume * L at * atm is compressed to * L at constant temperature. Find the pressure in atm.=体积 $1 L、压强 $2 atm 的气体等温压缩到 $3 L，求压强（atm）。
+A gas occupies * L at 27 °C. What volume does it occupy at * °C at the same pressure, in litres?=气体在 27 °C 时体积为 $1 L，压强不变，$2 °C 时体积是多少升？
+The pressure in a sealed cylinder is * atm at 300 K. What is it at * K, in atm?=密闭容器内气体在 300 K 时压强为 $1 atm，$2 K 时压强是多少 atm？
+The pressure of a gas grows * times and its temperature * times. By what factor does the volume decrease?=气体压强变为 $1 倍，热力学温度变为 $2 倍，体积缩小到原来的几分之一？
+A ray strikes a mirror at *° to its surface. Find the angle of reflection in degrees.=光线与镜面成 $1° 角入射，求反射角（度）。
+A mirror is turned by *° while the incident ray stays fixed. By how many degrees does the reflected ray turn?=入射光线不变，平面镜转过 $1°，反射光线转过多少度？
+The photon energy is * eV and the work function is * eV. Find the maximum energy of an electron, in eV.=光子能量为 $1 eV，逸出功为 $2 eV，求光电子的最大初动能（eV）。
+The work function is * eV and the stopping voltage is * V. Find the photon energy, in eV.=逸出功为 $1 eV，遏止电压为 $2 V，求光子能量（eV）。
+Hydrogen levels are −13.6; −3.4; −1.51; −0.85 eV. An electron drops from n = * to n = *. Find the photon energy, in eV.=氢原子能级为 −13.6、−3.4、−1.51、−0.85 eV。电子从 n = $1 跃迁到 n = $2，求光子能量（eV）。
+Many hydrogen atoms are at level n = *. How many different spectral lines can appear?=大量氢原子处于 n = $1 能级，最多能辐射几种频率的光？
+How many neutrons are in the nucleus of * with atomic number *?=$1 的原子序数为 $2，其原子核中有多少个中子？
+A uranium-238 nucleus (Z = 92) emits an alpha particle. Which nucleus is formed?=铀-238（Z = 92）发生一次 α 衰变，生成的原子核是
+A radium-226 nucleus (Z = 88) emits an alpha particle. Which nucleus is formed?=镭-226（Z = 88）发生一次 α 衰变，生成的原子核是
+A thorium-232 nucleus (Z = 90) emits an alpha particle. Which nucleus is formed?=钍-232（Z = 90）发生一次 α 衰变，生成的原子核是
+A polonium-210 nucleus (Z = 84) emits an alpha particle. Which nucleus is formed?=钋-210（Z = 84）发生一次 α 衰变，生成的原子核是
+The half-life is * days. There were * g of the substance. How many grams remain after * days?=某物质的半衰期为 $1 天，原有 $2 g，$3 天后还剩多少克？
+Which substance is an element?=下列物质属于单质的是
+Write the formula of the compound made of * and *.=写出由 $1 和 $2 组成的化合物的化学式。
+Balance: *. What is the coefficient of *?=配平：$1，$2 的化学计量数是
+What volume does * mol of * occupy at 0 °C and 101 kPa, in litres?=标准状况下，$1 mol $2 的体积是多少升？
+The density of a gas relative to hydrogen is *. Find its molar mass, in g/mol.=某气体对氢气的相对密度为 $1，求其摩尔质量（g/mol）。
+N₂ + 3H₂ = 2NH₃. How many litres of hydrogen react with * L of nitrogen under the same conditions?=N₂ + 3H₂ = 2NH₃，相同条件下，$1 L 氮气需要多少升氢气？
+2H₂ + O₂ = 2H₂O. * mol of H₂ and * mol of O₂ are mixed. How many moles of O₂ remain?=2H₂ + O₂ = 2H₂O，$1 mol H₂ 与 $2 mol O₂ 混合反应，剩余 O₂ 多少摩尔？
+For which substance can 22.4 L/mol not be used at 0 °C and 101 kPa?=标准状况下，下列物质不能用 22.4 L/mol 计算的是
+* mL of solution contains * mol of salt. Find the concentration, in mol/L.=$1 mL 溶液中含盐 $2 mol，求物质的量浓度（mol/L）。
+* mL of a * mol/L solution is diluted to * mL. Find the new concentration, in mol/L.=将 $1 mL $2 mol/L 的溶液稀释到 $3 mL，求稀释后的浓度（mol/L）。
+How many grams of salt are in * g of a *% solution?=$1 g 质量分数为 $2% 的溶液中含盐多少克？
+The concentration of * is * mol/L. Find the concentration of *, in mol/L.=$1 溶液的浓度为 $2 mol/L，求 $3 的浓度（mol/L）。
+A * solution has mass fraction * and density * g/mL. Find its concentration, in mol/L.=$1 溶液的质量分数为 $2，密度为 $3 g/mL，求物质的量浓度（mol/L）。
+A strong acid with pH = * is diluted * times. Find the new pH.=pH = $1 的强酸溶液稀释 $2 倍，求稀释后的 pH。
+Which oxide is acidic?=下列氧化物属于酸性氧化物的是
+What does * form with water?=$1 与水反应的生成物是
+What do * and * form?=$1 与 $2 反应的生成物是
+Which oxide does not react with water?=下列氧化物不与水反应的是
+Which gas is released when Na₂O₂ reacts with water?=Na₂O₂ 与水反应放出的气体是
+Which metal displaces hydrogen from hydrochloric acid?=下列金属能从盐酸中置换出氢气的是
+Which salt forms when * is fully neutralised by *?=$1 与 $2 完全中和生成的盐是
+Which substance decomposes easily on heating?=下列物质受热易分解的是
+Which hydroxide reacts with both acids and alkalis?=下列氢氧化物既能与酸反应又能与碱反应的是
+How many hydrogen atoms are in an alkane with * carbon atoms?=含 $1 个碳原子的烷烃分子中有多少个氢原子？
+How many hydrogen atoms are in an alkene with * carbon atoms?=含 $1 个碳原子的烯烃分子中有多少个氢原子？
+How many hydrogen atoms are in an alkyne with * carbon atoms?=含 $1 个碳原子的炔烃分子中有多少个氢原子？
+Which substance decolourises bromine water?=下列物质能使溴水褪色的是
+Which functional group does an ester contain?=酯类物质含有的官能团是
+Which functional group does an alcohol contain?=醇类物质含有的官能团是
+Which functional group does a carboxylic acid contain?=羧酸含有的官能团是
+Which functional group does an aldehyde contain?=醛类物质含有的官能团是
+Which ester forms from * and *?=$1 与 $2 反应生成的酯是
+What distinguishes acetic acid from ethanol?=可用来鉴别乙酸和乙醇的试剂是
+Which gas is released when sodium reacts with ethanol?=钠与乙醇反应放出的气体是
+The flame turns yellow. Which metal is in the salt?=焰色为黄色，盐中含有的金属元素是
+The flame turns violet through blue glass. Which metal is in the salt?=透过蓝色钴玻璃观察焰色为紫色，盐中含有的金属元素是
+The flame turns brick red. Which metal is in the salt?=焰色为砖红色，盐中含有的金属元素是
+The flame turns green. Which metal is in the salt?=焰色为绿色，盐中含有的金属元素是
+Which ions can coexist in large amounts in one solution?=下列各组离子在溶液中能大量共存的是
+A gas released on heating with alkali turns damp red litmus blue. Which ion was present?=溶液与碱共热，放出的气体使湿润的红色石蕊试纸变蓝，原溶液中含有的离子是
+Which has the highest boiling point: *?=下列物质沸点最高的是：$1
+The concentration falls from * to * mol/L in * min. Find the rate, in mol/(L·min).=反应物浓度在 $3 min 内由 $1 mol/L 降到 $2 mol/L，求反应速率 [mol/(L·min)]。
+N₂ + 3H₂ ⇌ 2NH₃. The rate for nitrogen is * mol/(L·min). Find the rate for hydrogen.=N₂ + 3H₂ ⇌ 2NH₃，用氮气表示的反应速率为 $1 mol/(L·min)，求用氢气表示的速率。
+Initially there were * mol/L, at equilibrium * mol/L remains. Find the conversion in percent.=反应物起始浓度为 $1 mol/L，平衡时为 $2 mol/L，求转化率（%）。
+H₂ + I₂ ⇌ 2HI. At equilibrium [H₂] = *, [I₂] = *, [HI] = * mol/L. Find K.=H₂ + I₂ ⇌ 2HI，平衡时 [H₂] = $1，[I₂] = $2，[HI] = $3 mol/L，求 K。
+Which is a strong electrolyte?=下列物质属于强电解质的是
+How many moles of ions does 1 mol of * give on full dissociation?=1 mol $1 完全电离产生多少摩尔离子？
+N₂ + 3H₂ ⇌ 2NH₃. * mol of N₂ is used and *% reacts. How many moles of NH₃ form?=N₂ + 3H₂ ⇌ 2NH₃，投入 $1 mol N₂，转化率为 $2%，生成 NH₃ 多少摩尔？
+Which catalyst is used in ammonia synthesis?=合成氨使用的催化剂是
+Which catalyst is used in the oxidation of SO₂ to SO₃?=SO₂ 氧化为 SO₃ 使用的催化剂是
+Which catalyst is used in the oxidation of NH₃ to NO?=NH₃ 氧化为 NO 使用的催化剂是
+Sulfuric acid is made from sulfur: S → SO₂ → SO₃ → H₂SO₄. How many tonnes of acid come from * t of sulfur without loss?=由硫制硫酸：S → SO₂ → SO₃ → H₂SO₄，不计损失，$1 t 硫可制得多少吨硫酸？
+Calculate *.=计算 $1。
 Simplify *.=化简 $1。
 What is *?=$1 等于多少？
 Solve the system *, *. Find x.=解方程组 $1，$2，求 x。

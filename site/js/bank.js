@@ -9,7 +9,8 @@ function N(t,e,ans,wrong,w){const step=Number.isInteger(ans)?1:Math.abs(ans)>1?.
  for(let k=1;o.length<4;k++)for(const s of [k,-k]){const v=ans+s*step;if(o.length<4&&!o.includes(F(v))&&(ans<0||v>=0))o.push(F(v))}
  return mk(t,e,o,w)}
 /* строки: первый вариант верный */
-function mk(t,e,o,w){const s=shuf([0,1,2,3]);return {t,e,o:s.map(i=>o[i]),a:s.indexOf(0),w}}
+const n1=z=>typeof z==='string'?z.replace(/(^|[^\d,.a-zA-Zа-яё])1(?=x(?![a-zа-яё]))/g,'$1'):z;
+function mk(t,e,o,w){const s=shuf([0,1,2,3]);t=n1(t);e=n1(e);w=w.map(n1);return {t,e,o:s.map(i=>o[i]),a:s.indexOf(0),w}}
 const st4=(t,o,w,e)=>()=>mk(t,e,o,w);
 const sg=n=>n<0?` − ${F(-n)}`:` + ${F(n)}`,co=(n,x)=>n===1?x:n===-1?'−'+x:F(n)+x;
 const Pw=n=>[...String(n)].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||'⁻').join(''),Sb=n=>[...String(n)].map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('');
