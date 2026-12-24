@@ -2,7 +2,7 @@ import { route, json, fail, body } from '@/lib/http.js';
 import { admin, ok, profile, patch } from '@/lib/db.js';
 import { user, clear } from '@/lib/session.js';
 
-const FLAGS = ['notify_email', 'notify_telegram', 'notify_plan', 'two_factor_enabled'];
+const FLAGS = ['notify_email', 'notify_telegram', 'notify_plan'];
 const view = p => ({ email: p.email, name: p.name, data: p.data, telegram: p.telegram_chat_id ? { on: true, username: p.telegram_username } : { on: false }, ...Object.fromEntries(FLAGS.map(k => [k, p[k]])) });
 
 export const GET = route(async () => {
