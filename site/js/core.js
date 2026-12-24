@@ -151,7 +151,7 @@ function help(){const w=$('#hpw');if(w.firstChild)return w.innerHTML='';w.innerH
 
 /* ---------- общие действия: data-do="имя:аргумент" ---------- */
 const ACT={menu,menuX,help,up:()=>scrollTo({top:0,behavior:calm?'auto':'smooth'}),
- lang(l){menuX();st.lang=l;save();head();foot();render()},theme(){st.theme=st.theme==='dark'?'light':'dark';save();head();window.mapTheme?.()},
+ lang(l){menuX();st.lang=l;save();window.onLang?.();head();foot();render()},theme(){st.theme=st.theme==='dark'?'light':'dark';save();head();window.mapTheme?.()},
  tip(k,b){const o=$('.tipb');o?.remove();if(o?.dataset.k===k)return;const t=document.createElement('div'),host=b.closest('dialog')||document.body;t.className='tipb';t.dataset.k=k;t.textContent=TIPS[k];t.setAttribute('role','tooltip');host.append(t);const r=b.getBoundingClientRect(),h=host===document.body?{left:-scrollX,top:-scrollY}:host.getBoundingClientRect();t.style.left=Math.max(12,Math.min(r.left-20,innerWidth-t.offsetWidth-12))-h.left+'px';t.style.top=(r.bottom+t.offsetHeight+16>innerHeight?r.top-t.offsetHeight-8:r.bottom+8)-h.top+'px'},
  fav(id){const on=!st.fav.includes(id);st.fav=on?[...st.fav,id]:st.fav.filter(x=>x!==id);if(on&&!st.trk[id])st.trk[id]={s:0};save();head();toast(on?'Вуз сохранён':'Убрали из сохранённых');
   if(!dlg.open&&['saved','profile'].includes(base))return render();$$(`[data-do="fav:${id}"]`).forEach(x=>{x.setAttribute('aria-pressed',on);if(x.classList.contains('btn'))x.textContent=T(on?'Сохранено':'Сохранить')})},
