@@ -15,6 +15,9 @@ let g = n;
 if (has('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET')) g = swap(g, 'google:false', 'google:true');
 if (has('RESEND_API_KEY', 'EMAIL_FROM')) g = swap(g, 'mail:false', 'mail:true');
 writeFileSync(f, g);
+/* сменились ключи: браузеры берут свежую копию, а не старую из памяти */
+const w = at('../public/sw.js'), mark = (g.includes('google:true') ? 'g' : '') + (g.includes('mail:true') ? 'm' : '');
+writeFileSync(w, swap(readFileSync(w, 'utf8'), "C='nihao-'+V", `C='nihao-'+V+'${mark}'`));
 /* адрес сайта в служебных страницах */
 const P = 'https://asstryvenn.github.io/nihao/', url = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '');
 const e = at('../public/404.html'); writeFileSync(e, swap(readFileSync(e, 'utf8'), '"/nihao/', '"/'));
