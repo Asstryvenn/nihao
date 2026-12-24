@@ -11,6 +11,22 @@ class C { jar = {}; async f(m, u, b, h = {}) { const r = await fetch(B + '/api' 
 const code = () => mails.at(-1).subject.slice(0, 6), old = () => T.otp_codes.forEach(x => (x.created_at = new Date(Date.now() - 61e3).toISOString()));
 const iso = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 try {
+  { /* страницы для поиска */
+    const g = p => fetch(B + p, { redirect: 'manual' }), map = await (await g('/sitemap.xml')).text(), locs = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x => new URL(x[1])), bad = [], seen = new Map();
+    t('карта сайта', locs.length > 100 && locs.every(x => x.origin === locs[0].origin) && /<lastmod>\d{4}-\d\d-\d\d</.test(map), String(locs.length));
+    const has = new Set(locs.map(x => x.pathname));
+    for (const u of locs) { const r = await g(u.pathname), h = await r.text(), one = re => (h.match(re) || [])[1] || '', title = one(/<title>([^<]+)</), desc = one(/name="description" content="([^"]+)"/);
+      const e = []; if (r.status !== 200) e.push(r.status); if (!title || title.length > 70) e.push('title'); if (!desc || desc.length > 170) e.push('description'); for (const x of [title, desc]) { if (seen.has(x)) e.push('повтор с ' + seen.get(x)); seen.set(x, u.pathname); }
+      if (new URL(one(/rel="canonical" href="([^"]+)"/) || 'http://x').pathname !== u.pathname) e.push('canonical'); if ((h.match(/<h1/g) || []).length !== 1) e.push('h1'); for (const o of ['og:title', 'og:description', 'og:image', 'og:url']) if (!h.includes(`property="${o}"`)) e.push(o);
+      try { const g = JSON.parse(one(/application\/ld\+json">([^]*?)<\/script>/))['@graph'], y = g.map(x => x['@type']); if (!y.includes('Organization') || (['/', '/ru', '/kk'].includes(u.pathname) ? !y.includes('WebSite') : !y.includes('BreadcrumbList'))) e.push('разметка'); } catch { e.push('ld+json'); }
+      if (/name="robots"[^>]*noindex/.test(h) || r.headers.get('x-robots-tag')) e.push('noindex'); if (!/^\/(ru|kk)(\/|$)/.test(u.pathname) && u.pathname !== '/' && /[а-яё]/i.test(h.replace(/<script[^]*?<\/script>/g, ''))) e.push('русский текст');
+      if (u.pathname !== '/') for (const m of h.matchAll(/href="(\/[^"#?]*)"/g)) if (!has.has(m[1]) && !/^\/(img|css|privacy|terms|manifest)/.test(m[1])) e.push('ссылка ' + m[1]);
+      if (e.length) bad.push(u.pathname + ': ' + e.join(', ')); }
+    t('мета, h1, разметка и ссылки', !bad.length, bad.slice(0, 6).join(' | '));
+    const rb = await (await g('/robots.txt')).text(); t('robots.txt', /Disallow: \/api\//.test(rb) && /Sitemap: https:\/\/\S+\/sitemap\.xml/.test(rb));
+    for (const p of ['/no-such-page', '/ru/universities/nope']) { const r = await g(p), h = await r.text(); t('404 ' + p, r.status === 404 && /noindex/.test(h) && h.includes('/universities')); }
+    t('служебное закрыто', (await g('/p/faq.html')).headers.get('x-robots-tag') === 'noindex' && (await g('/api/health')).headers.get('x-robots-tag') === 'noindex');
+  }
   const home = await (await fetch(B + '/')).text(); t('сайт открывается', home.includes('Feiluna')); for (const p of ['privacy', 'terms']) { const r = await fetch(B + '/' + p, { redirect: 'manual' }); t('прямой адрес /' + p, r.status === 307 && r.headers.get('location') === '/#' + p, r.status + ' ' + r.headers.get('location')); } t('защитные заголовки', (await fetch(B + '/')).headers.get('content-security-policy')?.includes('frame-ancestors')); t('сервер включён в сайте', (await (await fetch(B + '/js/content.js')).text()).includes("api:'/api'"));
   const a = new C(); let r;
   t('без входа 401', (await a.f('GET', '/me')).s === 401);

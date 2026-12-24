@@ -42,6 +42,10 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 | `SUPPORT_EMAIL` | куда присылать сообщения из форм поддержки (необязательно) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | бот |
 | `CRON_SECRET` | `openssl rand -hex 32` |
+| `GOOGLE_SITE_VERIFICATION`, `YANDEX_VERIFICATION` | коды подтверждения из Search Console и Яндекс Вебмастера (необязательно) |
+
+## 6. Страницы для Google
+При каждой сборке `scripts/seo.mjs` делает из данных сайта 105 страниц на трёх языках, `sitemap.xml` и `robots.txt`. Тексты лежат в `scripts/seo-text.mjs`. Когда сверяешь цены или сроки, поменяй дату `UPDATED` в `seo.mjs`.
 
 ## На своём компьютере
 ```bash

@@ -97,4 +97,4 @@ Object.assign(ACT,{obk(a){const i=a.indexOf(':'),k=a.slice(0,i),v=a.slice(i+1);i
 /* вход и регистрация: одна карточка по центру */
 const obCh=()=>{const a=st.ank,m=a.gpa?match(a).all:[],n=m.filter(x=>x.ch>=40).length;return n?`<p class="o8n" data-raw><b>${n}</b> ${L('universities fit you','вузов тебе подходят','ЖОО саған сай')}</p>`:''};
 const auP=h=>`<div class="au8">${h.replace('<h1>',ball('hi',92)+'<h1>')}</div>`;
-{const l=V.login,r=V.register,z=V.zabyl;V.login=()=>auP(l());V.register=()=>auP(r().replace(/(<h1>[\s\S]*?<\/h1>)/,(_,x)=>x+obCh()).replace('</form>',`</form><a class="tl obsk" href="#dash" data-raw>${L('Continue without an account','Продолжить без аккаунта','Аккаунтсыз жалғастыру')}</a>`));V.zabyl=()=>auP(z())}
+{const l=V.login,r=V.register,z=V.zabyl,k=V.kod;V.login=()=>auP(l());V.register=()=>auP(r().replace(/(<h1>[\s\S]*?<\/h1>)/,(_,x)=>x+obCh()).replace('</form>',`</form><a class="tl obsk" href="#dash" data-raw>${L('Continue without an account','Продолжить без аккаунта','Аккаунтсыз жалғастыру')}</a>`));V.zabyl=()=>auP(z());V.kod=()=>auP(k())}
