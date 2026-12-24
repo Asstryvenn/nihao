@@ -3,7 +3,7 @@
 <script>
 /* /nihao/settings, /terms и другие короткие адреса открывают нужный раздел */
 var B="/nihao/",p=location.pathname.slice(B.length).replace(/\/$/,''),S={};try{S=JSON.parse(localStorage.getItem('china-uni-v1'))||{}}catch(e){}
-if(/^(settings|support|terms|privacy|changelog|about|profile|kurs|csca|hsk|vuzy|login|register|dash)$/.test(p))location.replace(B+'#'+p);
+if(/^(ai|settings|support|terms|privacy|changelog|about|profile|kurs|csca|hsk|vuzy|login|register|dash)$/.test(p))location.replace(B+'#'+p);
 document.documentElement.dataset.theme=S.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
