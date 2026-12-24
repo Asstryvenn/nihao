@@ -46,7 +46,7 @@ start(cv){if(this.cv===cv)return;this.stop();const g=cv.getContext('webgl2',{alp
  let mn=9,mx=0;for(const v of f){if(v<mn)mn=v;if(v>mx)mx=v}for(let i=0;i<n*n;i++){d[i*4]=(f[i]-mn)/(mx-mn)*255;d[i*4+1]=rnd()*255;d[i*4+2]=rnd()*255;d[i*4+3]=rnd()*255}
  this.nt=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.nt);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,n,n,0,g.RGBA,g.UNSIGNED_BYTE,d);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
  this.cv=cv;this.g=g;this.q=1;this.t=40;this.av=16;this.n=0;this.fz=0;this.vis=true;this.w=0;
- this.io=new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;if(this.vis)this.go()});this.io.observe(cv);this.ro=new ResizeObserver(()=>{this.fit()&&this.go()});this.ro.observe(cv.parentNode);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.g=null});
+ this.io=new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;if(this.vis)this.go()});this.io.observe(cv);this.ro=new ResizeObserver(()=>{this.fit()&&this.go()});this.ro.observe(cv.parentNode);/* событие от прошлого холста приходит уже после запуска нового, его пропускаем */cv.addEventListener('webglcontextlost',e=>{if(this.cv!==cv)return;e.preventDefault();this.g=null},{once:true});cv.addEventListener('webglcontextrestored',()=>{if(this.cv!==cv)return;this.cv=null;this.start(cv)},{once:true});
  this.fit();this.go();cv.classList.add('on')},
 stop(){this.io?.disconnect();this.ro?.disconnect();cancelAnimationFrame(this.r);this.r=0;this.g?.getExtension('WEBGL_lose_context')?.loseContext();this.g=this.cv=null},
 /* размер и таблица лучей */
