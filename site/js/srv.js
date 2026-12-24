@@ -32,9 +32,9 @@ if(SrvOn){
  V.zabyl=()=>otpNext==='pass'?auth('Новый пароль','Код подошёл. Придумай новый пароль.',`<form id="resf" novalidate>${pwF('p','Новый пароль','new-password',meter())}${pwF('p2','Повтори пароль','new-password',again)}<button class="btn big w">Сменить пароль</button></form>`):auth('Новый пароль','Пришлём код на почту.',`<form id="resf" novalidate>${mailF}<button class="btn big w">Получить код</button></form><p style="margin-top:16px"><a href="#login">Вернуться ко входу</a></p>`);
  FORM.resf=f=>{if(otpNext==='pass'){if(!okP(f))return;return busy(f,async()=>{const r=await api('POST','/auth/password',{password:f.elements.p.value});if(r.next!=='done')return say(f,r);otpNext='';srvIn('Пароль изменён')})}if(!okE(f))return;return busy(f,async()=>{const e=em(f),r=await api('POST','/auth/reset',{email:e});if(r.next!=='code')return say(f,r,'e');otpNext='reset';toKod(e,r.wait)})};
  const lo=ACT.logout;ACT.logout=async(...a)=>{await api('POST','/auth/logout');ME=null;lo?.(...a)};
- const gq=new URLSearchParams(location.search).get('google');if(gq)history.replaceState(null,'',location.pathname+location.hash);
+ const gp=new URLSearchParams(location.search),gq=gp.get('google');if(gq==='code'){otpNext='log';otpA=Date.now()+Math.min(3600,+gp.get('w')||60)*1000}if(gq)history.replaceState(null,'',location.pathname+location.hash);
  srvMe(gq==='ok').then(o=>{if(gq==='ok')toast(o?'С возвращением':'Нет связи с сервером');if(o&&['profile','settings'].includes(base))render(1)});
- if(gq&&gq!=='ok')toast(gq==='cancel'?'Вход через Google отменён':'Через Google войти не вышло. Попробуй ещё раз');
+ if(gq&&!['ok','code'].includes(gq))toast(gq==='mail'?L('The email with the code was not sent. Try again later','Письмо с кодом не отправилось. Попробуй позже','Код жазылған хат жіберілмеді. Кейінірек қайталап көр'):gq==='cancel'?'Вход через Google отменён':'Через Google войти не вышло. Попробуй ещё раз');
 }
 
 /* ----- уведомления: переключатели лежат в настройках (sys.js) ----- */

@@ -4,8 +4,11 @@ import { route } from '@/lib/http.js';
 import { SITE } from '@/lib/env.js';
 import { finish } from '@/lib/google.js';
 import { admin, ok, byEmail, patch } from '@/lib/db.js';
-import { open, same, setSession } from '@/lib/session.js';
+import { open, same, setPre, setSession } from '@/lib/session.js';
+import { issue } from '@/lib/otp.js';
+import { mailOn } from '@/lib/mail.js';
 
+const code = w => Response.redirect(`${SITE()}/?google=code&w=${w || 60}#kod`, 302);
 const back = s => Response.redirect(`${SITE()}/?google=${s}#${s === 'ok' ? 'profile' : 'login'}`, 302);
 export const GET = route(async req => {
   const q = new URL(req.url).searchParams, c = await cookies(), o = open(c.get('nihao_g')?.value);
@@ -25,7 +28,11 @@ export const GET = route(async req => {
       ok(await admin().auth.admin.updateUserById(id, { password: randomBytes(32).toString('base64url') }));
       await patch(id, { email_verified: true, name: g.name || old.name });
     }
-    await setSession(id);
-    return back('ok');
+    /* код с почты просим у всех. Пока письма не подключены, прислать его нечем, поэтому пускаем сразу */
+    if (!mailOn()) { await setSession(id); return back('ok'); }
+    let w;
+    try { w = await issue(id, g.email, 'login'); } catch (e) { console.error(e); return back('mail'); }
+    await setPre(id, 'login');
+    return code(w);
   } catch (e) { console.error(e); return back('error'); }
 });

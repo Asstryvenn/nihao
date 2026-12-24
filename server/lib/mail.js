@@ -1,6 +1,7 @@
 import { need, SITE } from './env.js';
 import { esc } from './http.js';
 
+export const mailOn = () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 export async function send({ to, subject, html, text, key }) {
   const r = await fetch((process.env.RESEND_URL || 'https://api.resend.com') + '/emails', {
     method: 'POST',
