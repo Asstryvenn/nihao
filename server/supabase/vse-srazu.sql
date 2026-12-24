@@ -128,6 +128,7 @@ alter table public.profiles add column if not exists plan_at timestamptz;
 alter table public.profiles add column if not exists pay_customer_id text;
 alter table public.profiles add column if not exists pay_sub_id text;
 alter table public.profiles add column if not exists last_seen timestamptz;
+alter table public.profiles add column if not exists terms_at timestamptz;
 alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles add constraint profiles_role_check check (role in ('user', 'admin'));
 alter table public.profiles drop constraint if exists profiles_plan_check;

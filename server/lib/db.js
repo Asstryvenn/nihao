@@ -15,3 +15,5 @@ export const ok = ({ data, error }) => {
 export const profile = async id => ok(await admin().from('profiles').select('*').eq('id', id).maybeSingle());
 export const byEmail = async email => ok(await admin().from('profiles').select('*').eq('email', email).maybeSingle());
 export const patch = async (id, v) => ok(await admin().from('profiles').update({ ...v, updated_at: new Date().toISOString() }).eq('id', id));
+/* когда человек принял условия. Нет колонки (SQL ещё не запускали), регистрация всё равно работает */
+export const agreed = async id => { await admin().from('profiles').update({ terms_at: new Date().toISOString() }).eq('id', id); };

@@ -1,9 +1,9 @@
 import { admin, ok, patch } from '@/lib/db.js';
-import { need } from '@/lib/env.js';
+import { need, SITE } from '@/lib/env.js';
 import { digest, word } from '@/lib/digest.js';
 import { news, streak } from '@/lib/news.js';
 import { send, digestMail } from '@/lib/mail.js';
-import { same } from '@/lib/session.js';
+import { same, seal } from '@/lib/session.js';
 import { say } from '@/lib/telegram.js';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +29,7 @@ export async function GET(req) {
       if (!d && !g) continue;
       res.users++;
       if (d && (await claim(u.id, 'email'))) {
-        try { await send({ to: u.email, ...digestMail(d), key: `digest-${u.id}-${today}` }); res.email++; } catch (e) { console.error(e); res.errors++; await free(u.id, 'email'); }
+        try { await send({ to: u.email, ...digestMail(d, `${SITE()}/api/unsub?t=${seal({ uid: u.id, k: 'unsub' }, 365 * 86400)}`), key: `digest-${u.id}-${today}` }); res.email++; } catch (e) { console.error(e); res.errors++; await free(u.id, 'email'); }
         /* у Resend лимит запросов в секунду */
         await new Promise(r => setTimeout(r, +(process.env.MAIL_GAP_MS ?? 550)));
       }

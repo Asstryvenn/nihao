@@ -26,7 +26,7 @@ export default {
   },
   /* прямые адреса документов: их просит Google для входа */
   async redirects() {
-    return ['privacy', 'terms', 'support', 'pricing'].map(p => ({ source: '/' + p, destination: '/#' + p, permanent: false }));
+    return ['privacy', 'terms', 'refund', 'cookies', 'support', 'pricing'].map(p => ({ source: '/' + p, destination: '/#' + p, permanent: false }));
   },
   async rewrites() {
     return { beforeFiles: [{ source: '/', destination: '/index.html' }, ...PAGES] };

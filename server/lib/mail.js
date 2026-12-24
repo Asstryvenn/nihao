@@ -2,11 +2,11 @@ import { need, SITE } from './env.js';
 import { esc } from './http.js';
 
 export const mailOn = () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
-export async function send({ to, subject, html, text, key }) {
+export async function send({ to, subject, html, text, key, headers }) {
   const r = await fetch((process.env.RESEND_URL || 'https://api.resend.com') + '/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${need('RESEND_API_KEY')}`, 'content-type': 'application/json', ...(key ? { 'idempotency-key': key } : {}) },
-    body: JSON.stringify({ from: need('EMAIL_FROM'), to: [to], subject, html, text }),
+    body: JSON.stringify({ from: need('EMAIL_FROM'), to: [to], subject, html, text, ...(headers ? { headers } : {}) }),
   });
   if (!r.ok) throw new Error(`Resend ответил ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
@@ -29,13 +29,15 @@ export const otpMail = (code, purpose) => {
   };
 };
 
-export const digestMail = d => ({
+/* отписка в один клик: ссылка подписана и работает без входа */
+export const digestMail = (d, off) => ({
+  headers: { 'List-Unsubscribe': `<${off}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   subject: d.items[0] ? `${d.items[0].name}: ${d.items[0].left}` : d.plan ? 'План на сегодня' : d.notes[0],
-  text: d.text,
+  text: `${d.text}\n\nОтписаться: ${off}`,
   html: shell(d.items.length ? 'Ближайшие дедлайны' : d.plan ? 'План на сегодня' : 'Привет!',
     d.items.map(x => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e6e7ee"><tr><td style="padding:14px 0"><a href="${esc(x.url)}" style="color:#16161a;text-decoration:none;font-weight:700;font-size:16px">${esc(x.name)}</a><br><span style="font-size:14px;color:#6b6b76">${esc([x.category, x.date].filter(Boolean).join(', '))}</span>${x.missing.length ? `<br><span style="font-size:14px">Не хватает: ${esc(x.missing.join(', '))}</span>` : ''}</td><td align="right" style="padding:14px 0;white-space:nowrap;font-weight:700;font-size:15px;color:${x.days <= 3 ? '#c2362b' : x.hot ? '#b5610a' : '#2b4bd0'}">${esc(x.left)}</td></tr></table>`).join('')
     + (d.plan ? `<p style="margin:16px 0 0;padding:14px 16px;background:#f3f4f8;border-radius:10px;font-size:15px;line-height:1.5"><b>Сегодня:</b> ${esc(d.plan)}</p>` : '')
     + d.notes.map(x => `<p style="margin:16px 0 0;font-size:15px;line-height:1.5">${esc(x)}</p>`).join('')
     + `<a href="${SITE()}/#${d.items.length ? 'saved' : 'dash'}" style="display:block;margin-top:20px;background:#171719;color:#fff;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:14px">${d.items.length ? 'Открыть мои вузы' : 'Открыть Feiluna'}</a>`,
-    `Письма можно выключить в <a href="${SITE()}/#settings-notifications" style="color:#6b6b76">настройках</a>.`),
+    `Ты включил напоминания на Feiluna. <a href="${off}" style="color:#6b6b76">Отписаться</a> или <a href="${SITE()}/#settings-notifications" style="color:#6b6b76">настроить</a>.`),
 });

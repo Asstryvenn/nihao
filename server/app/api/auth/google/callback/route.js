@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { route } from '@/lib/http.js';
 import { SITE } from '@/lib/env.js';
 import { finish } from '@/lib/google.js';
-import { admin, ok, byEmail, patch } from '@/lib/db.js';
+import { admin, ok, byEmail, patch, agreed } from '@/lib/db.js';
 import { open, same, setPre, setSession } from '@/lib/session.js';
 import { issue } from '@/lib/otp.js';
 import { mailOn } from '@/lib/mail.js';
@@ -24,6 +24,7 @@ export const GET = route(async req => {
       if (r.error) throw new Error(r.error.message);
       id = r.data.user.id;
       ok(await admin().from('profiles').upsert({ id, email: g.email, name: g.name, email_verified: true }));
+      await agreed(id);
     } else if (!old.email_verified) {
       /* почту раньше мог вписать кто угодно: его пароль больше не действует */
       ok(await admin().auth.admin.updateUserById(id, { password: randomBytes(32).toString('base64url') }));
