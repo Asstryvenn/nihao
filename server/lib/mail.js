@@ -14,7 +14,7 @@ const shell = (title, inner, foot) => `<!doctype html><html lang="ru"><head><met
 <body style="margin:0;background:#f3f4f8;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#16161a">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:16px;border:1px solid #e6e7ee">
-<tr><td style="padding:28px 32px 0"><span style="display:inline-block;background:#2b4bd0;color:#fff;font-weight:700;font-size:18px;line-height:34px;width:34px;text-align:center;border-radius:9px">P</span><span style="font-weight:700;font-size:20px;padding-left:10px">Pekingo</span></td></tr>
+<tr><td style="padding:28px 32px 0"><span style="display:inline-block;background:#2b4bd0;color:#fff;font-weight:700;font-size:18px;line-height:34px;width:34px;text-align:center;border-radius:9px">F</span><span style="font-weight:700;font-size:20px;padding-left:10px">Feiluna</span></td></tr>
 <tr><td style="padding:22px 32px 30px"><h1 style="margin:0 0 12px;font-size:24px;line-height:1.25">${title}</h1>${inner}</td></tr></table>
 <p style="font-size:13px;line-height:1.5;color:#6b6b76;max-width:460px;margin:18px auto 0">${foot}</p></td></tr></table></body></html>`;
 
@@ -22,7 +22,7 @@ const WHY = { signup: ['Подтверди почту', 'Введи этот к�
 export const otpMail = (code, purpose) => {
   const [t, p] = WHY[purpose];
   return {
-    subject: `${code} это твой код Pekingo`,
+    subject: `${code} это твой код Feiluna`,
     text: `${t}\n\nКод: ${code}\n${p}\nКод работает 10 минут. Никому его не говори.`,
     html: shell(t, `<p style="margin:0 0 20px;font-size:16px;line-height:1.55">${p}</p><div style="background:#eef1ff;border-radius:12px;padding:18px;text-align:center;font-size:36px;font-weight:700;letter-spacing:10px;color:#2b4bd0">${code}</div><p style="margin:20px 0 0;font-size:14px;line-height:1.5;color:#6b6b76">Код работает 10 минут. Никому его не говори, мы его не спрашиваем.</p>`, 'Не запрашивал код? Просто не отвечай на это письмо. Без кода никто не войдёт.'),
   };
@@ -35,6 +35,6 @@ export const digestMail = d => ({
     d.items.map(x => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e6e7ee"><tr><td style="padding:14px 0"><a href="${esc(x.url)}" style="color:#16161a;text-decoration:none;font-weight:700;font-size:16px">${esc(x.name)}</a><br><span style="font-size:14px;color:#6b6b76">${esc([x.category, x.date].filter(Boolean).join(', '))}</span>${x.missing.length ? `<br><span style="font-size:14px">Не хватает: ${esc(x.missing.join(', '))}</span>` : ''}</td><td align="right" style="padding:14px 0;white-space:nowrap;font-weight:700;font-size:15px;color:${x.days <= 3 ? '#c2362b' : x.hot ? '#b5610a' : '#2b4bd0'}">${esc(x.left)}</td></tr></table>`).join('')
     + (d.plan ? `<p style="margin:16px 0 0;padding:14px 16px;background:#f3f4f8;border-radius:10px;font-size:15px;line-height:1.5"><b>Сегодня:</b> ${esc(d.plan)}</p>` : '')
     + d.notes.map(x => `<p style="margin:16px 0 0;font-size:15px;line-height:1.5">${esc(x)}</p>`).join('')
-    + `<a href="${SITE()}/#${d.items.length ? 'saved' : 'dash'}" style="display:block;margin-top:20px;background:#171719;color:#fff;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:14px">${d.items.length ? 'Открыть мои вузы' : 'Открыть Pekingo'}</a>`,
+    + `<a href="${SITE()}/#${d.items.length ? 'saved' : 'dash'}" style="display:block;margin-top:20px;background:#171719;color:#fff;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:14px">${d.items.length ? 'Открыть мои вузы' : 'Открыть Feiluna'}</a>`,
     `Письма можно выключить в <a href="${SITE()}/#settings-notifications" style="color:#6b6b76">настройках</a>.`),
 });

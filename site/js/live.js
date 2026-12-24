@@ -41,7 +41,7 @@ const reveal=()=>{}; // появление при прокрутке убран�
 /* свои файлы данных, грузятся один раз */
 const DJ={};const dj=n=>DJ[n]||(DJ[n]=fetch('data/'+n+'.json'+(window.VER||'')).then(r=>r.ok?r.json():Promise.reject(Error(n))).catch(e=>{delete DJ[n];throw e}));
 const srcL=t=>`<p class="srcl">${ic('book')}<span>${t}</span></p>`;
-const bdg=o=>o?`<span class="bdg of">${ic('shield')}Формат CSCA 2026</span>`:`<span class="bdg">Тренажёр Pekingo</span>`;
+const bdg=o=>o?`<span class="bdg of">${ic('shield')}Формат CSCA 2026</span>`:`<span class="bdg">Тренажёр Feiluna</span>`;
 /* сообщение об ошибке в задании */
 const rep=q=>`<button class="tl q sm" data-do="rep1">Нашли ошибку в условии?</button>`;
 Object.assign(ACT,{drawer(){drw&&drwX()}});

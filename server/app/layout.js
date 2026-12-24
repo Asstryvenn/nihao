@@ -1,4 +1,4 @@
-export const metadata = { title: 'Pekingo' };
+export const metadata = { title: 'Feiluna' };
 export default function Layout({ children }) {
   return <html lang="ru"><body>{children}</body></html>;
 }

@@ -1,4 +1,4 @@
-# Сервер Pekingo
+# Сервер Feiluna
 
 Next.js на Vercel, база и пароли в Supabase, письма через Resend, бот в Telegram.
 Сайт из папки `site` попадает в `public` при сборке, поэтому всё живёт на одном адресе.
@@ -12,7 +12,7 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 
 ## 2. Письма (Resend)
 1. На resend.com добавь свой домен и пропиши DNS-записи, которые он покажет. Без домена письма уйдут только на твою почту.
-2. Создай API-ключ, это `RESEND_API_KEY`. В `EMAIL_FROM` впиши `Pekingo <no-reply@твой-домен>`.
+2. Создай API-ключ, это `RESEND_API_KEY`. В `EMAIL_FROM` впиши `Feiluna <no-reply@твой-домен>`.
 3. Чтобы письма самого Supabase тоже шли от имени проекта: Authentication → Emails → SMTP Settings → Enable custom SMTP.
    Host `smtp.resend.com`, port `465`, username `resend`, password это API-ключ Resend, sender такой же, как в `EMAIL_FROM`.
 
