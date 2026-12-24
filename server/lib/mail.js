@@ -19,7 +19,7 @@ const shell = (title, inner, foot) => `<!doctype html><html lang="ru"><head><met
 <tr><td style="padding:22px 32px 30px"><h1 style="margin:0 0 12px;font-size:24px;line-height:1.25">${title}</h1>${inner}</td></tr></table>
 <p style="font-size:13px;line-height:1.5;color:#6b6b76;max-width:460px;margin:18px auto 0">${foot}</p></td></tr></table></body></html>`;
 
-const WHY = { signup: ['Подтверди почту', 'Введи этот код на сайте, и аккаунт готов.'], login: ['Код для входа', 'Введи этот код на сайте, чтобы войти.'], reset: ['Новый пароль', 'Введи этот код на сайте, потом придумай новый пароль.'] };
+const WHY = { signup: ['Подтверди почту', 'Введи этот код на сайте, и аккаунт готов.'], login: ['Код для входа', 'Введи этот код на сайте, чтобы войти.'], sudo: ['Подтверди действие', 'Введи этот код на сайте, чтобы подтвердить важное действие. Если это не ты, смени пароль.'], reset: ['Новый пароль', 'Введи этот код на сайте, потом придумай новый пароль.'] };
 export const otpMail = (code, purpose) => {
   const [t, p] = WHY[purpose];
   return {

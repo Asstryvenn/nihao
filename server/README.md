@@ -7,7 +7,7 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 
 ## 1. Supabase
 1. Создай проект на supabase.com.
-2. Открой SQL Editor, вставь `supabase/vse-srazu.sql` и запусти. Внизу должны появиться 6 таблиц.
+2. Открой SQL Editor, вставь `supabase/vse-srazu.sql` и запусти. Внизу должны появиться 13 таблиц: rls и server везде true, browser везде false. Файл можно запускать повторно.
 3. В Project Settings возьми Project URL и ключи (API Keys). Publishable key это `SUPABASE_ANON_KEY`, secret key это `SUPABASE_SERVICE_ROLE_KEY`. Secret key никому не показывай.
 
 ## 2. Письма (Resend)
@@ -27,7 +27,19 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 2. `TELEGRAM_WEBHOOK_SECRET` придумай сам: `openssl rand -hex 24`.
 3. Когда сайт уже на Vercel, впиши его адрес в `NEXT_PUBLIC_SITE_URL` в `.env.local` и запусти `npm run telegram:webhook`.
 
-## 5. Vercel
+## 5. ИИ, админка, оплата
+**ИИ.** На platform.openai.com создай ключ, впиши его в Vercel как `OPENAI_API_KEY`, рядом `OPENAI_MODEL`. В Settings → Limits поставь месячный лимит. После сохранения сделай Redeploy: ИИ на сайте включается при сборке. gpt-4o и gpt-4o-mini OpenAI выключает 14 января 2027, сервер за день до этого сам перейдёт на gpt-6-luna.
+
+**Админка.** Впиши свою почту в `ADMIN_EMAILS`, войди на сайт и открой `/admin`. Роль другим людям выдаёшь там же.
+
+**Оплата (Polar).** Stripe не открывает аккаунты в Казахстане, Polar открывает.
+1. На polar.sh создай организацию и пройди проверку, иначе выплат не будет.
+2. Products → два товара с подпиской: $10 в месяц и $80 в год. Их ID это `POLAR_PRODUCT_MONTHLY` и `POLAR_PRODUCT_YEARLY`.
+3. Settings → Access tokens: права `checkouts:write`, `customer_sessions:write`, `subscriptions:write`. Это `POLAR_ACCESS_TOKEN`.
+4. Settings → Webhooks: адрес `https://адрес-сайта/api/billing/webhook`, формат Raw, события `subscription.active`, `updated`, `canceled`, `uncanceled`, `cycled`, `past_due`, `revoked`. Секрет это `POLAR_WEBHOOK_SECRET`.
+5. Впиши всё в Vercel и сделай Redeploy. Сначала проверь в песочнице: `POLAR_SERVER=sandbox`, ключи с sandbox.polar.sh, карта 4242 4242 4242 4242.
+
+## 6. Vercel
 1. Add New → Project → этот репозиторий. Root Directory: `server`. Включи «Include files outside the root directory».
 2. В Environment Variables добавь все переменные из таблицы.
 3. Рассылка стоит в `vercel.json`: каждый день в 04:00 UTC. Vercel сам подставит `CRON_SECRET`. На бесплатном тарифе запуск может сдвинуться в пределах часа.
@@ -41,10 +53,13 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 | `RESEND_API_KEY`, `EMAIL_FROM` | письма |
 | `SUPPORT_EMAIL` | куда присылать сообщения из форм поддержки (необязательно) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | бот |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | ИИ |
+| `ADMIN_EMAILS` | почты владельцев админки через запятую |
+| `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_MONTHLY`, `POLAR_PRODUCT_YEARLY`, `POLAR_SERVER` | оплата |
 | `CRON_SECRET` | `openssl rand -hex 32` |
 | `GOOGLE_SITE_VERIFICATION`, `YANDEX_VERIFICATION` | коды подтверждения из Search Console и Яндекс Вебмастера (необязательно) |
 
-## 6. Страницы для Google
+## 7. Страницы для Google
 При каждой сборке `scripts/seo.mjs` делает из данных сайта 105 страниц на трёх языках, `sitemap.xml` и `robots.txt`. Тексты лежат в `scripts/seo-text.mjs`. Когда сверяешь цены или сроки, поменяй дату `UPDATED` в `seo.mjs`.
 
 ## На своём компьютере
@@ -60,8 +75,12 @@ NEXT_PUBLIC_SITE_URL=https://nihao.test npm run build && npm test
 
 ## Как это защищено
 - Код из 6 цифр хранится хешем, живёт 10 минут, 5 попыток, новый раз в 60 секунд, не больше 6 в час.
-- Google: код меняется на сервере, проверяются state, PKCE, nonce и подтверждённая почта. Код из письма при таком входе не нужен.
+- Google: код меняется на сервере, проверяются state, PKCE, nonce и подтверждённая почта. Потом человек вводит код из письма.
 - Код регистрации подтверждает только тот пароль, который ввели в этом же браузере.
 - Сессия в httpOnly cookie. Ссылка на бота одноразовая, живёт 15 минут.
 - Таблицы закрыты RLS, с ними работает только сервер.
 - Одному человеку рассылка уходит раз в день, даже если cron сработал дважды.
+- Роль, блокировка и тариф проверяются на сервере при каждом запросе. Из профиля их поменять нельзя.
+- Удаление аккаунта и опасные действия админа просят свежий код из письма, он действует 10 минут.
+- ИИ: только после входа, 8 запросов в минуту на человека, дневной лимит, предел длины, месячный предел в долларах. Нет счётчиков в базе, значит нет и ИИ.
+- Pro включает только подписанное событие Polar. Дневной лимит банка задач считается и в браузере, файлы с задачами открыты.

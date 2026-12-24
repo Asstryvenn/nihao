@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { admin, ok, profile, patch } from '@/lib/db.js';
 import { need, SITE } from '@/lib/env.js';
-import { esc } from '@/lib/http.js';
+import { esc, body } from '@/lib/http.js';
 import { same } from '@/lib/session.js';
 import { say } from '@/lib/telegram.js';
 
@@ -9,7 +9,7 @@ const done = () => Response.json({ ok: true });
 export async function POST(req) {
   /* Telegram присылает этот заголовок сам, если задать secret_token в setWebhook */
   if (!same(req.headers.get('x-telegram-bot-api-secret-token') || '', need('TELEGRAM_WEBHOOK_SECRET'))) return new Response('no', { status: 401 });
-  const m = (await req.json().catch(() => null))?.message;
+  const m = (await body(req, 100_000))?.message;
   if (!m?.text || m.chat?.type !== 'private') return done();
   try {
     const chat = m.chat.id, [, cmd, arg] = m.text.match(/^\/(\w+)(?:@\w+)?(?:\s+([\w-]{10,64}))?/) || [], db = admin();

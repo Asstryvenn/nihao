@@ -6,3 +6,6 @@ node_modules
 public
 .vercel
 seo-pages.json
+profs.json
+csp.json
+*.pem

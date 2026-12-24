@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { route, json, fail, body, mail, esc } from '@/lib/http.js';
+import { route, json, fail, body, mail, esc, jpeg } from '@/lib/http.js';
 import { admin, ok } from '@/lib/db.js';
 import { need } from '@/lib/env.js';
 import { user } from '@/lib/session.js';
@@ -20,7 +20,7 @@ export const POST = route(async req => {
   const last = ok(await db.from('feedback').select('id').eq('ip_hash', ip_hash).gt('created_at', new Date(Date.now() - 36e5).toISOString()).limit(HOUR));
   if (last.length >= HOUR) return fail('Слишком много сообщений. Попробуй через час', 429);
   const info = Object.fromEntries(Object.entries(b.info && typeof b.info === 'object' && !Array.isArray(b.info) ? b.info : {}).slice(0, 10).map(([k, v]) => [String(k).slice(0, 20), String(v).slice(0, 300)]));
-  const shot = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.shot || '') ? b.shot : null;
+  const shot = jpeg(b.shot, 800_000);
   ok(await db.from('feedback').insert({ user_id: await user(), kind: b.kind, category: cut(b.cat, 80), text, email: email || null, info, screenshot: shot, ip_hash }));
   /* письмо команде, если задан адрес. Не ушло письмо, сообщение всё равно в базе */
   if (process.env.SUPPORT_EMAIL) try {

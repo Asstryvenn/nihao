@@ -17,6 +17,7 @@ export const GET = route(async req => {
   if (o?.k !== 'g' || !q.get('code') || !same(q.get('state'), o.state)) return back('error');
   try {
     const g = await finish(q.get('code'), o), old = await byEmail(g.email);
+    if (old?.blocked) return back('blocked');
     let id = old?.id;
     if (!id) {
       const r = await admin().auth.admin.createUser({ email: g.email, password: randomBytes(32).toString('base64url'), email_confirm: true });

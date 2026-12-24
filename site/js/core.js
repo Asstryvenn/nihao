@@ -9,7 +9,8 @@ const MARK='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height=
 const {U,TO:TOURS,D:DIR,CH,NB}=DATA;
 const CITY={'Пекин':['北京',116.4,39.9,'l',-2,28,'beijing'],'Шанхай':['上海',121.47,31.23,'r',5,29,'shanghai'],'Нанкин':['南京',118.79,32.06,'lu',4,29,'nanjing'],'Ханчжоу':['杭州',120.15,30.27,'rd',6,30,'hangzhou'],'Ухань':['武汉',114.3,30.59,'l',6,31,'wuhan'],'Гуанчжоу':['广州',113.26,23.13,'l',16,29,'guangzhou'],'Чэнду':['成都',104.06,30.66,'l',7,27,'chengdu'],'Сиань':['西安',108.95,34.27,'l',1,28,'xian'],'Харбин':['哈尔滨',126.53,45.8,'l',-17,24,'harbin'],'Сямэнь':['厦门',118.09,24.48,'r',14,30,'xiamen']};
 const DIRS={it:'IT',biz:'Бизнес и экономика',eng:'Инженерия',med:'Медицина',hum:'Гуманитарные'};
-const by=id=>U.find(u=>u.id===id),tour=id=>TOURS.find(t=>t.id===id);
+/* UOFF: вузы, скрытые в админке. Из списков их нет, но страницы, где они названы, не падают */
+const UOFF={},by=id=>U.find(u=>u.id===id)||UOFF[id],tour=id=>TOURS.find(t=>t.id===id);
 
 /* ---------- состояние. Ключ и поля старой версии сохранены ---------- */
 const KEY='china-uni-v1',F0={q:'',lang:'',sort:'rank',city:'',csc:false,nohsk:false};

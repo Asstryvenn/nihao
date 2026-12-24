@@ -7,5 +7,5 @@ export const GET = async () => {
     at = Date.now();
     try { db = !(await admin().from('profiles').select('id').limit(1)).error; } catch { db = false; }
   }
-  return Response.json({ ok: true, db, google: !!process.env.GOOGLE_CLIENT_ID, mail: !!process.env.RESEND_API_KEY }, { headers: { 'cache-control': 'no-store' } });
+  return Response.json({ ok: true, db }, { headers: { 'cache-control': 'no-store' } });
 };

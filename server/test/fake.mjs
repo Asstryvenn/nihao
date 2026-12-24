@@ -1,21 +1,24 @@
 /* Заменители Supabase, Resend и Telegram для проверки без ключей */
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [] };
+export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [], ai_usage: [], hits: [], activity: [], settings: [], content: [], billing_events: [], admin_log: [] };
+export const AI = { reqs: [], status: 200 }, PL = { reqs: [] };
 export const mails = [], tgs = [];
 export const G = { claims: {}, last: {} };
 export const flags = { mailFail: 0, tg403: 0 };
 const DEF = {
-  profiles: () => ({ name: '', data: {}, email_verified: false, telegram_chat_id: null, telegram_username: null, notify_email: true, notify_telegram: true, notify_plan: false, two_factor_enabled: true }),
-  feedback: () => ({ id: randomUUID(), created_at: new Date().toISOString() }),
+  profiles: () => ({ name: '', data: {}, email_verified: false, telegram_chat_id: null, telegram_username: null, notify_email: true, notify_telegram: true, notify_plan: false, two_factor_enabled: true, role: 'user', blocked: false, plan: 'free', plan_expires_at: null, plan_period: null, plan_at: null, pay_customer_id: null, pay_sub_id: null, last_seen: null, created_at: new Date().toISOString() }),
+  feedback: () => ({ id: randomUUID(), status: 'new', created_at: new Date().toISOString() }),
   otp_codes: () => ({ id: randomUUID(), attempts: 0, used_at: null, created_at: new Date().toISOString() }),
 };
-const PK = { profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'], feedback: ['id'] };
+const PK = { profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'], feedback: ['id'], ai_usage: ['id'], hits: ['k'], activity: ['user_id', 'day'], settings: ['key'], content: ['kind', 'id'], billing_events: ['id'], admin_log: ['id'] };
 const val = v => (v === 'null' ? null : v === 'true' ? true : v === 'false' ? false : v);
 const pass = (r, q) => [...q].every(([k, v]) => {
   if (['select', 'order', 'limit', 'on_conflict', 'columns'].includes(k)) return true;
   const i = v.indexOf('.'), op = v.slice(0, i), x = v.slice(i + 1), a = r[k];
   if (op === 'eq') return String(a) === x;
+  if (op === 'lt') return a != null && String(a) < x;
+  if (op === 'neq') return String(a) !== x;
   if (op === 'is') return a === val(x);
   if (op === 'gt') return a != null && String(a) > x;
   if (op === 'gte') return a != null && String(a) >= x;
@@ -38,6 +41,24 @@ export const start = port => new Promise(res => {
         const r = T.otp_codes.filter(x => x.user_id === b.p_user && x.purpose === b.p_purpose && !x.used_at).at(-1);
         if (!r) return out('none'); if (new Date(r.expires_at) < new Date()) return out('expired'); if (r.attempts >= 5) return out('locked');
         if (r.code_hash === b.p_hash) { r.used_at = 'x'; return out('ok'); } r.attempts++; return out(r.attempts >= 5 ? 'locked' : 'wrong');
+      }
+      if (p === '/v1/chat/completions') {
+        AI.reqs.push({ ...b, auth: req.headers.authorization });
+        if (AI.status !== 200) return out({ error: { message: 'secret detail' } }, AI.status);
+        const usage = { prompt_tokens: 100, completion_tokens: 20 };
+        if (!b.stream) return out({ choices: [{ message: { content: 'готово' }, finish_reason: 'stop' }], usage });
+        rs.writeHead(200, { 'content-type': 'text/event-stream' });
+        for (const x of [{ choices: [{ delta: { content: 'При' } }] }, { choices: [{ delta: { content: 'вет' }, finish_reason: 'stop' }] }, { choices: [], usage }]) rs.write(`data: ${JSON.stringify(x)}\n\n`);
+        return rs.end('data: [DONE]\n\n');
+      }
+      if (/^\/v1\/(checkouts|customer-sessions|subscriptions)\//.test(p)) { PL.reqs.push({ m: req.method, p, b }); return out({ url: 'https://pay.test/c', customer_portal_url: 'https://pay.test/p' }); }
+      if (p.startsWith('/rest/v1/rpc/')) {
+        const f = p.slice(13), h = T.hits.find(x => x.k === b?.p_key);
+        if (f === 'hit') { const t = Date.now(); if (h && Date.parse(h.until) > t) return out(++h.n); const n = { k: b.p_key, n: 1, until: new Date(t + b.p_secs * 1000).toISOString() }; h ? Object.assign(h, n) : T.hits.push(n); return out(1); }
+        if (f === 'unhit') { if (h) h.n--; return out(null); }
+        if (f === 'ai_spent') return out(T.ai_usage.reduce((n, x) => n + +x.cost, 0));
+        if (f === 'admin_stats') return out({ users: T.profiles.length, active7: 12, saved: 84, pro: 2, tickets: 2, ai_day: 14, ai_month: 312, cost_day: 0.0042, cost_month: 0.1261, days: T.admin_days || [] });
+        if (f === 'admin_users') return out({ total: T.profiles.length, rows: T.profiles.map(x => ({ id: x.id, email: x.email, name: x.name, created_at: x.created_at, verified: x.email_verified, role: x.role, blocked: x.blocked, plan: x.plan, plan_expires_at: x.plan_expires_at, ank: x.data.ank, saved: 0 })) });
       }
       const k = p.replace('/rest/v1/', ''), q = u.searchParams, pref = req.headers.prefer || '', one = (req.headers.accept || '').includes('vnd.pgrst.object');
       if (!T[k]) return out({ message: 'нет таблицы ' + k }, 404);

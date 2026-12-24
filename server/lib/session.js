@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { need } from './env.js';
 import { profile } from './db.js';
+import { mailOn } from './mail.js';
 
 const mac = s => createHmac('sha256', need('SESSION_SECRET')).update(s).digest('base64url');
 export const same = (a, b) => {
@@ -31,11 +32,15 @@ export const setSession = async uid => {
   c.set('nihao_s', seal({ uid, k: 's', at: Date.now() }, 30 * DAY), { ...base, maxAge: 30 * DAY });
   c.delete('nihao_pre');
 };
-export const clear = async () => { const c = await cookies(); c.delete('nihao_s'); c.delete('nihao_pre'); };
+export const clear = async () => { const c = await cookies(); c.delete('nihao_s'); c.delete('nihao_pre'); c.delete('nihao_sudo'); };
 export const pre = async () => { const o = open((await cookies()).get('nihao_pre')?.value); return o?.k === 'pre' ? o : null; };
-export const user = async () => {
+export const me = async () => {
   const o = open((await cookies()).get('nihao_s')?.value); if (o?.k !== 's') return null;
-  /* после смены пароля старые входы больше не действуют */
+  /* после смены пароля старые входы больше не действуют, заблокированных не пускаем */
   const p = await profile(o.uid);
-  return p && !(p.session_from && new Date(p.session_from).getTime() > o.at) ? o.uid : null;
+  return p && !p.blocked && !(p.session_from && new Date(p.session_from).getTime() > o.at) ? p : null;
 };
+export const user = async () => (await me())?.id || null;
+/* Опасные действия (удаление аккаунта, админка) просят свежий код из письма, он действует 10 минут */
+export const setSudo = async uid => (await cookies()).set('nihao_sudo', seal({ uid, k: 'sudo' }, 600), { ...base, sameSite: 'strict', maxAge: 600 });
+export const sudo = async uid => { if (!mailOn()) return true; const o = open((await cookies()).get('nihao_sudo')?.value); return o?.k === 'sudo' && o.uid === uid; };

@@ -4,7 +4,7 @@
 const DIRN=2975,DIRP=39;let CE={},SUP=[],dirF={q:'',p:'',l:'',o:'',s:'',t:''},dn=30,dirL=null;
 const SPN=['Медицина','Педагогика','Инженерия и техника','Экономика и бизнес','Сельское хозяйство и биология','Искусство','Языки','Право и безопасность','Спорт','Туризм'];
 const OWN=['Государственный','Частный','Совместный с зарубежным вузом','Филиал зарубежного вуза на Хайнане','Вуз особого района'];
-const loadDir=()=>dirL||(dirL=dj('unis').then(j=>{CE=j.city;SUP=j.sup;const uz=new Set(U.map(u=>u.zh));
+let loadDir=()=>dirL||(dirL=dj('unis').then(j=>{CE=j.city;SUP=j.sup;const uz=new Set(U.map(u=>u.zh));
  j.d.forEach((r,i)=>{const [en,zh,p,x,y,web,ru,c,l,o,s,code,t,yr,k,m,g,sp]=r,f=j.fee[zh]||null;DIR.push({i,en,zh,p,x,y,web,ru,c,l,o,s,code,t,yr,k,m,g,sp,f,id:code||'x'+i,uid:uz.has(zh)?U.find(u=>u.zh===zh).id:''})});
  const w=d=>(d.uid?1e4:0)+(d.f?(d.f.p.length?3e3:2500):0)+(d.t&1?1e3:0)+(d.t&2?500:0)+(d.t&4?400:0)+(d.k?300:0)+(d.o===4?250:0)+(d.l?100:0)+(d.m?0:20)+(d.web?5:0);DIR.sort((a,b)=>w(b)-w(a)||a.en.localeCompare(b.en));DIR.forEach(d=>d.h=nrm([d.en,d.zh,d.ru,d.c,CE[d.c]||'',d.p].join(' ')))}).catch(e=>{dirL=null;throw e}));
 const dnm=d=>d.uid?nm(by(d.uid)):st.lang!=='en'&&d.ru||d.en;

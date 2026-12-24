@@ -7,7 +7,7 @@ const hash = (uid, purpose, code) => createHmac('sha256', need('SESSION_SECRET')
 export const WAIT = 60, LIVE = 600, HOUR_MAX = 6;
 
 /* Возвращает 0, если письмо ушло, иначе сколько секунд подождать */
-export async function issue(uid, email, purpose) {
+export async function issue(uid, email, purpose, text = purpose) {
   const db = admin(), hour = new Date(Date.now() - 3600e3).toISOString();
   const last = ok(await db.from('otp_codes').select('created_at').eq('user_id', uid).gte('created_at', hour).order('created_at', { ascending: false }));
   if (last.length) {
@@ -19,7 +19,7 @@ export async function issue(uid, email, purpose) {
   /* старые коды гасим: работает только последний */
   ok(await db.from('otp_codes').update({ used_at: new Date().toISOString() }).eq('user_id', uid).is('used_at', null));
   const row = ok(await db.from('otp_codes').insert({ user_id: uid, purpose, code_hash: hash(uid, purpose, code), expires_at: new Date(Date.now() + LIVE * 1000).toISOString() }).select('id').single());
-  try { await send({ to: email, ...otpMail(code, purpose), key: 'otp-' + row.id }); } catch (e) {
+  try { await send({ to: email, ...otpMail(code, text), key: 'otp-' + row.id }); } catch (e) {
     ok(await db.from('otp_codes').delete().eq('id', row.id));
     throw e;
   }

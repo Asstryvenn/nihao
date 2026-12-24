@@ -1,5 +1,5 @@
 /* ---------- сервер: код из письма, Telegram, рассылка. Работает, когда в content.js задан SERVER.api ---------- */
-const SrvOn=!!SERVER.api;let ME=null,otpA=0,otpT=0,otpE='',otpNext='';
+const SrvOn=!!SERVER.api;let ME=null,meOk=false,meOff=false,otpA=0,otpT=0,otpE='',otpNext='';
 const api=async(m,u,b)=>{let r;try{r=await fetch(SERVER.api+u,{method:m,credentials:'same-origin',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined})}catch(e){return {s:0,error:'Нет связи с сервером'}}return {s:r.status,...(await r.json().catch(()=>({error:'Нет связи с сервером'})))}};
 
 /* что нужно серверу для утренней рассылки */
@@ -8,7 +8,7 @@ const srvPlan=()=>st.plan?dayTasks(st.plan,day()).map(t=>tname(t).replace(/<[^>]
 let srvW=0,srvS='';
 const srvPush=()=>{if(!ME)return;clearTimeout(srvW);srvW=setTimeout(async()=>{let l=[];try{l=srvList()}catch(e){}const k=JSON.stringify(l);api('PATCH','/me',{data:{...st,exam:null,planLine:srvPlan()}});if(k!==srvS&&(await api('PUT','/saved',{list:l})).saved!=null)srvS=k},2500)};
 window.onSave=srvPush;
-async function srvMe(first){const r=await api('GET','/me');if(r.s!==200){ME=null;return false}ME=r;if(first){const g=st;if(r.data&&Object.keys(r.data).length){st=fresh();merge(r.data);st.fav=[...new Set([...st.fav,...g.fav])];if(!st.plan&&g.plan)st.plan=g.plan}st.user={...(st.user||{}),name:r.name||r.email.split('@')[0],email:r.email};save();head();foot()}return true}
+async function srvMe(first){const was=meOk,r=await api('GET','/me');meOk=true;meOff=!r.s||r.s>=500;if(r.s!==200){ME=null;if(!was&&['pricing','admin','bank','profs'].includes(base)&&!G)render(1);return false}ME=r;st.sn.pl=r.plan?.pro?Date.parse(r.plan.until)||Date.now()+864e5*3:0;if(r.use){const u=useO();for(const k in r.use)u[k]=Math.max(u[k]||0,r.use[k])}if(!was&&['pricing','admin','bank','profs'].includes(base)&&!G)setTimeout(()=>render(1));if(first){const g=st;if(r.data&&Object.keys(r.data).length){st=fresh();merge(r.data);st.fav=[...new Set([...st.fav,...g.fav])];if(!st.plan&&g.plan)st.plan=g.plan}st.user={...(st.user||{}),name:r.name||r.email.split('@')[0],email:r.email};save();head();foot()}return true}
 const srvIn=async t=>{await srvMe(true);location.hash='profile';toast(t)};
 
 /* ----- страница кода: шесть полей ----- */
@@ -38,7 +38,7 @@ if(SrvOn){
  const lo=ACT.logout;ACT.logout=async(...a)=>{await api('POST','/auth/logout');ME=null;lo?.(...a)};
  const gp=new URLSearchParams(location.search),gq=gp.get('google');if(gq==='code'){otpNext='log';otpA=Date.now()+Math.min(3600,+gp.get('w')||60)*1000}if(gq)history.replaceState(null,'',location.pathname+location.hash);
  srvMe(gq==='ok').then(o=>{if(gq==='ok')toast(o?'С возвращением':'Нет связи с сервером');if(o&&['profile','settings'].includes(base))render(1)});
- if(gq&&!['ok','code'].includes(gq))toast(gq==='mail'?L('The email with the code was not sent. Try again later','Письмо с кодом не отправилось. Попробуй позже','Код жазылған хат жіберілмеді. Кейінірек қайталап көр'):gq==='cancel'?'Вход через Google отменён':'Через Google войти не вышло. Попробуй ещё раз');
+ if(gq&&!['ok','code'].includes(gq))toast(gq==='mail'?L('The email with the code was not sent. Try again later','Письмо с кодом не отправилось. Попробуй позже','Код жазылған хат жіберілмеді. Кейінірек қайталап көр'):gq==='blocked'?L('This account is blocked. Write to support','Аккаунт заблокирован. Напиши в поддержку','Аккаунт бұғатталған. Қолдауға жаз'):gq==='cancel'?'Вход через Google отменён':'Через Google войти не вышло. Попробуй ещё раз');
 }
 
 /* ----- уведомления: переключатели лежат в настройках (sys.js) ----- */
