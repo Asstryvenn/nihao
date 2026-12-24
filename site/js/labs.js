@@ -76,11 +76,11 @@ const zRe=()=>{const b=$('.lab');if(b)b.innerHTML=lbT(zDraw())};
 
 /* подписи рисунков по-английски: каждое предложение через словарь разборов */
 const lbS=t=>t.split(/(?<=[.!?]) /).map(x=>{const m=x.match(/^(\s*(?:[.,:;] ?(?=\s*[А-ЯЁ]))?\s*)([\s\S]*?)(\s*)$/),r=trS(m[2]);if(/[а-яё]/i.test(r))LBM.add(m[2]);return m[1]+(/^[А-ЯЁ]/.test(m[2])?r[0].toUpperCase()+r.slice(1):r)+m[3]}).join(' '),LBM=new Set();
-const lbT=h=>isE()?String(h).replace(/(^|>)([^<]*[а-яё][^<]*)/gi,(m,a,t)=>a+lbS(t)):h;
+const lbT=h=>LX()?String(h).replace(/(^|>)([^<]*[а-яё][^<]*)/gi,(m,a,t)=>a+lbS(t)):h;
 let lbv={};
 const labH=(k,fig,c)=>{if(ZPH[k]){zNew(k,0);return `<div class="lab" data-raw style="--c:${c}">${lbT(zDraw())}</div>`}
  const L=LAB[FIGX[k]||fig];if(!L)return '';lbv={};L[1].forEach(s=>lbv[s[0]]=s[5]);const [g,t]=L[2](lbv);
- return lbT(`<div class="lab" data-raw data-lab="${FIGX[k]||fig}" style="--c:${c}"><p class="lbq">${L[0]}</p><svg viewBox="0 0 360 220" role="img" aria-label="${L[0]}">${g}</svg><p class="lbo" aria-live="polite">${t}</p><div class="lbsl">${L[1].map(s=>`<label><span>${s[1]}<b>${F(s[5])}</b></span><input type="range" data-lk="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${s[5]}"></label>`).join('')}</div></div>`).replace(/aria-label="([^"]*)"/,(m,t)=>`aria-label="${isE()?lbS(t):t}"`)};
+ return lbT(`<div class="lab" data-raw data-lab="${FIGX[k]||fig}" style="--c:${c}"><p class="lbq">${L[0]}</p><svg viewBox="0 0 360 220" role="img" aria-label="${L[0]}">${g}</svg><p class="lbo" aria-live="polite">${t}</p><div class="lbsl">${L[1].map(s=>`<label><span>${s[1]}<b>${F(s[5])}</b></span><input type="range" data-lk="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${s[5]}"></label>`).join('')}</div></div>`).replace(/aria-label="([^"]*)"/,(m,t)=>`aria-label="${LX()?lbS(t):t}"`)};
 document.addEventListener('input',e=>{const i=e.target.closest?.('[data-lk]');if(!i)return;const b=i.closest('.lab'),L=LAB[b.dataset.lab];lbv[i.dataset.lk]=+i.value;i.previousElementSibling.querySelector('b').textContent=F(+i.value);const [g,t]=L[2](lbv);b.querySelector('svg').innerHTML=lbT(g);b.querySelector('.lbo').innerHTML=lbT(t)});
 /* ползунки с названиями вместо чисел */
 const LNM={act:{a:['Mg','Al','Zn','Fe','Pb','Cu','Ag'],b:['Mg','Al','Zn','Fe','Pb','Cu','Ag']},bond:{a:['Na','Mg','H','C','O','Cl'],b:['Na','Mg','H','C','O','Cl']},batt:{a:['Mg','Zn','Fe','Cu','Ag'],b:['Mg','Zn','Fe','Cu','Ag']},ion:{a:['AgNO₃','BaCl₂','HCl','KNO₃'],b:['NaCl','Na₂SO₄','NaOH','Na₂CO₃']}};

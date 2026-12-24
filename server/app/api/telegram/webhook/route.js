@@ -24,7 +24,7 @@ export async function POST(req) {
     } else if (cmd === 'stop') {
       ok(await db.from('profiles').update({ telegram_chat_id: null, telegram_username: null }).eq('telegram_chat_id', chat));
       await say(chat, 'Отключил. Вернуть можно в настройках на сайте.');
-    } else await say(chat, `Подключить уведомления можно здесь: ${SITE()}/#nastroyki`);
+    } else await say(chat, `Подключить уведомления можно здесь: ${SITE()}/#settings-notifications`);
   } catch (e) { console.error(e); }
   return done();
 }

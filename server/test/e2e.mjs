@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { start, G as GG, T, mails, tgs, flags } from './fake.mjs';
 const FP = 8931, P = 8932, B = `http://127.0.0.1:${P}`, F = `http://127.0.0.1:${FP}`;
-const env = { ...process.env, NODE_ENV: 'production', INSECURE_COOKIES: '1', MAIL_GAP_MS: '0', NEXT_PUBLIC_SITE_URL: 'https://nihao.test', SUPABASE_URL: F, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', SESSION_SECRET: 'test-session', GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsec', GOOGLE_TOKEN_URL: F + '/token', RESEND_API_KEY: 'r', RESEND_URL: F, EMAIL_FROM: 'Nihao <no-reply@nihao.test>', TELEGRAM_URL: F, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_BOT_USERNAME: 'nihao_test_bot', TELEGRAM_WEBHOOK_SECRET: 'hook', CRON_SECRET: 'cron' };
+const env = { ...process.env, NODE_ENV: 'production', INSECURE_COOKIES: '1', MAIL_GAP_MS: '0', NEXT_PUBLIC_SITE_URL: 'https://nihao.test', SUPABASE_URL: F, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', SESSION_SECRET: 'test-session', GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsec', GOOGLE_TOKEN_URL: F + '/token', RESEND_API_KEY: 'r', RESEND_URL: F, EMAIL_FROM: 'Nihao <no-reply@nihao.test>', TELEGRAM_URL: F, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_BOT_USERNAME: 'nihao_test_bot', TELEGRAM_WEBHOOK_SECRET: 'hook', CRON_SECRET: 'cron', SUPPORT_EMAIL: 'team@nihao.test' };
 const fake = await start(FP), app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(P)], { env, stdio: ['ignore', 'ignore', 'pipe'] });
 let errs = ''; app.stderr.on('data', d => (errs += d));
 for (let i = 0; i < 80; i++) { try { if ((await fetch(B + '/api/health')).ok) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
@@ -45,6 +45,13 @@ try {
   await cron('cron'); t('второй раз за день не шлёт', mails.length === m0 + 1 && tgs.length === g0 + 1);
   T.notification_log.length = 0; flags.mailFail = 1; flags.tg403 = 1; r = await (await cron('cron')).json(); t('сбой почты виден', r.errors === 1 && !T.notification_log.some(x => x.channel === 'email')); t('блокировка бота отвязывает', T.profiles[0].telegram_chat_id === null); flags.mailFail = flags.tg403 = 0;
   await a.f('PATCH', '/me', { notify_email: false }); T.notification_log.length = 0; const k = mails.length; await cron('cron'); t('письма выключаются', mails.length === k);
+  /* серия и сообщения */
+  const D = iso(-1), D2 = iso(-2); await a.f('PATCH', '/me', { notify_plan: false, data: { set: { n: { se: 1 } }, prep: { days: [D2, D] } } }); T.notification_log.length = 0; await cron('cron'); t('серия приходит отдельно от дедлайнов', mails.length === k + 1 && mails.at(-1).text.includes('Серия 2 дня') && !mails.at(-1).text.includes('Цинхуа'), mails.at(-1).text);
+  await a.f('PATCH', '/me', { data: { set: { n: { se: 1 } }, prep: { days: [D, iso(0)] } } }); T.notification_log.length = 0; await cron('cron'); t('сегодня занимался, не беспокоим', mails.length === k + 1);
+  const V = new C(), fb = (o, c = V) => c.f('POST', '/feedback', { kind: 'bug', cat: 'ui', text: 'Не нажимается кнопка', info: { page: '#home', screen: '390×844' }, ...o });
+  t('сообщение без входа', (await fb({})).ok && T.feedback[0].category === 'ui' && !T.feedback[0].user_id && T.feedback[0].info.page === '#home' && mails.at(-1).to[0] === 'team@nihao.test'); t('адрес не хранится', !JSON.stringify(T.feedback).includes('127.0.0.1'));
+  t('пустое сообщение', (await fb({ text: 'ой' })).s === 400); t('чужой вид', (await fb({ kind: 'x' })).s === 400); t('поддержка просит почту', (await fb({ kind: 'support' })).s === 400); await fb({ kind: 'idea', shot: 'data:text/html;base64,AAAA' }, a); t('сообщение с аккаунтом, чужой файл отброшен', T.feedback[1].user_id === T.profiles[0].id && T.feedback[1].screenshot === null);
+  for (let i = 0; i < 8; i++) await fb({}); t('не больше 10 в час', (await fb({})).s === 429 && T.feedback.length === 10);
   /* Google */
   const go = async (cl, over = {}, qs = {}) => {
     const H = () => ({ cookie: Object.entries(cl.jar).map(x => x.join('=')).join('; ') }), keep = r => { for (const c of r.headers.getSetCookie()) { const [k, v] = c.split(';')[0].split('='); v ? (cl.jar[k] = v) : delete cl.jar[k]; } };
@@ -62,6 +69,7 @@ try {
   const w1 = new C(), w2 = new C(); await w1.f('POST', '/auth/register', { email: 'w@b.co', password: 'Victim-2026' }); const wc = code(); await w2.f('POST', '/auth/register', { email: 'w@b.co', password: 'Hacker-2026' }); t('код не подтверждает чужой пароль', (await w1.f('POST', '/auth/otp/verify', { code: wc })).s === 409 && !T.profiles.find(x => x.email === 'w@b.co').email_verified);
   await w1.f('POST', '/auth/register', { email: 'w@b.co', password: 'Victim-2026' }); t('повторная регистрация работает', (await w1.f('POST', '/auth/otp/verify', { code: wc })).next === 'done');
   for (const e of ['g@b.co', 'v@b.co', 'w@b.co']) { const x = T.users.find(z => z.email === e); T.users.splice(T.users.indexOf(x), 1); T.profiles = T.profiles.filter(z => z.id !== x.id); }
-  await b.f('POST', '/auth/logout'); t('выход', (await b.f('GET', '/me')).s === 401); await a.f('DELETE', '/me'); t('удаление аккаунта', !T.users.length && !T.profiles.length && (await a.f('GET', '/me')).s === 401);
+  await b.f('POST', '/auth/logout'); t('выход', (await b.f('GET', '/me')).s === 401);
+  const o2 = new C(); o2.jar = { ...a.jar }; t('выход везде', (await a.f('POST', '/auth/logout-all')).ok && (await o2.f('GET', '/me')).s === 401 && (await a.f('GET', '/me')).s === 401); t('снова вход', (await a.f('POST', '/auth/login', { email: 'a@b.co', password: 'New-panda-1' })).next === 'done'); await a.f('DELETE', '/me'); t('удаление аккаунта', !T.users.length && !T.profiles.length && (await a.f('GET', '/me')).s === 401);
 } catch (e) { bad++; console.error(e); } finally { app.kill(); fake.close(); }
 console.log(`Проверок ${n}, не прошло ${bad}`); if (bad) console.log(errs.slice(-3000)); process.exit(bad ? 1 : 0);

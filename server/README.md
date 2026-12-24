@@ -7,7 +7,7 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 
 ## 1. Supabase
 1. Создай проект на supabase.com.
-2. Открой SQL Editor, вставь `supabase/migrations/20261223000000_nihao.sql` и запусти.
+2. Открой SQL Editor, вставь по очереди оба файла из `supabase/migrations/` и запусти.
 3. В Project Settings → API возьми URL, anon и service_role. Ключ service_role никому не показывай.
 
 ## 2. Письма (Resend)
@@ -39,6 +39,7 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 | `SESSION_SECRET` | `openssl rand -hex 32` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | вход через Google |
 | `RESEND_API_KEY`, `EMAIL_FROM` | письма |
+| `SUPPORT_EMAIL` | куда присылать сообщения из форм поддержки (необязательно) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | бот |
 | `CRON_SECRET` | `openssl rand -hex 32` |
 
@@ -50,7 +51,7 @@ npm run dev
 ```
 Проверка без ключей, на заменителях Supabase, Resend и Telegram:
 ```bash
-npm run build && npm test
+NEXT_PUBLIC_SITE_URL=https://nihao.test npm run build && npm test
 ```
 
 ## Как это защищено

@@ -7,7 +7,19 @@ const sNorm=s=>s.replace(S_URE,(m,a,u,i,all)=>/^[свмкАВ]$/.test(u)&&/^ [а
 const sKey=s=>{const v=[],k=s.replace(/(?:[^А-Яа-яЁё-]|-(?![а-яё])|(?<![а-яё])-)+/gi,m=>{const a=m.match(/^([\s,.;:!?»«()“”]*)([\s\S]*?)([\s,.;:!?»«()“”]*)$/);if(!a[2])return m;v.push(a[2]);return a[1]+'¤'+a[3]});return [k,v]};
 const S_RU=/[а-яё]/i;
 const sTerm=t=>SOLT.get(t)??SOLT.get(t.toLowerCase());
-function trS(s){if(s==null||typeof s!=='string'||!S_RU.test(s))return s==null?s:sNorm(String(s));let m,t;
+/* казахский: те же шаблоны, словарь data/sol_kk.json грузится только для него */
+let KKD=null,kkP=null;
+const kkLoad=()=>kkP||(kkP=dj('sol_kk').then(d=>{KKD=d;if(st.lang==='kk')G?drawGo():render(1)}).catch(()=>{kkP=null}));
+const kTerm=t=>KKD.t[t]??KKD.t[t.toLowerCase()]??KKD.t[t[0].toLowerCase()+t.slice(1)];
+function trKk(s){if(!KKD){kkLoad();return s}let m,t;if(t=KKD.x[s]??kTerm(s))return t;
+ if((m=s.match(/^Как по-китайски «(.+)»\?$/))&&(t=kTerm(m[1])))return `«${t}» қытайша қалай болады?`;
+ if((m=s.match(/^(\S+) читается (.+?) и значит «(.+)»\.$/))&&(t=kTerm(m[3]))&&!/[а-яё]/i.test(m[2]))return `${m[1]} былай оқылады: ${m[2]}. Мағынасы «${t}».`;
+ if((m=s.match(/^(\S+(?: \([^а-яё]+\))?) значит «([^»]+)»\.$/))&&(t=kTerm(m[2])))return `${m[1]} «${t}» дегенді білдіреді.`;
+ if((m=s.match(/^(\S+) \(в составе иероглифа\)(?: значит «|: )([^».]+)»?\.$/))&&(t=kTerm(m[2])))return `${m[1]} (иероглиф құрамында): ${t}.`;
+ if((m=s.match(/^([\u4e00-\u9fff…]+(?: \([^а-яё]+\))?): ([^:.]+)\.$/i))&&(t=kTerm(m[2])))return `${m[1]}: ${t}.`;
+ const z=sNorm(s);if(!S_RU.test(z))return z;const [k,v]=sKey(z),p=KKD.p[k];if(p){let i=0;return p.replace(/¤(\d)?/g,(_,n)=>n?v[n-1]:v[i++])}
+ return s}
+function trS(s){if(st.lang==='kk')return s==null?s:S_RU.test(s=String(s))?trKk(s):sNorm(s);if(s==null||typeof s!=='string'||!S_RU.test(s))return s==null?s:sNorm(String(s));let m,t;
  if(t=sTerm(s))return t;if(/ читается /.test(s)&&!/ и значит «/.test(s)||/ читается в /.test(s))m=0;else{
  if((m=s.match(/^Как по-китайски «(.+)»\?$/))&&(t=sTerm(m[1])))return `How do you say “${t}” in Chinese?`;
  if((m=s.match(/^([^а-яё]+) читается ([^а-яё]+) и значит «(.+)»\.$/i))&&(t=sTerm(m[3])))return `${m[1]} is read ${m[2]} and means “${t}”.`;

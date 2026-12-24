@@ -43,9 +43,8 @@ const DJ={};const dj=n=>DJ[n]||(DJ[n]=fetch('data/'+n+'.json'+(window.VER||'')).
 const srcL=t=>`<p class="srcl">${ic('book')}<span>${t}</span></p>`;
 const bdg=o=>o?`<span class="bdg of">${ic('shield')}Формат CSCA 2026</span>`:`<span class="bdg">Тренажёр Nihao</span>`;
 /* сообщение об ошибке в задании */
-const rep=q=>`<button class="tl q sm" data-do="rep1">Нашли ошибку в условии?</button><form id="repf" novalidate hidden class="repf"><textarea class="in" name="t" rows="2" placeholder="${T('Что не так')}" aria-label="${T('Что не так')}"></textarea><p class="er" role="alert"></p><button class="btn sml">${CONTACT.email?'Отправить':'Скопировать сообщение'}</button></form>`;
-Object.assign(ACT,{rep1(_,b){const f=b.nextElementSibling;f.hidden=!f.hidden;if(!f.hidden)f.elements.t.focus()},drawer(){drw&&drwX()}});
-FORM.repf=f=>{const v=f.elements.t.value.trim();if(!err(f,'t',v.length>3?'':'Напиши, что не так'))return;const q=$('#over .gq')?.textContent||'',m='Ошибка в задании: '+q+'\n'+v;if(CONTACT.email)location.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('Ошибка в задании')+'&body='+encodeURIComponent(m);else copy(m,'Сообщение скопировано');f.hidden=true};
+const rep=q=>`<button class="tl q sm" data-do="rep1">Нашли ошибку в условии?</button>`;
+Object.assign(ACT,{drawer(){drw&&drwX()}});
 /* боковая шторка */
 let drw=null;
 function drawer(title,html){drwX();drw=document.createElement('div');drw.className='drw';drw.innerHTML=`<div class="dbk" data-do="drawer"></div><aside role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><b>${title}</b><button class="ib" data-do="drawer" aria-label="Закрыть">${ic('x')}</button></header><div class="dbd">${html}</div></aside>`;(dlg.open?dlg:document.body).append(drw);drw.b=document.activeElement;$('.ib',drw).focus({preventScroll:true})}

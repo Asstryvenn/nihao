@@ -4,7 +4,7 @@ let KD=null,kqM={},kqR=null,kqAC=null;
 const kqS=()=>isO(st.sn.ks)&&st.sn.ks.d?st.sn.ks:(st.sn.ks={c:'h',l:1,d:{},g:30});
 const kqLoad=()=>KD?Promise.resolve():Promise.all([dj('kurs'),wload(1)]).then(([a])=>{KD=a});
 const KQC=()=>[['h',L('Chinese','Китайский','Қытай тілі')],['math',T(PREP.math.name)],['physics',T(PREP.physics.name)],['chem',T(PREP.chem.name)],['zh',L('CSCA Chinese','Китайский CSCA','CSCA қытай тілі')]];
-const kqG=w=>{const g=KD.g[w[0]];if(g)return g[isE()?0:1];let m=(mn3(w)||'').split(/[;(]/)[0].trim();if(m.length>32)m=m.split(',')[0].trim();return m};
+const kqG=w=>{const g=KD.g[w[0]];if(g)return st.lang==="kk"&&g[2]||g[isE()?0:1];let m=(mn3(w)||'').split(/[;(]/)[0].trim();if(m.length>32)m=m.split(',')[0].trim();return m};
 const kqBad=/variant|prefix|used in|surname|classifier|erhua|^see |abbr|particle|suffix/i;
 /* перемешивание, одинаковое при каждом заходе: порядок уроков не должен прыгать */
 const kqMix=a=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -28,7 +28,7 @@ const kqStars=n=>`<span class="kqs">${[1,2,3].map(i=>`<i class="${n>=i?'on':''}"
 /* линия пути за кнопками */
 const kqLine=(n,dn)=>{const p=i=>[140+KQX[i%8],38+i*132];let d=`M${p(0)}`;const seg1=i=>{const [a,b]=p(i-1),[x,y]=p(i);return `C${a} ${b+62} ${x} ${y-62} ${x} ${y}`};for(let i=1;i<n;i++)d+=seg1(i);let e='';if(dn>0){e=`M${p(0)}`;for(let i=1;i<Math.min(n,dn+1);i++)e+=seg1(i)}return `<svg class="kql" viewBox="0 0 280 ${n*132}" width="280" height="${n*132}" aria-hidden="true"><path d="${d}"/>${e?`<path class="on" d="${e}"/>`:''}</svg>`};
 V.kurs=()=>{const s=kqS(),c=s.c;if(!KD){kqLoad().then(()=>base==='kurs'&&!kqR&&render(1)).catch(()=>{});return `<div class="pg" data-raw><div class="wrap"><p class="mute">${L('Loading lessons','Загружаю уроки','Сабақтар жүктелуде')}</p></div></div>`}
- if(isE()&&c!=='h'&&!LESE&&LES)lesE();
+ if(LX()&&c!=='h'&&!LESE&&LES)lesE();
  const U=kqU(),cu=kqCur(U),x=kqXP(),all=U.reduce((a,u)=>a+u.n.length,0),dn=U.reduce((a,u)=>a+u.n.filter(n=>kqD(n.id)).length,0),sk=streak();
  const side=`<div class="kqk"><div><b>${sk}</b><span>${L('day streak','дней подряд','күн қатарынан')}</span></div><div><b>${x}</b><span>${L('XP today','XP сегодня','XP бүгін')}</span></div><div><b>${dn}<small>/${all}</small></b><span>${L('lessons','уроков','сабақ')}</span></div></div>`;
  return `<div class="pg kqp" data-raw><div class="wrap">${pgH(L('Learning path','Путь уроков','Сабақ жолы'),`<div class="seg3" role="tablist">${KQC().map(k=>`<button role="tab" data-do="kqc:${k[0]}" aria-selected="${k[0]===c}">${k[1]}</button>`).join('')}</div>`)}
@@ -98,7 +98,7 @@ function kqCs(n){const s=n.s,k=n.tp,l=lget(s,k);if(!l)return null;const o=[],F=l
   gp=f=>{const p=f[0].split(' = ');if(p.length!==2||/[\u4e00-\u9fff]/.test(f[0]))return null;const bad=[...F,...nf1].map(x=>x[0].split(' = ')).filter(x=>x.length===2&&x[1]!==p[1]&&x[0]!==p[0]).map(x=>kqH(x[1]));return kqPk(L('Finish the formula','Закончи формулу','Формуланы аяқта'),`<span class="kqf">${kqH(p[0])} = <u>?</u></span>`,kqH(p[1]),bad,{})};
   ok(tb(A));ok(m1(A[0]));ok(m2(A[1]||A[0]));if(A[2])ok(gp(A[2])||m1(A[2]));if(B.length){ok(tb(B));ok(m2(B[0]));if(B[1])ok(gp(B[1])||m1(B[1]));if(B[2])ok(m1(B[2]))}
   const pr=shuf(F).filter((f,i,a)=>a.findIndex(x=>x[1]===f[1])===i).slice(0,4);if(pr.length>2)ok({ty:'pair',ask:L('Match the pairs','Соедини пары','Жұптарды сәйкестендір'),big:1,p:pr.map(f=>[pz(f[0]),kqH(f[1])])});
-  (typeof ZPH!=='undefined'&&ZPH[k]||[]).slice(0,2).forEach(z=>ok({ty:'build',ask:L('Build it in Chinese','Собери по-китайски','Қытайша құра'),q:`<span class="kqt">${esc(isE()?lbS(z[1]):z[1])}</span>`,tok:z[0].split(' ').filter(t=>t!=='，'),sol:z[0].replace(/ /g,''),zh:1,aft:/[\u4e00-\u9fff]/.test(z[0])?z[0].replace(/ /g,''):''}));ok(one(0))}
+  (typeof ZPH!=='undefined'&&ZPH[k]||[]).slice(0,2).forEach(z=>ok({ty:'build',ask:L('Build it in Chinese','Собери по-китайски','Қытайша құра'),q:`<span class="kqt">${esc(LX()?lbS(z[1]):z[1])}</span>`,tok:z[0].split(' ').filter(t=>t!=='，'),sol:z[0].replace(/ /g,''),zh:1,aft:/[\u4e00-\u9fff]/.test(z[0])?z[0].replace(/ /g,''):''}));ok(one(0))}
  if(n.k==='p'){const a=l.deep?.algo;if(a?.length>2)ok({ty:'order',ask:L('Put the steps in order','Расставь шаги по порядку','Қадамдарды ретімен қой'),q:'',tok:a.map(kqH)});fill(8,[0,2,1,0,2,0,1,0])}
  if(n.k==='c'){shuf((EXT[s+':'+k]||[]).filter(q=>q.gk)).slice(0,4).forEach(q=>ok(kqQ(exQ(q,s,k))));fill(8,[0,2,0,0,2,0]);return shuf(o)}
  return o}

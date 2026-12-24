@@ -29,11 +29,12 @@ export const otpMail = (code, purpose) => {
 };
 
 export const digestMail = d => ({
-  subject: d.items[0] ? `${d.items[0].name}: ${d.items[0].left}` : 'План на сегодня',
+  subject: d.items[0] ? `${d.items[0].name}: ${d.items[0].left}` : d.plan ? 'План на сегодня' : d.notes[0],
   text: d.text,
-  html: shell(d.items.length ? 'Ближайшие дедлайны' : 'План на сегодня',
+  html: shell(d.items.length ? 'Ближайшие дедлайны' : d.plan ? 'План на сегодня' : 'Привет!',
     d.items.map(x => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e6e7ee"><tr><td style="padding:14px 0"><a href="${esc(x.url)}" style="color:#16161a;text-decoration:none;font-weight:700;font-size:16px">${esc(x.name)}</a><br><span style="font-size:14px;color:#6b6b76">${esc([x.category, x.date].filter(Boolean).join(', '))}</span>${x.missing.length ? `<br><span style="font-size:14px">Не хватает: ${esc(x.missing.join(', '))}</span>` : ''}</td><td align="right" style="padding:14px 0;white-space:nowrap;font-weight:700;font-size:15px;color:${x.days <= 3 ? '#c2362b' : x.hot ? '#b5610a' : '#2b4bd0'}">${esc(x.left)}</td></tr></table>`).join('')
     + (d.plan ? `<p style="margin:16px 0 0;padding:14px 16px;background:#f3f4f8;border-radius:10px;font-size:15px;line-height:1.5"><b>Сегодня:</b> ${esc(d.plan)}</p>` : '')
-    + `<a href="${SITE()}/#saved" style="display:block;margin-top:20px;background:#171719;color:#fff;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:14px">Открыть мои вузы</a>`,
-    `Письма можно выключить в <a href="${SITE()}/#nastroyki" style="color:#6b6b76">настройках</a>.`),
+    + d.notes.map(x => `<p style="margin:16px 0 0;font-size:15px;line-height:1.5">${esc(x)}</p>`).join('')
+    + `<a href="${SITE()}/#${d.items.length ? 'saved' : 'dash'}" style="display:block;margin-top:20px;background:#171719;color:#fff;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:14px">${d.items.length ? 'Открыть мои вузы' : 'Открыть Nihao'}</a>`,
+    `Письма можно выключить в <a href="${SITE()}/#settings-notifications" style="color:#6b6b76">настройках</a>.`),
 });

@@ -5,11 +5,11 @@ Object.assign(TGL,{'Кривые второго порядка':'x²/a²','Ко�
 let LES=null,bk={s:'',t:[],n:10};
 const lesP=dj('csca_tasks').then(d=>{LES={};for(const t of d.topics){LES[t.subject+':'+t.topic]=t;if(t.glyph){TGL[t.topic]=t.glyph;TDIF[t.topic]=t.diff}}for(const q of d.tasks||[])if(PREP[q.subject]?.topics[q.topic])(EXT[q.subject+':'+q.topic]??=[]).push(q);if(['csca','urok'].includes(base)&&!G)render(1)}).catch(()=>{LES=LES||{};if(base==='urok')render(1)});
 /* английские уроки: data/csca_en.json, те же ключи (предмет:тема) */
-let LESE=null,lesEp=null;const isE=()=>st.lang==='en',tX=s=>isE()?trS(String(s??'')):s;
-const lesE=()=>lesEp||(lesEp=dj('csca_en').then(d=>{for(const k in d){const r=LES?.[k],e=d[k];if(r)d[k]={...r,theory:e.theory,tips:e.tips,source:e.source,deep:{...e.deep,fig:r.deep?.fig}}}LESE=d;if(['csca','urok','kurs'].includes(base)&&!G)render(1)}).catch(()=>{lesEp=null}));
-lesP.then(()=>isE()&&lesE());
-const lkey=(s,i)=>s+':'+Object.keys(PREP[s].topics)[i],lget=(s,k)=>{if(!isE())return LES?.[s+':'+k];if(!LESE){if(LES)lesE();return}return LESE[s+':'+k]};
-window.onLang=()=>{lvLeave();GRM=null;LVD=null;if(isE())lesP.then(lesE)};
+let LESE=null,lesEp=null,LESL='';const isE=()=>st.lang==='en',LX=()=>st.lang==='ru'?'':st.lang,tX=s=>LX()?trS(String(s??'')):s;
+const lesE=()=>LESL===st.lang&&lesEp||(LESE=null,LESL=st.lang,lesEp=dj('csca_'+LX()).then((g=>d=>{if(g!==st.lang)return;for(const k in d){const r=LES?.[k],e=d[k];if(r)d[k]={...r,theory:e.theory,tips:e.tips,source:e.source,deep:{...e.deep,fig:r.deep?.fig}}}LESE=d;if(['csca','urok','kurs'].includes(base)&&!G)render(1)})(st.lang)).catch(()=>{lesEp=null}));
+lesP.then(()=>LX()&&lesE());
+const lkey=(s,i)=>s+':'+Object.keys(PREP[s].topics)[i],lget=(s,k)=>{if(!LX())return LES?.[s+':'+k];if(!LESE||LESL!==st.lang){if(LES)lesE();return}return LESE[s+':'+k]};
+window.onLang=()=>{lvLeave();GRM=null;LVD=null;if(LX())lesP.then(lesE)};
 const lst=(s,k)=>st.les[s+':'+k]||{},solved=(s,k)=>st.prep.t[s+':'+k]||[0,0];
 const lpr=(s,k)=>{const l=lst(s,k),t=solved(s,k);return Math.round((l.t?35:0)+(l.x?15:0)+Math.min(50,t[0]*2.5))};
 const RT=()=>st.lang==='ru'?'':RW;
@@ -29,10 +29,10 @@ ACT.konsp=()=>{const q=G?.items[G.i],l=q&&lget(q.sub,q.k);if(l)drawer(q.k,theory
 let lx=[],lpq={k:'',a:[]};
 const rdMin=l=>{const d=l.deep;return Math.max(4,Math.round(JSON.stringify([d.why,d.terms,d.sec,d.algo,l.theory]).split(/\s+/).length/130))};
 const lpN=(s,k)=>{lpq={k:s+':'+k,a:series(s,k,4)}};
-const lpH=()=>lpq.a.map((q,n)=>`<details class="prc"><summary><i>${n+1}</i><span>${isE()?qt(q):mth(q.t)}</span>${ic('down')}</summary><div><ol>${(isE()&&q.we||q.w.map(tX)).map(x=>`<li>${mth(x)}</li>`).join('')}</ol><p class="ans">${T('Ответ:')} ${mth(isE()?oT(q,q.o[q.a]):q.o[q.a])}</p></div></details>`).join('');
+const lpH=()=>lpq.a.map((q,n)=>`<details class="prc"><summary><i>${n+1}</i><span>${LX()?qt(q):mth(q.t)}</span>${ic('down')}</summary><div><ol>${(isE()&&q.we||q.w.map(tX)).map(x=>`<li>${mth(x)}</li>`).join('')}</ol><p class="ans">${T('Ответ:')} ${mth(LX()?oT(q,q.o[q.a]):q.o[q.a])}</p></div></details>`).join('');
 const LSC=[['why','Зачем это'],['trm','Главные слова'],['sec','Разбираемся'],['lab','Покрути сам'],['alg','Как решать'],['frm','Шпаргалка'],['exm','Примеры'],['err','Где ошибаются'],['prc','Потренируйся']];
 V.urok=()=>{const [s,i]=sub1.split('-'),ks=PREP[s]&&Object.keys(PREP[s].topics),k=ks?.[+i];if(!k)return V.nf();const l=lget(s,k),C=SUBI[s][1],d=lst(s,k),t=solved(s,k),nx=ks[+i+1],step=!d.t?0:!d.x?1:2;
- if(!l?.deep)return topH(cr(['csca','CSCA'],k),k)+`<div class="pg"><div class="wrap"><p class="mute">${LES&&(!isE()||LESE)?'Конспект не загрузился. Обнови страницу.':'Открываю урок'}</p></div></div>`;
+ if(!l?.deep)return topH(cr(['csca','CSCA'],k),k)+`<div class="pg"><div class="wrap"><p class="mute">${LES&&(!LX()||LESE)?'Конспект не загрузился. Обнови страницу.':'Открываю урок'}</p></div></div>`;
  const D=l.deep,T=l.theory,lab=labH(k,D.fig,C);if(lpq.k!==s+':'+k){lpN(s,k);lx=[]}
  const sc=(id,h,b,x='')=>`<section class="ks" id="k-${id}"><div class="ksh"><h2>${h}</h2>${x}</div>${b}</section>`;
  return `<div class="top"><div class="wrap ksw" style="--c:${C}">${cr(['csca','CSCA'],k)}<div class="hsp" style="margin-top:14px;align-items:center"><span class="it gly lg" style="--c:${C}" data-raw>${TGL[k]||''}</span><div class="sp"><h1 style="margin:0;font-size:clamp(28px,4.2vw,46px)">${k}</h1><p class="mute" style="margin-top:6px"><span>${PREP[s].name}</span>, <span>урок ${+i+1} из ${ks.length}</span>, <span>${rdMin(l)} мин чтения</span></p></div></div>

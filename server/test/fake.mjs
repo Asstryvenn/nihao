@@ -1,15 +1,16 @@
 /* Заменители Supabase, Resend и Telegram для проверки без ключей */
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [] };
+export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [] };
 export const mails = [], tgs = [];
 export const G = { claims: {}, last: {} };
 export const flags = { mailFail: 0, tg403: 0 };
 const DEF = {
   profiles: () => ({ name: '', data: {}, email_verified: false, telegram_chat_id: null, telegram_username: null, notify_email: true, notify_telegram: true, notify_plan: false, two_factor_enabled: true }),
+  feedback: () => ({ id: randomUUID(), created_at: new Date().toISOString() }),
   otp_codes: () => ({ id: randomUUID(), attempts: 0, used_at: null, created_at: new Date().toISOString() }),
 };
-const PK = { profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'] };
+const PK = { profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'], feedback: ['id'] };
 const val = v => (v === 'null' ? null : v === 'true' ? true : v === 'false' ? false : v);
 const pass = (r, q) => [...q].every(([k, v]) => {
   if (['select', 'order', 'limit', 'on_conflict', 'columns'].includes(k)) return true;
@@ -45,7 +46,7 @@ export const start = port => new Promise(res => {
         let a = T[k].filter(r => pass(r, q)); const o = q.get('order')?.split('.');
         if (o) a = [...a].sort((x, y) => (x[o[0]] < y[o[0]] ? -1 : 1) * (o[1] === 'desc' ? -1 : 1));
         if (q.get('limit')) a = a.slice(0, +q.get('limit'));
-        if (q.get('select')?.includes('plan:data')) a = a.map(r => ({ ...r, plan: r.data.planLine ?? null }));
+        if (q.get('select')?.includes('plan:data')) a = a.map(r => ({ ...r, plan: r.data.planLine ?? null, n: r.data.set?.n ?? null, days: r.data.prep?.days ?? null }));
         return give(a);
       }
       if (req.method === 'POST') {

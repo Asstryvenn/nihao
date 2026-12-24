@@ -22,10 +22,10 @@ const exQ=(q,sub,k)=>({k,sub,fast:q.fast,trap:q.trap,gk:q.gk,z:q.z,we:q.we,fe:q.
 const gkL=s=>Object.entries(EXT).filter(([k])=>k.startsWith(s+':')).flatMap(([k,a])=>a.filter(q=>q.gk).map(q=>[q,s,k.slice(s.length+1)]));
 const make=(sub,k)=>{const x=EXT[sub+':'+k],r=x?.filter(q=>q.gk);if(r?.length&&Math.random()<.2)return exQ(P1(r),sub,k);if(x?.length&&Math.random()<.18)return exQ(P1(x),sub,k);const a=PREP[sub].topics[k],gi=R(0,a.length-1);return {k,sub,gi,...a[gi]()}};
 function series(sub,k,n){const o=[],seen=new Set();for(let g=0;o.length<n&&g<600;g++){const q=make(sub,k||P1(Object.keys(PREP[sub].topics)));if(!seen.has(q.t)||g>400){seen.add(q.t);o.push(q)}}return o}
-const qlang=()=>st.cs.ql||(st.lang==='en'?'en':'ru');
-const qt=q=>{const l=qlang();return mth(q.e&&l==='zh'&&zhQ(q)||(l!=='ru'?q.e?enQ(q.e):trS(q.t):q.t))};
+const qlang=()=>(st.cs.ql!=='kk'&&st.cs.ql)||st.lang;
+const qt=q=>{const l=qlang();return mth(q.e&&l==='zh'&&zhQ(q)||(l==='ru'?q.t:l==='kk'?trS(q.t):q.e?enQ(q.e):trS(q.t)))};
 /* вариант ответа на языке условия */
-const oT=(q,o)=>{if(qlang()==='ru'||q.hq||q.hsk)return o;if(q.om?.[o])return q.om[o];const x=enO(o);return /[а-яё]/i.test(x)?trS(o):x};
+const oT=(q,o)=>{if(qlang()==='ru'||q.hq||q.hsk)return o;if(qlang()==='kk')return trS(o);if(q.om?.[o])return q.om[o];const x=enO(o);return /[а-яё]/i.test(x)?trS(o):x};
 /* числовые дроби столбиком */
 const mth=s=>String(s).replace(/(^|[\s(=≤≥<>;·+−|]|&lt;|&gt;)(−?)(\d+|[a-zπ])\/(\d+|[a-z])(?![\w/²³⁴ⁿа-яё·(])/gi,'$1$2<span class="frc"><i>$3</i><i>$4</i></span>');
 
@@ -41,7 +41,7 @@ const XPQ=q=>q.sub?15:5;
 const sol=(q,ok)=>{const t=q.sub?tipOf(q):null;return `<section class="sl2 ${ok?'ok':'no'}"><h3>${ok?`<span>Верно!</span> <span class="xp" data-raw>+${XPQ(q)} XP</span>`:`<span>Ошибка, давай разберёмся</span>`}${q.hq||q.hsk?spk(q.zh||q.t):''}</h3>${t?.[2]?`<p class="idea" data-raw><b>${T('Идея.')}</b> ${mth(t[2])}</p>`:''}${q.hq||q.hsk?q.w.map(w=>`<p data-raw>${esc(w)}</p>`).join(''):`<h4>Решение по шагам</h4><ol data-raw>${(isE()&&q.we||q.w.map(tX)).map(w=>`<li><span>${mth(w)}</span></li>`).join('')}</ol>`}${t?`<div class="ft2"><div class="fa">${ic('bolt')}<div><b>${q.sub==='zh'?'Быстрый способ':'Быстрый способ, без калькулятора'}</b><p data-raw>${mth(t[0])}</p></div></div>${t[1]?`<div class="tr1">${ic('warn')}<div><b>Где обычно ошибаются</b><p data-raw>${mth(t[1])}</p></div></div>`:''}</div>`:''}${q.src?srcL(q.src):''}${rep(q)}</section>`};
 const TDN=['Базовый','Средний','Сложный'];
 const qtags=q=>q.sub?`${q.gk?`<span class="qtg gk">Гаокао ${q.gk[0]}, № ${q.gk[1]}</span>${q.gk[2]?`<span class="qtg" data-raw lang="zh">${q.gk[2]}</span>`:''}`:''}<span class="qtg">${q.k}</span><span class="qtg l${TDIF[q.k]??1}">${TDN[TDIF[q.k]??1]}</span>`:q.hq||q.hsk?`<span class="qtg">HSK</span>`:'';
-const langs=q=>q.sub?`<div class="sgm xs" role="group" aria-label="${T('Язык условия')}" data-raw>${[['ru','RU'],['en','EN'],...(zhQ(q)?[['zh','中文']]:[])].map(x=>`<button data-do="ql:${x[0]}" aria-pressed="${qlang()===x[0]}">${x[1]}</button>`).join('')}</div>`:'';
+const langs=q=>q.sub?`<div class="sgm xs" role="group" aria-label="${T('Язык условия')}" data-raw>${[...(st.lang==='kk'?[['kk','KZ']]:[]),['ru','RU'],['en','EN'],...(zhQ(q)?[['zh','中文']]:[])].map(x=>`<button data-do="ql:${x[0]}" aria-pressed="${qlang()===x[0]}">${x[1]}</button>`).join('')}</div>`:'';
 const cheat=q=>q.sub&&lget(q.sub,q.k)?`<button class="ib" data-do="konsp" aria-label="Шпаргалка" title="Шпаргалка">${ic('book')}</button>`:'';
 const qzBox=(q,body)=>`<div class="qz"><div class="qzt"><div class="tgsq">${qtags(q)}</div>${langs(q)}${qMark(q)}</div>${body}</div>`;
 const mmss=ms=>{const s=Math.max(0,Math.round(ms/1e3));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
