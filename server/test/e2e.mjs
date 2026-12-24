@@ -11,7 +11,7 @@ class C { jar = {}; async f(m, u, b, h = {}) { const r = await fetch(B + '/api' 
 const code = () => mails.at(-1).subject.slice(0, 6), old = () => T.otp_codes.forEach(x => (x.created_at = new Date(Date.now() - 61e3).toISOString()));
 const iso = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 try {
-  const home = await (await fetch(B + '/')).text(); t('сайт открывается', home.includes('Feiluna')); t('защитные заголовки', (await fetch(B + '/')).headers.get('content-security-policy')?.includes('frame-ancestors')); t('сервер включён в сайте', (await (await fetch(B + '/js/content.js')).text()).includes("api:'/api'"));
+  const home = await (await fetch(B + '/')).text(); t('сайт открывается', home.includes('Feiluna')); for (const p of ['privacy', 'terms']) { const r = await fetch(B + '/' + p, { redirect: 'manual' }); t('прямой адрес /' + p, r.status === 307 && r.headers.get('location') === '/#' + p, r.status + ' ' + r.headers.get('location')); } t('защитные заголовки', (await fetch(B + '/')).headers.get('content-security-policy')?.includes('frame-ancestors')); t('сервер включён в сайте', (await (await fetch(B + '/js/content.js')).text()).includes("api:'/api'"));
   const a = new C(); let r;
   t('без входа 401', (await a.f('GET', '/me')).s === 401);
   t('слабый пароль', (await a.f('POST', '/auth/register', { email: 'a@b.co', password: '123' })).s === 400);

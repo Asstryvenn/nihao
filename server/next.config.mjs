@@ -9,6 +9,10 @@ export default {
       { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), microphone=(self)' },
     ] }];
   },
+  /* прямые адреса документов: их просит Google для входа */
+  async redirects() {
+    return ['privacy', 'terms', 'support'].map(p => ({ source: '/' + p, destination: '/#' + p, permanent: false }));
+  },
   async rewrites() {
     return { beforeFiles: [{ source: '/', destination: '/index.html' }] };
   },
