@@ -25,4 +25,9 @@ export async function issue(uid, email, purpose) {
   }
   return 0;
 }
+/* сколько секунд до нового кода */
+export async function left(uid) {
+  const r = ok(await admin().from('otp_codes').select('created_at').eq('user_id', uid).gte('created_at', new Date(Date.now() - WAIT * 1000).toISOString()).order('created_at', { ascending: false }));
+  return r.length ? Math.max(0, Math.ceil(WAIT - (Date.now() - new Date(r[0].created_at)) / 1000)) : 0;
+}
 export const check = async (uid, purpose, code) => ok(await admin().rpc('use_otp', { p_user: uid, p_purpose: purpose, p_hash: hash(uid, purpose, code) }));

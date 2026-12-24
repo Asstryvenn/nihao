@@ -316,3 +316,22 @@ dialog.cmk{width:min(600px,calc(100vw - 28px));max-width:none;max-height:none;ma
 @media(max-width:999px){body.ckon .nq-bt{padding-bottom:104px}}
 /* узкий телефон: имя Feiluna длиннее прежнего, шапке нужно место */
 @media(max-width:385px){.hd .logo{gap:7px}.hd .logo b{font-size:17px}.hd .wrap{gap:10px}.hd .rt{gap:6px}.hd .rt .btn.hlg{padding-inline:11px!important;font-size:13px}.hd .rt .burger{margin-left:0}}
+
+/* ----- код из письма: сплошная карточка, без свечения и маскота ----- */
+.kd8,:root[data-theme=dark] .kd8{background:var(--bg)!important;align-content:start;padding-top:clamp(28px,19vh,190px);gap:16px}:root:root body[data-v=kod]{background:var(--bg)}
+.kdc{width:min(400px,100%);padding:30px 28px 0;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(10,13,21,.05)}
+.kdc h1{font-size:26px!important;line-height:1.15;letter-spacing:-.045em;margin:0;text-align:left}.kdp{margin:6px 0 24px;color:var(--mute);font-size:15px;letter-spacing:-.02em;overflow-wrap:anywhere}.kdp b{font-weight:500;color:var(--ink)}
+.kdc .otp{display:grid;grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr);align-items:center;gap:8px}.kdc .otp>i{height:1.5px;background:var(--mute);opacity:.5}
+.kdc .otp>span{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--bd2,var(--line));border-radius:12px;background:var(--bg)}
+:root:root .kdc .otp input{height:58px;width:100%;min-width:0;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none;text-align:center;font:500 24px/1 var(--f);font-variant-numeric:tabular-nums;color:var(--ink);caret-color:var(--acc)}
+:root:root .kdc .otp input+input{border-left:1px solid var(--line)!important}.kdc .otp input:first-child{border-radius:11px 0 0 11px!important}.kdc .otp input:last-child{border-radius:0 11px 11px 0!important}
+:root:root .kdc .otp input:is(:focus,:focus-visible){outline:0!important;box-shadow:inset 0 0 0 2px var(--acc)!important}
+.kdc .otp:has([aria-invalid])>span{border-color:var(--bad)}.kdc form.ld .otp{opacity:.5}.kdc .er{margin:12px 0 -8px;font-size:14px}
+.kdr{margin:14px 0 24px;font-size:14px;color:var(--mute);min-height:22px}.kdr b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}.kdr .tl{font-size:14px}
+.kdf{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 -28px;padding:0 28px;min-height:52px;border-top:1px solid var(--line);font-size:14.500px;letter-spacing:-.02em}.kdf a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--mute);text-decoration:none;font-weight:450}.kdf a:hover{color:var(--ink)}.kdf .kdo{color:var(--ink);font-weight:500}.kdf .ic{width:15px;height:15px}
+.kdn{margin:0;font-size:13.500px;color:var(--mute);text-align:center}
+body[data-v=kod] .hd :is(.nav,.hli,.hlg,.hsc,.burger){display:none!important}:root:root body[data-v=kod] .hd .rt{margin-left:auto}:root:root body[data-v=kod] .hd .lang{display:flex!important}
+@media(max-width:700px){:root:root:root .kd8{padding-top:28px}.kdc{padding:24px 20px 0}.kdf{margin:0 -20px;padding:0 20px}}
+/* ----- карта внутри аккаунта ----- */
+.kpg{padding-bottom:0!important;min-height:0!important}.kpm{padding-bottom:40px}.kpm .map{margin-top:16px}
+@media(min-width:981px){.kpm .map{height:max(520px,calc(100dvh - 300px))}}
