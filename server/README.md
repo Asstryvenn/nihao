@@ -1,4 +1,4 @@
-# Сервер Nihao
+# Сервер Pekingo
 
 Next.js на Vercel, база и пароли в Supabase, письма через Resend, бот в Telegram.
 Сайт из папки `site` попадает в `public` при сборке, поэтому всё живёт на одном адресе.
@@ -7,12 +7,12 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 
 ## 1. Supabase
 1. Создай проект на supabase.com.
-2. Открой SQL Editor, вставь по очереди оба файла из `supabase/migrations/` и запусти.
-3. В Project Settings → API возьми URL, anon и service_role. Ключ service_role никому не показывай.
+2. Открой SQL Editor, вставь `supabase/vse-srazu.sql` и запусти. Внизу должны появиться 6 таблиц.
+3. В Project Settings возьми Project URL и ключи (API Keys). Publishable key это `SUPABASE_ANON_KEY`, secret key это `SUPABASE_SERVICE_ROLE_KEY`. Secret key никому не показывай.
 
 ## 2. Письма (Resend)
 1. На resend.com добавь свой домен и пропиши DNS-записи, которые он покажет. Без домена письма уйдут только на твою почту.
-2. Создай API-ключ, это `RESEND_API_KEY`. В `EMAIL_FROM` впиши `Nihao <no-reply@твой-домен>`.
+2. Создай API-ключ, это `RESEND_API_KEY`. В `EMAIL_FROM` впиши `Pekingo <no-reply@твой-домен>`.
 3. Чтобы письма самого Supabase тоже шли от имени проекта: Authentication → Emails → SMTP Settings → Enable custom SMTP.
    Host `smtp.resend.com`, port `465`, username `resend`, password это API-ключ Resend, sender такой же, как в `EMAIL_FROM`.
 

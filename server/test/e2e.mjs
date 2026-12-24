@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { start, G as GG, T, mails, tgs, flags } from './fake.mjs';
 const FP = 8931, P = 8932, B = `http://127.0.0.1:${P}`, F = `http://127.0.0.1:${FP}`;
-const env = { ...process.env, NODE_ENV: 'production', INSECURE_COOKIES: '1', MAIL_GAP_MS: '0', NEXT_PUBLIC_SITE_URL: 'https://nihao.test', SUPABASE_URL: F, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', SESSION_SECRET: 'test-session', GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsec', GOOGLE_TOKEN_URL: F + '/token', RESEND_API_KEY: 'r', RESEND_URL: F, EMAIL_FROM: 'Nihao <no-reply@nihao.test>', TELEGRAM_URL: F, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_BOT_USERNAME: 'nihao_test_bot', TELEGRAM_WEBHOOK_SECRET: 'hook', CRON_SECRET: 'cron', SUPPORT_EMAIL: 'team@nihao.test' };
+const env = { ...process.env, NODE_ENV: 'production', INSECURE_COOKIES: '1', MAIL_GAP_MS: '0', NEXT_PUBLIC_SITE_URL: 'https://nihao.test', SUPABASE_URL: F, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', SESSION_SECRET: 'test-session', GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsec', GOOGLE_TOKEN_URL: F + '/token', RESEND_API_KEY: 'r', RESEND_URL: F, EMAIL_FROM: 'Pekingo <no-reply@nihao.test>', TELEGRAM_URL: F, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_BOT_USERNAME: 'nihao_test_bot', TELEGRAM_WEBHOOK_SECRET: 'hook', CRON_SECRET: 'cron', SUPPORT_EMAIL: 'team@nihao.test' };
 const fake = await start(FP), app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(P)], { env, stdio: ['ignore', 'ignore', 'pipe'] });
 let errs = ''; app.stderr.on('data', d => (errs += d));
 for (let i = 0; i < 80; i++) { try { if ((await fetch(B + '/api/health')).ok) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
@@ -11,7 +11,7 @@ class C { jar = {}; async f(m, u, b, h = {}) { const r = await fetch(B + '/api' 
 const code = () => mails.at(-1).subject.slice(0, 6), old = () => T.otp_codes.forEach(x => (x.created_at = new Date(Date.now() - 61e3).toISOString()));
 const iso = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 try {
-  const home = await (await fetch(B + '/')).text(); t('сайт открывается', home.includes('Nihao')); t('защитные заголовки', (await fetch(B + '/')).headers.get('content-security-policy')?.includes('frame-ancestors')); t('сервер включён в сайте', (await (await fetch(B + '/js/content.js')).text()).includes("api:'/api'"));
+  const home = await (await fetch(B + '/')).text(); t('сайт открывается', home.includes('Pekingo')); t('защитные заголовки', (await fetch(B + '/')).headers.get('content-security-policy')?.includes('frame-ancestors')); t('сервер включён в сайте', (await (await fetch(B + '/js/content.js')).text()).includes("api:'/api'"));
   const a = new C(); let r;
   t('без входа 401', (await a.f('GET', '/me')).s === 401);
   t('слабый пароль', (await a.f('POST', '/auth/register', { email: 'a@b.co', password: '123' })).s === 400);

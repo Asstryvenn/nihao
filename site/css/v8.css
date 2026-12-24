@@ -256,7 +256,7 @@ dialog.cmk{width:min(600px,calc(100vw - 28px));max-width:none;max-height:none;ma
 @media(max-width:999px){.pg>.wrap:has(>.sts2){padding-top:0}:is(.lgg,.chl){padding-top:10px}}
 @media(max-width:700px){:root:root .sbx .avs{gap:5px;flex-wrap:nowrap}:root:root .sbx .avs :is(button,.ava){width:32px;height:32px;font-size:14px}body.app.ckon .toast{bottom:158px!important}}
 @media(max-width:700px){dialog.dsm{width:100vw;border-radius:22px 22px 0 0;border-width:1px 0 0}.dmf .btn{flex:1}}
-/* ----- Nihao AI на весь экран ----- */
+/* ----- Pekingo AI на весь экран ----- */
 :root:root body[data-v=ai]{padding-bottom:0!important}:root:root:root body[data-v=ai] #main,:root:root:root body[data-v=ai] #main>div{padding:0!important;min-height:0!important}:root:root:root body[data-v=ai] :is(.fab,.bn,.hd,.ft){display:none!important}
 .nq{--vh8:;position:relative;display:grid;grid-template-columns:272px minmax(0,1fr);height:100dvh;overflow:hidden;background:var(--bg);letter-spacing:-.02em}.nq.kb{height:var(--vh8)}
 .nq.hs{grid-template-columns:minmax(0,1fr)}.nq.hs .nq-sd{display:none}
@@ -314,3 +314,5 @@ dialog.cmk{width:min(600px,calc(100vw - 28px));max-width:none;max-height:none;ma
 @media(max-width:700px) and (max-height:640px){.nq-em>.ball{display:none}.nq-qs button{min-height:84px}}
 @media(prefers-reduced-motion:reduce){:is(.nq-cr,.nq-dt,.nq-th li,.nq-mu,.nq-ac.w b){animation:none!important}.nq-th.run>button span{animation:none;background:none;color:var(--mute)}.nq .nq-sd{transition:none!important}}
 @media(max-width:999px){body.ckon .nq-bt{padding-bottom:104px}}
+/* узкий телефон: имя Pekingo длиннее прежнего, шапке нужно место */
+@media(max-width:385px){.hd .logo{gap:7px}.hd .logo b{font-size:17px}.hd .wrap{gap:10px}.hd .rt{gap:6px}.hd .rt .btn.hlg{padding-inline:11px!important;font-size:13px}.hd .rt .burger{margin-left:0}}

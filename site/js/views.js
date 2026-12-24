@@ -19,7 +19,7 @@ const gcard=g=>`<a href="#gayd-${g.id}"><div class="ph"${lq('img/'+g.img+'.jpg')
 let dw=null,df=false;const demo=()=>{const e=$('#demo');if(!e)return;dw=dw||P1(HSK.filter(w=>w[4]<3));e.innerHTML=`<span class="zh ${dw[0].length>3?'l':''}" ${RW}>${dw[0]}</span>${df?`<span class="py" ${RW}>${dw[1]}</span><span class="mn" ${RW}>${mean(dw)}</span>`:''}<span class="row" style="justify-content:center"><button class="btn sml ${df?'':'s'}" data-do="demo">${df?'Следующее слово':'Показать перевод'}</button><button class="ib" data-do="say:${dw[0]}" aria-label="Послушать">${ic('say')}</button></span>`};
 ACT.demo=()=>{if(df)dw=null;df=!df;demo()};
 Object.assign(ACT,{quick(i){st.f={...F0,...QUICK[i][1]};st.mode='full';save();location.hash='vuzy'},allp(b){allP=!allP;$('#pl').innerHTML=plist();$('[data-do=allp]').textContent=T(allP?'Показать меньше':'Показать все вузы')},
- cal(a){const [d,t]=a.split('|');ics([{d,t}],'nihao-srok')},
+ cal(a){const [d,t]=a.split('|');ics([{d,t}],'pekingo-srok')},
  pdocs(){printOut(T('Документы для поступления'),`<ul>${DOCS.map((d,i)=>`<li>${st.docs.includes(i)?'[x]':'[ ]'} ${T(d)}</li>`).join('')}</ul>`)}});
 document.addEventListener('input',e=>{if(e.target.id==='live'){st.live=+e.target.value;$('#liveV').textContent=nf(st.live);$('#pl').innerHTML=plist();save()}});
 
@@ -117,7 +117,7 @@ V.profile=()=>{const l=level(),nx=LV[l+1],s=streak(),v=st.sn.vis?.[0],tot=Object
 AFTER.profile=()=>ghEnd();
 
 /* ----- настройки ----- */
-Object.assign(ACT,{av(i){st.ava={i:+i};save();head();render(1)},th(t){if(st.theme!==t)ACT.theme();render(1)},goal(){pf={...st.plan};location.hash='plan'},remind(){const n=st.plan?Math.max(1,diff(day(),st.plan.date)):60;ics([{d:day(),t:'Nihao: пора позаниматься',n}],'nihao-napominanie',st.set.time)}});
+Object.assign(ACT,{av(i){st.ava={i:+i};save();head();render(1)},th(t){if(st.theme!==t)ACT.theme();render(1)},goal(){pf={...st.plan};location.hash='plan'},remind(){const n=st.plan?Math.max(1,diff(day(),st.plan.date)):60;ics([{d:day(),t:'Pekingo: пора позаниматься',n}],'pekingo-napominanie',st.set.time)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.set){st.set[t.dataset.set]=t.checked;save();toast('Сохранено')}if(t.id==='rtime'&&t.value){st.set.time=t.value;save()}
  if(t.id==='avf'&&t.files[0]){const f=t.files[0],bad=()=>{$('#aver').textContent='Не получилось открыть фото. Попробуй JPG или PNG'};if(!f.type.startsWith('image/'))return bad();const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=240;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,240,240);URL.revokeObjectURL(i.src);st.ava={img:c.toDataURL('image/jpeg',.85)};save();head();render(1);toast('Фото обновлено')};i.onerror=bad;i.src=URL.createObjectURL(f)}});
 

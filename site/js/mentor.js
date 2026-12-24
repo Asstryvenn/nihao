@@ -1,4 +1,4 @@
-/* ---------- Nihao AI: наставник, который видит твой прогресс ----------
+/* ---------- Pekingo AI: наставник, который видит твой прогресс ----------
  С моделью отвечает ИИ, без неё работает разбор по правилам: он считает по тем же данным. */
 const weakT=(n=4)=>Object.entries(st.prep.t).map(([k,t])=>{const [s,topic]=k.split(/:(.*)/);return {s,topic,n:t[0],p:Math.round(t[1]/Math.max(1,t[0])*100)}}).filter(x=>PREP[x.s]?.topics[x.topic]&&x.n>2&&x.p<75).sort((a,b)=>a.p-b.p).slice(0,n);
 const favs=()=>st.fav.map(by).filter(Boolean).map(u=>{const c=cOf(u);return {u,c:c?.ch||0,k:st.lst[u.id]||(c?.ch?lsOf(c.ch):''),d:dleft(uIso(u)),miss:UD(u).filter((_,i)=>!udone(u.id).includes(i)).map(x=>x[1])}});

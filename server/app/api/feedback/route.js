@@ -25,7 +25,7 @@ export const POST = route(async req => {
   /* письмо команде, если задан адрес. Не ушло письмо, сообщение всё равно в базе */
   if (process.env.SUPPORT_EMAIL) try {
     const l = [text, '', email && 'Ответить: ' + email, ...Object.entries(info).map(([k, v]) => `${k}: ${v}`), shot && 'Скриншот лежит в таблице feedback'].filter(x => x !== false && x !== null).join('\n');
-    await send({ to: process.env.SUPPORT_EMAIL, subject: `Nihao, ${b.kind}: ${(cut(b.cat, 60) || text.slice(0, 60)).replace(/\s+/g, ' ')}`, text: l, html: `<pre style="white-space:pre-wrap;font:15px/1.5 sans-serif">${esc(l)}</pre>` });
+    await send({ to: process.env.SUPPORT_EMAIL, subject: `Pekingo, ${b.kind}: ${(cut(b.cat, 60) || text.slice(0, 60)).replace(/\s+/g, ' ')}`, text: l, html: `<pre style="white-space:pre-wrap;font:15px/1.5 sans-serif">${esc(l)}</pre>` });
   } catch (e) { console.error(e); }
   return json({ ok: true });
 });
