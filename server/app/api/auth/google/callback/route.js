@@ -33,7 +33,7 @@ export const GET = route(async req => {
     /* код с почты просим у всех. Пока письма не подключены, прислать его нечем, поэтому пускаем сразу */
     if (!mailOn()) { await setSession(id); return back('ok'); }
     let w;
-    try { w = await issue(id, g.email, 'login'); } catch (e) { console.error(e); return back('mail'); }
+    try { w = await issue(id, g.email, 'login', 'login', o.l); } catch (e) { console.error(e); return back('mail'); }
     await setPre(id, 'login');
     return code(w);
   } catch (e) { console.error(e); return back('error'); }

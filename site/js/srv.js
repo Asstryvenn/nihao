@@ -1,6 +1,6 @@
 /* ---------- сервер: код из письма, Telegram, рассылка. Работает, когда в content.js задан SERVER.api ---------- */
 const SrvOn=!!SERVER.api;let ME=null,meOk=false,meOff=false,otpA=0,otpT=0,otpE='',otpNext='';
-const api=async(m,u,b)=>{let r;try{r=await fetch(SERVER.api+u,{method:m,credentials:'same-origin',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined})}catch(e){return {s:0,error:'Нет связи с сервером'}}return {s:r.status,...(await r.json().catch(()=>({error:'Нет связи с сервером'})))}};
+const api=async(m,u,b)=>{let r;try{r=await fetch(SERVER.api+u,{method:m,credentials:'same-origin',headers:{'content-type':'application/json','x-lang':st.lang||'en'},body:b?JSON.stringify(b):undefined})}catch(e){return {s:0,error:'Нет связи с сервером'}}return {s:r.status,...(await r.json().catch(()=>({error:'Нет связи с сервером'})))}};
 
 /* что нужно серверу для утренней рассылки */
 const srvList=()=>st.fav.map(id=>U.find(u=>u.id===id)).filter(Boolean).map(u=>({id:u.id,name:nm(u),deadline:uIso(u)||null,category:u.csc?'Грант CSC':'',missing:DOCS.filter((d,i)=>!st.docs.includes(i)).slice(0,6)}));
