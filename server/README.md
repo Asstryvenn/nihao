@@ -30,6 +30,12 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 ## 5. ИИ, админка, оплата
 **ИИ.** На platform.openai.com создай ключ, впиши его в Vercel как `OPENAI_API_KEY`, рядом `OPENAI_MODEL`. В Settings → Limits поставь месячный лимит. После сохранения сделай Redeploy: ИИ на сайте включается при сборке. gpt-4o и gpt-4o-mini OpenAI выключает 14 января 2027, сервер за день до этого сам перейдёт на gpt-6-luna.
 
+Модель глубокого режима задаёт `OPENAI_DEEP_MODEL` (необязательно, иначе gpt-6.1-terra). Обе модели можно сменить в `/admin` без сборки.
+
+**Ядро ИИ.** Код лежит в `lib/ai/`: `brain.js` (сборка запроса), `prompts.js`, `context.js` (что ИИ знает об ученике), `tools.js`, `memory.js`, `schemas.js`, `coach.js`, `train.js`. Адреса: `/api/ai/chat`, `tutor`, `essay`, `chances`, `email`, `coach`, `memory`, `feedback`. Таблицы создаёт `supabase/ai-v31.sql`. Без них ИИ отвечает, но не помнит ученика и не пишет датасет.
+
+**AI & Training.** `/admin` → AI & Training: ответы с лайком и дизлайком, эталоны, экспорт JSONL, поле Custom Fine-Tuned Model ID. OpenAI закрыл самостоятельное дообучение 15 декабря 2026, поэтому поле подходит только для уже существующей модели.
+
 **Админка.** Впиши свою почту в `ADMIN_EMAILS`, войди на сайт и открой `/admin`. Роль другим людям выдаёшь там же.
 
 **Оплата (Polar).** Stripe не открывает аккаунты в Казахстане, Polar открывает.
@@ -53,7 +59,7 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 | `RESEND_API_KEY`, `EMAIL_FROM` | письма |
 | `SUPPORT_EMAIL` | куда присылать сообщения из форм поддержки (необязательно) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | бот |
-| `OPENAI_API_KEY`, `OPENAI_MODEL` | ИИ |
+| `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_DEEP_MODEL` | ИИ, последняя необязательна |
 | `ADMIN_EMAILS` | почты владельцев админки через запятую |
 | `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_MONTHLY`, `POLAR_PRODUCT_YEARLY`, `POLAR_SERVER` | оплата |
 | `CRON_SECRET` | `openssl rand -hex 32` |

@@ -1,8 +1,9 @@
 /* Заменители Supabase, Resend и Telegram для проверки без ключей */
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [], ai_usage: [], hits: [], activity: [], settings: [], content: [], billing_events: [], admin_log: [] };
-export const AI = { reqs: [], status: 200 }, PL = { reqs: [] };
+export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [], ai_usage: [], hits: [], activity: [], settings: [], content: [], billing_events: [], admin_log: [], ai_memory: [], ai_insights: [], ai_daily: [], ai_training_logs: [] };
+/* AI.say: свой ответ для схемы. Вопрос вида «ЗОВИ имя {json}» заставляет заменитель вызвать инструмент */
+export const AI = { reqs: [], status: 200, say: {}, kill: '' }, PL = { reqs: [] };
 export const mails = [], tgs = [];
 export const G = { claims: {}, last: {} };
 export const flags = { mailFail: 0, tg403: 0 };
@@ -11,10 +12,12 @@ const DEF = {
   feedback: () => ({ id: randomUUID(), status: 'new', created_at: new Date().toISOString() }),
   otp_codes: () => ({ id: randomUUID(), attempts: 0, used_at: null, created_at: new Date().toISOString() }),
 };
-const PK = { profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'], feedback: ['id'], ai_usage: ['id'], hits: ['k'], activity: ['user_id', 'day'], settings: ['key'], content: ['kind', 'id'], billing_events: ['id'], admin_log: ['id'] };
+DEF.ai_memory = () => ({ id: randomUUID(), created_at: new Date().toISOString() });
+DEF.ai_training_logs = () => ({ id: randomUUID(), user_feedback: null, is_reference: false, created_at: new Date().toISOString() });
+const PK = { ai_memory: ['id'], ai_insights: ['user_id', 'topic'], ai_daily: ['user_id', 'day'], ai_training_logs: ['id'], profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'], feedback: ['id'], ai_usage: ['id'], hits: ['k'], activity: ['user_id', 'day'], settings: ['key'], content: ['kind', 'id'], billing_events: ['id'], admin_log: ['id'] };
 const val = v => (v === 'null' ? null : v === 'true' ? true : v === 'false' ? false : v);
 const pass = (r, q) => [...q].every(([k, v]) => {
-  if (['select', 'order', 'limit', 'on_conflict', 'columns'].includes(k)) return true;
+  if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) return true;
   const i = v.indexOf('.'), op = v.slice(0, i), x = v.slice(i + 1), a = r[k];
   if (op === 'eq') return String(a) === x;
   if (op === 'lt') return a != null && String(a) < x;
@@ -45,7 +48,15 @@ export const start = port => new Promise(res => {
       if (p === '/v1/chat/completions') {
         AI.reqs.push({ ...b, auth: req.headers.authorization });
         if (AI.status !== 200) return out({ error: { message: 'secret detail' } }, AI.status);
-        const usage = { prompt_tokens: 100, completion_tokens: 20 };
+        if (AI.kill === b.model) return out({ error: { message: 'model gone' } }, 404);
+        const usage = { prompt_tokens: 100, completion_tokens: 20 }, sch = b.response_format?.json_schema?.name;
+        if (sch) { const v = AI.say[sch], c = typeof v === 'function' ? v(b) : v; return out({ choices: [{ message: { content: typeof c === 'string' ? c : JSON.stringify(c ?? {}) }, finish_reason: 'stop' }], usage }); }
+        const lastU = b.messages.findLast(x => x.role === 'user')?.content, want = typeof lastU === 'string' && lastU.match(/ЗОВИ (\w+) (\{.*\})/);
+        if (want && b.stream && b.tools && b.tool_choice !== 'none' && !b.messages.some(x => x.role === 'tool')) {
+          rs.writeHead(200, { 'content-type': 'text/event-stream' }); const h = want[2].length >> 1;
+          for (const x of [{ choices: [{ delta: { tool_calls: [{ index: 0, id: 'c1', function: { name: want[1], arguments: '' } }] } }] }, { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: want[2].slice(0, h) } }] } }] }, { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: want[2].slice(h) } }] }, finish_reason: 'tool_calls' }] }, { choices: [], usage }]) rs.write(`data: ${JSON.stringify(x)}\n\n`);
+          return rs.end('data: [DONE]\n\n');
+        }
         if (!b.stream) return out({ choices: [{ message: { content: 'готово' }, finish_reason: 'stop' }], usage });
         rs.writeHead(200, { 'content-type': 'text/event-stream' });
         for (const x of [{ choices: [{ delta: { content: 'При' } }] }, { choices: [{ delta: { content: 'вет' }, finish_reason: 'stop' }] }, { choices: [], usage }]) rs.write(`data: ${JSON.stringify(x)}\n\n`);
@@ -66,7 +77,7 @@ export const start = port => new Promise(res => {
       if (req.method === 'GET') {
         let a = T[k].filter(r => pass(r, q)); const o = q.get('order')?.split('.');
         if (o) a = [...a].sort((x, y) => (x[o[0]] < y[o[0]] ? -1 : 1) * (o[1] === 'desc' ? -1 : 1));
-        if (q.get('limit')) a = a.slice(0, +q.get('limit'));
+        if (q.get('limit')) a = a.slice(+q.get('offset') || 0, (+q.get('offset') || 0) + +q.get('limit'));
         if (q.get('select')?.includes('plan:data')) a = a.map(r => ({ ...r, plan: r.data.planLine ?? null, n: r.data.set?.n ?? null, days: r.data.prep?.days ?? null }));
         return give(a);
       }

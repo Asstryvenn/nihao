@@ -3,6 +3,7 @@ import { cpSync, rmSync, readFileSync, writeFileSync, existsSync, readdirSync } 
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { build, verify, siteLd, alt } from './seo.mjs';
+import { kb } from './kb.mjs';
 const at = p => fileURLToPath(new URL(p, import.meta.url));
 const from = [at('../../site'), at('../../docs')].find(p => existsSync(p + '/index.html'));
 if (!from) throw new Error('Не нашёл папку сайта');
@@ -34,6 +35,7 @@ writeFileSync(h, m);
 /* полная база профессоров остаётся на сервере, в открытых файлах по три человека на вуз */
 const pf = at('../public/data/profs.json'), all = JSON.parse(readFileSync(pf, 'utf8')), cnt = {};
 writeFileSync(at('../profs.json'), JSON.stringify(all));
+const know = kb({ from, profs: all, to: at('../kb.json') });
 writeFileSync(pf, JSON.stringify(all.filter(p => (cnt[p.u] = (cnt[p.u] || 0) + 1) <= 3)));
 /* отпечатки своих встроенных скриптов: чужой скрипт в страницу не встанет */
 const hs = new Set(), walk = d => readdirSync(d, { withFileTypes: true }).forEach(x => {
@@ -45,3 +47,4 @@ const hs = new Set(), walk = d => readdirSync(d, { withFileTypes: true }).forEac
 walk(at('../public').replace(/\/$/, ''));
 writeFileSync(at('../csp.json'), JSON.stringify([...hs]));
 console.log(`Сайт скопирован в public/, страниц для поиска: ${seo.pages.length}` + (seo.miss.length ? `, без перевода: ${seo.miss.length}\n${seo.miss.slice(0, 40).join('\n')}` : ''));
+console.log(`База для ИИ: вузов ${know.u}, в справочнике ${know.d}, профессоров ${know.p}, тем CSCA ${know.th}, задач ${know.q}, ${know.kb} КБ`);

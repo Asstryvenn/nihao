@@ -18,11 +18,11 @@ setInterval(()=>{if(!document.hidden)$$('[data-hmc]').forEach(e=>{const [d,t]=hm
 const hmEx=()=>{const a={...ankFix({}),sys:'5',gpa:'4.7',hsk:5,cv:90,cp:'have',ln:'zh'},m=match(a).all,g=k=>m.filter(x=>lsOf(x.ch)===k);return [['d',g('d')[0]],['t',g('t')[0]],['s',g('s')[0]]].filter(x=>x[1])};
 /* ----- подложка выбранной кнопки переезжает, как в Linear ----- */
 const SLP={};let slp=0;
-function slideP(){slp=0;$$('.pick,.sgm,.autb').forEach(g=>{const on=[...g.children].filter(x=>x.matches('[aria-pressed=true],[aria-checked=true],[aria-current=page]')),btn=[...g.children].filter(x=>!x.matches('.sld'));let s=[...g.children].find(x=>x.className==='slm');if(on.length!==1||!on[0].offsetWidth){s?.remove();g.classList.remove('hs');return}
+function slideP(){slp=0;$$('.pick,.sgm,.autb,.seg3,.lang').forEach(g=>{const on=[...g.children].filter(x=>x.matches('[aria-pressed=true],[aria-selected=true],[aria-checked=true],[aria-current=page]')),btn=[...g.children].filter(x=>!x.matches('.sld'));let s=[...g.children].find(x=>x.className==='slm');if(on.length!==1||!on[0].offsetWidth){s?.remove();g.classList.remove('hs');return}
  const o=on[0],k=(btn[0].dataset.do||btn[0].getAttribute('href')||'').split(':').slice(0,-1).join(':')||'a',n=[o.offsetLeft,o.offsetTop,o.offsetWidth,o.offsetHeight].join();if(!s){s=document.createElement('i');s.className='slm';s.setAttribute('aria-hidden','true');g.prepend(s);g.classList.add('hs')}
  if(s.dataset.n===n)return;const pr=s.dataset.n?s.dataset.n.split(','):SLP[k],css=a=>({transform:`translate(${a[0]}px,${a[1]}px)`,width:a[2]+'px',height:a[3]+'px'}),to=css(n.split(','));Object.assign(s.style,to);s.dataset.n=n;SLP[k]=n.split(',');if(pr&&!calm)s.animate([css(pr),to],{duration:280,easing:'cubic-bezier(.16,1,.3,1)'})})}
 const slQ=()=>{if(!slp)slp=requestAnimationFrame(slideP)};
-new MutationObserver(m=>{if(m.some(x=>x.type==='attributes'||[...x.addedNodes].some(n=>n.nodeType===1&&!n.matches('.sld'))))slQ()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-checked']});addEventListener('resize',slQ);document.fonts?.ready.then(slQ);
+new MutationObserver(m=>{if(m.some(x=>x.type==='attributes'||[...x.addedNodes].some(n=>n.nodeType===1&&!n.matches('.sld'))))slQ()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-checked','aria-selected']});addEventListener('resize',slQ);document.fonts?.ready.then(slQ);
 
 /* ----- быстрый поиск вуза: подсказки сразу, полный справочник догружается сам ----- */
 const HV={k:'',c:''},HVK=[['','Популярные'],['csc','С грантом CSC'],['en','На английском'],['cheap','Дешевле'],['soon','Скоро закроют']];
