@@ -60,7 +60,7 @@ Object.assign(ACT,{ldone(a,b){const i=a.indexOf(':'),q=a;if(st.les[q]?.t)return;
 
 /* ----- окно CSCA ----- */
 const bkInit=s=>{if(bk.s!==s)bk={s,t:[],n:10}};
-const gkBan=s=>{const n=gkL(s).length;return n?`<button class="card lvbn" data-do="gk:${s}"><span class="it" style="--c:${SUBI[s][1]}">${ic('cap')}</span><span class="sp"><b>Настоящие задачи гаокао</b><small>${n} заданий вступительного экзамена Китая с разбором</small></span><span class="btn s sml">Решать</span></button>`:''};
+const gkBan=s=>{const n=gkL(s).length;return n?`<button class="card lvbn" data-do="gk:${s}"><span class="it" style="--c:${SUBI[s][1]}">${ic('cap')}</span><span class="sp"><b>Тренировка CSCA</b><small>${n} заданий вступительного экзамена Китая с разбором</small></span><span class="btn s sml">Решать</span></button>`:''};
 lesP.then(()=>{const e=$('#gkb');if(e&&!e.firstChild&&base==='csca')render(1)}).catch(()=>{});
 V.csca=()=>{const p=st.prep,s=PREP[st.cs.sub]?st.cs.sub:'math',P=PREP[s],ks=Object.keys(P.topics),C=SUBI[s][1],rd=readyP(),sk=streak(),live=st.exam&&!st.exam.done,m=p.mock.filter(x=>x.s===s).slice(-8),dn=ks.filter(k=>lst(s,k).t).length,next=ks.findIndex(k=>lpr(s,k)<100),ni=next<0?0:next,en=errN(s);bkInit(s);const pool=(bk.t.length?bk.t:ks).reduce((a,k)=>a+P.topics[k].length,0);
  return topH(cr('CSCA'),'Подготовка к CSCA','Уроки, все задачи и пробники в одном месте.')+`<div class="pg" style="padding-top:18px"><div class="wrap"><p class="ofl">${ic('shield')}<span>Темы из официальной программы:</span> <a href="${CSCA_OK}" target="_blank" rel="noopener" data-raw>csca.cn</a></p>${guest()}
