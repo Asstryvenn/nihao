@@ -7,7 +7,7 @@ const SEC=[
  ['Insights','Прогресс','Прогресс',[['plan','plan','Study plan','План','Жоспар'],['stats','chart','Analytics','Аналитика','Аналитика'],['review','redo','Mistakes','Ошибки','Қателер'],['marked','mark','Saved questions','Сохранённые задачи','Сақталған есептер']]],
  ['My application','Моя заявка','Менің өтінімім',[['saved','heart','My list','Мои вузы','Менің ЖОО-ларым'],['esse','pen','Essays','Эссе','Эссе'],['dialogi','say','Dialogues','Диалоги','Диалогтар'],['gaydy','doc','Guides','Гайды','Гайдтар']]]];
 const secL=x=>L(x[2],x[3],x[4]),SECA=SEC.flatMap(g=>g[3]);
-const PUB=['home','start','login','register','zabyl','kod','privacy','terms','about','sources','nf','err','support','changelog'];
+const PUB=['home','page','start','login','register','zabyl','kod','privacy','terms','about','sources','nf','err','support','changelog'];
 const isApp=()=>!PUB.includes(base)||base==='pricing'&&!!st.user;
 const LGO=`<a class="logo" href="#home" aria-label="Feiluna" data-raw>${ball('front',36)}<b>Feiluna</b></a>`;
 const lgs=()=>`<div class="lang" role="group" aria-label="${L('Language','Язык','Тіл')}" data-raw>${['en','ru','kk'].map(x=>`<button data-do="lang:${x}" aria-pressed="${st.lang===x}">${x==='kk'?'KZ':x.toUpperCase()}</button>`).join('')}</div>`;

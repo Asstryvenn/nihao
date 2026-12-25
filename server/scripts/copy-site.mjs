@@ -24,7 +24,7 @@ writeFileSync(w, swap(readFileSync(w, 'utf8'), "C='nihao-'+V", `C='nihao-'+V+'${
 /* адрес сайта, страницы для поиска, карта сайта и коды подтверждения */
 const P = 'https://feiluna.com/', given = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, ''), url = given.startsWith('https://') ? given : P.slice(0, -1);
 const e = at('../public/404.html'); writeFileSync(e, swap(readFileSync(e, 'utf8'), '"/nihao/', '"/'));
-const ver = (/V='(\d+)'/.exec(readFileSync(w, 'utf8')) || [])[1] || '0', seo = build({ from, to: at('../public'), url, ver });
+const seo = build({ from, to: at('../public'), url });
 writeFileSync(at('../seo-pages.json'), JSON.stringify(seo.pages.filter(x => !x.home).map(({ source, destination }) => ({ source, destination }))));
 const home = seo.pages.find(x => x.home), h = at('../public/index.html');
 let m = swap(readFileSync(h, 'utf8'), P, url + '/');

@@ -48,7 +48,7 @@ start(cv){if(this.cv===cv)return;this.stop();const g=cv.getContext('webgl2',{alp
  this.cv=cv;this.g=g;this.q=1;this.t=40;this.av=16;this.n=0;this.fz=0;this.vis=true;this.w=0;
  this.io=new IntersectionObserver(e=>{this.vis=e[0].isIntersecting;if(this.vis)this.go()});this.io.observe(cv);this.ro=new ResizeObserver(()=>{this.fit()&&this.go()});this.ro.observe(cv.parentNode);/* событие от прошлого холста приходит уже после запуска нового, его пропускаем */cv.addEventListener('webglcontextlost',e=>{if(this.cv!==cv)return;e.preventDefault();this.g=null},{once:true});cv.addEventListener('webglcontextrestored',()=>{if(this.cv!==cv)return;this.cv=null;this.start(cv)},{once:true});
  this.fit();this.go();cv.classList.add('on')},
-stop(){this.io?.disconnect();this.ro?.disconnect();cancelAnimationFrame(this.r);this.r=0;this.g?.getExtension('WEBGL_lose_context')?.loseContext();this.g=this.cv=null},
+stop(){this.io?.disconnect();this.ro?.disconnect();cancelAnimationFrame(this.r);this.r=0;this.g?.getExtension('WEBGL_lose_context')?.loseContext();this.g=this.cv=this.a=this.b=this.fb=null},
 /* размер и таблица лучей */
 fit(){const g=this.g,cv=this.cv;if(!g)return 0;const W=cv.clientWidth,H=cv.clientHeight,m=innerWidth<700,k=Math.min(m?1.5:1.25,devicePixelRatio||1)*this.q,w=Math.round(W*k),h=Math.round(H*k);if(!w||Math.abs(w-this.w)<2&&Math.abs(h-this.h)<(m?90*k:2))return 0;
  this.w=cv.width=w;this.h=cv.height=h;const rs=(m?Math.min(W*.47,230):Math.min(W*.225,322))*k,cy=(m?.30:.375)*H*k;this.C=[w/2,h-cy,rs];

@@ -21,9 +21,10 @@ export function load(dir) {
   return { U: g('U'), UX: g('UX'), EN: g('EN'), GUIDES: g('GUIDES'), FAQ: g('FAQ'), PD: g('PD'), cscaT: g('cscaT'), WC: g('WC'), MON: g('MON'), MONS: g('MONS'), miss: g('MISS'), T: (l, s) => { st.lang = l; return T0(s); } };
 }
 
-const HEAD = "try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('china-uni-v1')||'{}').theme==='dark'?'dark':'light'}catch(e){}";
-/* с русской или казахской страницы приложение открывается на том же языке */
-const LANGJS = l => `document.addEventListener('click',function(e){var a=e.target.closest('a[href^="/#"]');if(!a)return;try{if(!localStorage.getItem('china-uni-v1'))localStorage.setItem('china-uni-v1','{"lang":"${l}","sn":{"en1":1}}')}catch(x){}})`;
+/* Страница для поиска это тот же index.html, только со своим текстом внутри. Язык берём из адреса.
+   После перезагрузки открывается главный экран: так просил владелец сайта */
+const START = "(function(){var k='china-uni-v1',n=(performance.getEntriesByType('navigation')[0]||{}).type;try{var s=JSON.parse(localStorage.getItem(k)||'{}');s.lang=document.documentElement.lang;(s.sn=s.sn||{}).en1=1;localStorage.setItem(k,JSON.stringify(s))}catch(e){}if(n==='reload')location.replace('/')})()";
+const one = (t, a, b) => { const n = typeof a === 'string' ? t.split(a).length - 1 : (t.match(new RegExp(a.source, 'g')) || []).length; if (n !== 1) throw new Error(`В index.html ожидал одно место, нашёл ${n}: ${a}`); return t.replace(a, () => b); };
 const codeOk = v => /^[\w=-]{6,120}$/.test(v || '') ? v : '';
 export const verify = (env = process.env) => [['google-site-verification', codeOk(env.GOOGLE_SITE_VERIFICATION)], ['yandex-verification', codeOk(env.YANDEX_VERIFICATION)]].filter(x => x[1]).map(x => `<meta name="${x[0]}" content="${x[1]}">`).join('');
 
@@ -35,8 +36,8 @@ export const siteLd = url => [org(url), { '@type': 'WebSite', '@id': url + '/#si
 const ld = g => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c')}</script>`;
 export const alt = (url, s) => LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${url}${path(l, s)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url}${path('en', s)}">`;
 
-export function build({ from, to, url, ver }) {
-  const D = load(from), out = [], P = pages(D, { slug, esc, path, UPDATED });
+export function build({ from, to, url }) {
+  const shell = readFileSync(from + '/index.html', 'utf8'), D = load(from), out = [], P = pages(D, { slug, esc, path, UPDATED });
   for (const l of LANGS) {
     const list = P(l), at = Object.fromEntries(list.map(p => [p.slug, p])), W = list.ui;
     const link = s => `<a href="${path(l, s)}">${esc(at[s].nav)}</a>`;
@@ -45,19 +46,27 @@ export function build({ from, to, url, ver }) {
       const here = url + path(l, p.slug), img = url + '/' + (p.img || 'img/og.jpg');
       const crumbs = p.slug ? [['', W.home], ...(p.up ? [[p.up, at[p.up].nav]] : []), [p.slug, p.nav]] : [];
       const graph = p.slug ? [org(url), { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[1], item: url + path(l, c[0]) })) }, ...(p.ld ? [].concat(p.ld(url, here)) : [])] : siteLd(url);
-      const html = `<!DOCTYPE html>
-<html lang="${l}" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(p.title)}</title><meta name="description" content="${esc(p.desc)}"><link rel="canonical" href="${here}">${alt(url, p.slug)}${verify()}
-<meta property="og:type" content="website"><meta property="og:site_name" content="Feiluna"><meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${here}"><meta property="og:image" content="${img}"><meta property="og:locale" content="${OG[l]}">${LANGS.filter(x => x !== l).map(x => `<meta property="og:locale:alternate" content="${OG[x]}">`).join('')}<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F7FAFF"><link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
-<script>${HEAD}</script><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap"><link rel="stylesheet" href="/css/pages.css?v=${ver}">
-${ld(graph)}</head><body>
-<header class="hd"><div class="w"><a class="logo" href="${path(l, '')}"><img src="/img/icon.svg" alt="" width="34" height="34">Feiluna</a><nav aria-label="${W.menu}">${W.top.map(link).join('')}</nav><div class="lg">${LANGS.map(x => x === l ? `<b>${x === 'kk' ? 'KZ' : x.toUpperCase()}</b>` : `<a href="${path(x, p.slug)}" hreflang="${x}" lang="${x}">${x === 'kk' ? 'KZ' : x.toUpperCase()}</a>`).join('')}</div><a class="btn" href="/#start">${W.open}</a></div></header>
-<main class="w">${crumbs.length ? `<nav class="cr" aria-label="${W.crumbs}">${crumbs.map((c, i) => i < crumbs.length - 1 ? `<a href="${path(l, c[0])}">${esc(c[1])}</a>` : `<span aria-current="page">${esc(c[1])}</span>`).join('<i>/</i>')}</nav>` : ''}
-${p.body}
-${p.rel?.length ? `<section class="rel"><h2>${W.rel}</h2><ul class="lk">${p.rel.map(s => `<li><a href="${path(l, s)}"><b>${esc(at[s].nav)}</b><span>${esc(at[s].sub || '')}</span></a></li>`).join('')}</ul></section>` : ''}</main>
-<footer class="ft"><div class="w"><div class="fc"><div><a class="logo" href="${path(l, '')}"><img src="/img/icon.svg" alt="" width="28" height="28" loading="lazy">Feiluna</a><p>${W.about}</p><p><a href="/#support">${W.support}</a></p></div>${W.foot.map(c => `<div><h2>${c[0]}</h2><ul>${c[1].map(s => `<li>${link(s)}</li>`).join('')}</ul></div>`).join('')}</div><p class="sm">${W.legal}</p></div></footer>
-<script>${LANGJS(l)}</script></body></html>`;
+      const cr = crumbs.length ? `<nav class="cr" aria-label="${W.crumbs}">${crumbs.map((c, i) => i < crumbs.length - 1 ? `<a href="${path(l, c[0])}">${esc(c[1])}</a>` : `<span aria-current="page">${esc(c[1])}</span>`).join('<span aria-hidden="true">/</span>')}</nav>` : '';
+      const rel = p.rel?.length ? `<section class="p8r"><h2>${W.rel}</h2><ul>${p.rel.map(s => `<li><a href="${path(l, s)}"><b>${esc(at[s].nav)}</b><span>${esc(at[s].sub || '')}</span></a></li>`).join('')}</ul></section>` : '';
+      /* первый экран такой же, как на главной: заголовок поверх чёрной дыры, ниже окно с нахлёстом */
+      const top = /<div class="top">(<h1>[^]*?<\/h1>)(?:<p class="ld">([^]*?)<\/p>)?(?:<p>([^]*?)<\/p>)?<\/div>/.exec(p.body);
+      if (!top) throw new Error('Нет первого экрана: ' + here);
+      let rest = p.body.replace(top[0], '');
+      /* вступление статьи становится подзаголовком */
+      if (!top[2]) rest = rest.replace(/^(<article>)\s*<p>([^]*?)<\/p>/, (m, a, t) => { top[2] = t; return a; });
+      /* короткий предлог не остаётся в конце строки */
+      if (l === 'ru') top[1] = top[1].replace(/(?<=[\s>])(в|во|и|на|из|к|с|о|об|для|по|за) /gi, '$1\u00a0');
+      const more = `<nav class="p8m" aria-label="${W.menu}">${W.foot.map(c => `<div><h2>${c[0]}</h2><ul>${c[1].map(s => `<li>${link(s)}</li>`).join('')}</ul></div>`).join('')}</nav>`;
+      const main = p.slug ? `<div data-raw><section class="h8 p8" id="h8"><canvas class="bh8" id="bh8" aria-hidden="true"></canvas><i class="fd8" aria-hidden="true"></i><div class="wrap h8t">${cr}${top[1]}${top[2] ? `<p class="lead">${top[2]}</p>` : ''}${top[3] ? `<div class="h7b">${top[3]}</div>` : ''}</div></section><div class="wrap p8b"><!--orb-->${rest}${rel}${more}</div><!--fin--></div>` : `<div class="wrap">${p.body}</div>`;
+      let html = one(shell, /<html lang="en">/, `<html lang="${l}" data-pg="${l}/${p.slug}">`);
+      html = one(html, /<title>[^<]*<\/title>/, `<base href="/"><title>${esc(p.title)}</title>`);
+      html = one(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(p.desc)}">`);
+      html = one(html, /<link rel="canonical"[^]*?(?=\n?<meta name="theme-color")/, `<link rel="canonical" href="${here}">${alt(url, p.slug)}${verify()}<meta property="og:type" content="website"><meta property="og:site_name" content="Feiluna"><meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${here}"><meta property="og:image" content="${img}"><meta property="og:locale" content="${OG[l]}">${LANGS.filter(x => x !== l).map(x => `<meta property="og:locale:alternate" content="${OG[x]}">`).join('')}<meta name="twitter:card" content="summary_large_image"><script>${START}</script>`);
+      html = html.replace(/<meta name="claude:search"[^>]*>\n?/, '');
+      html = one(html, '</head>', ld(graph) + '</head>');
+      html = one(html, '<main id="main"></main>', `<main id="main">${main}</main>`);
+      /* текст виден сразу, без экрана загрузки. На главной он остаётся */
+      if (p.slug) { html = one(html, '<body data-v="home">', '<body data-v="page" class="ov8">'); html = one(html, '<div id="boot" ', '<div id="boot" class="off" '); }
       const f = `/p${path(l, p.slug) === '/' ? '/index' : path(l, p.slug)}.html`;
       mkdirSync(dirname(to + f), { recursive: true }); writeFileSync(to + f, html);
       out.push({ l, s: p.slug, source: path(l, p.slug), destination: f, title: p.title, desc: p.desc });
