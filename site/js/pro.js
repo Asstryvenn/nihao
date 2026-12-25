@@ -3,8 +3,8 @@
 const PRICE={month:10,year:80},LIM={bank:15,hsk:30},GIFT={on:true,from:'2027-01-01',to:'2027-01-31',days:30};
 let CTS=null,pPer='year',admP=null;
 /* пока сервер не ответил, замков не показываем */
-const PRO=()=>IN||!SrvOn||!meOk||(ME?!!ME.plan?.pro:meOff&&(st.sn.pl||0)>Date.now());
-const gOn=()=>{const g=CTS?.gift||GIFT;return g.on&&day()<=g.to};
+const PRO=()=>!SELL||IN||!SrvOn||!meOk||(ME?!!ME.plan?.pro:meOff&&(st.sn.pl||0)>Date.now());
+const gOn=()=>{if(!SELL)return false;const g=CTS?.gift||GIFT;return g.on&&day()<=g.to};
 const useO=()=>{const u=st.sn.use;return isO(u)&&u.d===day()?u:(st.sn.use={d:day(),bank:0,hsk:0})};
 const left=k=>PRO()?Infinity:Math.max(0,LIM[k]-(useO()[k]||0));
 const used=k=>{if(PRO())return;const u=useO();u[k]=(u[k]||0)+1;save();if(ME)api('POST','/use',{k}).then(r=>{if(r.code==='limit'){u[k]=LIM[k];save()}else if(r.n>u[k]){u[k]=r.n;save()}})};
@@ -45,7 +45,7 @@ Object.assign(ACT,{pper(p){pPer=p;$('.ndw')?$('#db').innerHTML=ndH():render(1);$
  async psub(v,b){b.disabled=true;const r=await api('POST','/billing/subscription',{on:v==='1'});if(!r.ok){b.disabled=false;return toast(T(r.error),'bad')}await srvMe(false);closeD();toast(v==='1'?L('Subscription renewed','Подписка возобновлена','Жазылым қайта қосылды'):L('Subscription cancelled','Подписка отменена','Жазылым тоқтатылды'),'ok');if(base==='pricing')render(1)}});
 
 /* полоска на главной аккаунта: подарок или приглашение */
-const giftH=()=>{if(IN||!SrvOn||!meOk)return '';const p=ME?.plan;if(p?.paid||ME?.admin&&!p?.gift)return '';const t=p?.gift?L(`Your gift Pro is on until ${dUp(p.until)}`,`Подарочный Pro включён до ${dUp(p.until)}`,`Сыйлық Pro ${dUp(p.until)} дейін қосулы`):!ME&&gOn()?L('New Year gift: a month of Pro for a new account','Подарок к Новому году: месяц Pro за регистрацию','Жаңа жыл сыйлығы: тіркелгенге бір ай Pro'):'';return t?`<a class="gfb" href="#${ME?'pricing':'start'}">${ic('cup')}<span>${t}</span>${ic('right')}</a>`:''};
+const giftH=()=>{if(!SELL||IN||!SrvOn||!meOk)return '';const p=ME?.plan;if(p?.paid||ME?.admin&&!p?.gift)return '';const t=p?.gift?L(`Your gift Pro is on until ${dUp(p.until)}`,`Подарочный Pro включён до ${dUp(p.until)}`,`Сыйлық Pro ${dUp(p.until)} дейін қосулы`):!ME&&gOn()?L('New Year gift: a month of Pro for a new account','Подарок к Новому году: месяц Pro за регистрацию','Жаңа жыл сыйлығы: тіркелгенге бір ай Pro'):'';return t?`<a class="gfb" href="#${ME?'pricing':'start'}">${ic('cup')}<span>${t}</span>${ic('right')}</a>`:''};
 
 /* ----- страница тарифов ----- */
 const PFR=()=>[L('Universities, map and deadlines','Вузы, карта и сроки','ЖОО, карта және мерзімдер'),L(`${LIM.bank} bank questions a day`,`${LIM.bank} задач из банка в день`,`Күніне банктен ${LIM.bank} есеп`),L(`${LIM.hsk} HSK cards a day`,`${LIM.hsk} карточек HSK в день`,`Күніне ${LIM.hsk} HSK карточкасы`),L(`${CTS?.ai?.free??10} AI messages a day`,`${CTS?.ai?.free??10} сообщений ИИ в день`,`Күніне ${CTS?.ai?.free??10} ЖИ хабарламасы`),L('All written lessons and quick tests','Все уроки и короткие тесты','Барлық сабақ пен қысқа тесттер')];
@@ -63,6 +63,8 @@ V.pricing=()=>{const p=ME?.plan||{},gf=p.gift,y=pPer==='year';
  <section class="pcp"><h2>Pro</h2><p class="pcv"><b>${mny(prc(pPer))}</b><span>${y?L('a year','в год','жылына'):L('a month','в месяц','айына')}</span></p><p class="pcs">${y?perM()+(savP()?L(`, you save ${mny(prc('month')*12-prc('year'))}`,`, экономия ${mny(prc('month')*12-prc('year'))}`,`, ${mny(prc('month')*12-prc('year'))} үнем`):''):L('Billed every month','Оплата каждый месяц','Ай сайын төленеді')}</p>${ulC(PPR())}${payB()}<p class="pnt">${p.paid&&p.until?(p.sub?subTx():L(`Pro until ${dUp(p.until)}`,`Pro до ${dUp(p.until)}`,`Pro ${dUp(p.until)} дейін`)):payN()}</p></section></div>
  <section class="pqs"><h2>${L('Questions','Вопросы','Сұрақтар')}</h2><div class="fq">${faqH(PFQ())}</div></section></div></div>`};
 PUB.push('pricing');
+/* пока подписки нет, старые ссылки на тарифы и возврат ведут на главную */
+if(!SELL)for(const k of ['pricing','refund']){V[k]=()=>'';AFTER[k]=()=>location.replace('#home')}
 {const p=new URLSearchParams(location.search);if(p.get('paid')==='0'){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>toast(L('The payment did not go through','Оплата не прошла','Төлем өтпеді'),'bad'),1200)}else if(p.get('paid')){history.replaceState(null,'',location.pathname+location.hash);let n=0;const f=async()=>{if(ME?.plan?.sub||/month|year/.test(ME?.plan?.period)){toast(L('Payment received. Pro is on','Оплата прошла. Pro включён','Төлем өтті. Pro қосылды'),'ok');if(base==='pricing')render(1);return}if(++n>12)return toast(L('The payment is still being processed. Refresh in a minute','Оплата ещё обрабатывается. Обнови через минуту','Төлем әлі өңделуде. Бір минуттан соң жаңарт'));await srvMe(false);setTimeout(f,2500)};setTimeout(f,1500)}}
 
 /* ----- замки ----- */

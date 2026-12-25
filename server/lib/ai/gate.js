@@ -15,7 +15,7 @@ export async function gate(req, { size = 60_000, pro = false, count = true, budg
   const p = await me();
   if (!p) return no('auth', 401);
   if (!aiOn()) return no('off', 503);
-  const b = await body(req, size), s = await settings(), pl = await planOf(p), max = pl.pro ? s.ai.pro : s.ai.free;
+  const b = await body(req, size), s = await settings(), pl = await planOf(p), max = pl.full ? s.ai.pro : s.ai.free;
   const bad = check?.(b, pl);
   if (bad) return no(...bad);
   if (pro && !pl.pro) return no('pro', 403);
@@ -35,7 +35,7 @@ export async function gate(req, { size = 60_000, pro = false, count = true, budg
     p, s, b, pl, lang: ['en', 'ru', 'kk'].includes(b.lang) ? b.lang : 'en', fast: modelOf(s), hands: handsOf(s), left: Math.max(0, max - n), slow: false,
     undo: async () => { if (count) await unhit(key); },
     /* большая модель стоит в 10 раз дороже, у неё своя дневная норма. Кончилась: отвечает быстрая, человек об этом знает */
-    async big() { const x = await hit(`ai:x:${p.id}:${today()}`, 90_000), top = pl.pro ? s.ai.deep_pro : s.ai.deep_free; if (x == null || x > top) { g.slow = true; return g.fast; } return deepOf(s); },
+    async big() { const x = await hit(`ai:x:${p.id}:${today()}`, 90_000), top = pl.full ? s.ai.deep_pro : s.ai.deep_free; if (x == null || x > top) { g.slow = true; return g.fast; } return deepOf(s); },
   };
   return g;
 }

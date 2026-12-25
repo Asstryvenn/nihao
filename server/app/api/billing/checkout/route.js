@@ -4,7 +4,7 @@ import { me } from '@/lib/session.js';
 import { admin } from '@/lib/db.js';
 import { SITE } from '@/lib/env.js';
 import { over } from '@/lib/limit.js';
-import { planOf, owner } from '@/lib/plan.js';
+import { planOf, owner, SELL } from '@/lib/plan.js';
 import { settings } from '@/lib/settings.js';
 import { PLANS, payOn, testOn, freedom } from '@/lib/freedom.js';
 import { hook } from '@/lib/billing.js';
@@ -14,7 +14,7 @@ export const POST = route(async req => {
   if (!p) return fail('Нужен вход', 401);
   if (!Object.hasOwn(PLANS, plan)) return fail('Нет такого тарифа');
   const s = await settings(true), period = PLANS[plan], amount = s.pay[period];
-  if (!payOn(s, owner(p))) return fail('Оплату ещё не подключили', 503, { code: 'off' });
+  if (!SELL() || !payOn(s, owner(p))) return fail('Оплату ещё не подключили', 503, { code: 'off' });
   if ((await planOf(p)).sub) return fail('Подписка уже есть', 409, { code: 'have' });
   if (await over('pay:' + p.id, 10, 3600)) return fail('Слишком много попыток. Попробуй позже', 429);
   /* цену берём у себя, из браузера приходит только название тарифа */

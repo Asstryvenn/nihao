@@ -1,7 +1,7 @@
 import { route, json, fail, body } from '@/lib/http.js';
 import { admin, ok, patch } from '@/lib/db.js';
 import { me, sudo, clear } from '@/lib/session.js';
-import { planOf, owner } from '@/lib/plan.js';
+import { planOf, owner, SELL } from '@/lib/plan.js';
 import { LIMITS, used } from '@/lib/use.js';
 import { aiOn } from '@/lib/ai/models.js';
 import { settings } from '@/lib/settings.js';
@@ -19,7 +19,7 @@ export const GET = route(async () => {
   if (!p) return fail('Нужен вход', 401);
   await seen(p);
   const plan = await planOf(p), s = await settings();
-  return json({ email: p.email, name: p.name, data: p.data, telegram: p.telegram_chat_id ? { on: true, username: p.telegram_username } : { on: false }, ...Object.fromEntries(FLAGS.map(k => [k, p[k]])), admin: owner(p), plan, pay: payOn(s, owner(p)), ai: { on: aiOn(), max: plan.pro ? s.ai.pro : s.ai.free, deep: plan.pro ? s.ai.deep_pro : s.ai.deep_free }, limits: LIMITS, use: plan.pro ? {} : await used(p.id) });
+  return json({ email: p.email, name: p.name, data: p.data, telegram: p.telegram_chat_id ? { on: true, username: p.telegram_username } : { on: false }, ...Object.fromEntries(FLAGS.map(k => [k, p[k]])), admin: owner(p), plan, pay: SELL() && payOn(s, owner(p)), ai: { on: aiOn(), max: plan.full ? s.ai.pro : s.ai.free, deep: plan.full ? s.ai.deep_pro : s.ai.deep_free }, limits: LIMITS, use: plan.pro ? {} : await used(p.id) });
 });
 export const PATCH = route(async req => {
   const p = await me();

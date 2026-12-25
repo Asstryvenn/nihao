@@ -3,7 +3,7 @@ import { admin } from './db.js';
 export const DEF = {
   ai: {
     /* prompt: пожелания владельца поверх промптов из lib/ai/prompts.js. ft: своя дообученная модель, включается сразу для всего сайта */
-    prompt: '', model: '', deep_model: '', ft: '', free: 10, pro: 200, deep_free: 2, deep_pro: 40, month_usd: 20,
+    prompt: '', model: '', deep_model: '', ft: '', free: 30, pro: 200, deep_free: 5, deep_pro: 40, month_usd: 20,
   },
   /* подарок к Новому году: всем, кто зарегистрируется до to, первые days дней Pro */
   gift: { on: true, from: '2027-01-01', to: '2027-01-31', days: 30 },
