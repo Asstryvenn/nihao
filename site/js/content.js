@@ -1,6 +1,7 @@
 /* Тексты сайта. Менять можно без знания кода. */
 /* Впиши контакты: ссылки сами появятся в подвале, поддержке и формах */
-const CONTACT={telegram:'',email:'',instagram:''};
+/* seller: кто продаёт Pro, например «ИП Фамилия И. О., БИН/ИИН, адрес». Без него оплату не открывай */
+const CONTACT={telegram:'',email:'',instagram:'',seller:''};
 /* Когда появится сервер: адрес API и вход через Google (см. js/core.js, Store) */
 const SERVER={api:'',google:false,mail:false,ai:false};
 

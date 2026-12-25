@@ -46,6 +46,5 @@ export async function GET(req) {
   const ago = d => new Date(Date.now() - d * 864e5).toISOString();
   await db.from('hits').delete().lt('until', ago(1));
   await db.from('otp_codes').delete().lt('created_at', ago(2));
-  await db.from('billing_events').delete().lt('created_at', ago(60));
   return Response.json(res);
 }

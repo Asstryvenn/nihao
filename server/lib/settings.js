@@ -7,6 +7,8 @@ export const DEF = {
   },
   /* подарок к Новому году: всем, кто зарегистрируется до to, первые days дней Pro */
   gift: { on: true, from: '2027-01-01', to: '2027-01-31', days: 30 },
+  /* цены Pro в тенге. Пока 0, оплата закрыта */
+  pay: { month: 0, year: 0 },
 };
 let at = 0, val = null;
 export async function settings(fresh) {

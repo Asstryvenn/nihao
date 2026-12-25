@@ -3,7 +3,7 @@ import { admin, ok } from '@/lib/db.js';
 import { guard, log } from '@/lib/admin.js';
 import { settings, drop } from '@/lib/settings.js';
 import { MODELS, NEXT, aiOn, modelOf, deepOf, ftOk } from '@/lib/ai/models.js';
-import { payOn } from '@/lib/polar.js';
+import { payKeys, testOn } from '@/lib/freedom.js';
 import { mailOn } from '@/lib/mail.js';
 
 const int = (v, a, b) => { const n = Math.round(+v); return Number.isFinite(n) && n >= a && n <= b ? n : null; };
@@ -11,7 +11,8 @@ const day = v => /^\d{4}-\d\d-\d\d$/.test(v || '') && !isNaN(Date.parse(v));
 export const GET = guard(async () => {
   const s = await settings(true);
   /* сами ключи не отдаём, только есть они или нет */
-  return json({ ...s, models: Object.entries(MODELS).map(([id, m]) => ({ id, ...m })), next: NEXT, live: modelOf(s), live_deep: deepOf(s), key: aiOn(), pay: payOn(), mail: mailOn() });
+  const sql = !(await admin().from('pay_orders').select('id').limit(1)).error;
+  return json({ ...s, models: Object.entries(MODELS).map(([id, m]) => ({ id, ...m })), next: NEXT, live: modelOf(s), live_deep: deepOf(s), key: aiOn(), pays: { key: payKeys(), test: testOn(), sql }, mail: mailOn() });
 });
 export const PUT = guard(async (req, ctx) => {
   const b = await body(req, 20_000), rows = [];
@@ -27,6 +28,11 @@ export const PUT = guard(async (req, ctx) => {
     const v = { on: b.gift.on === true, from: b.gift.from, to: b.gift.to, days: int(b.gift.days, 1, 365) };
     if (!day(v.from) || !day(v.to) || v.to < v.from || !v.days) return fail('Проверь даты');
     rows.push({ key: 'gift', value: v });
+  }
+  if (b.pay) {
+    const v = { month: int(b.pay.month || 0, 0, 1e6), year: int(b.pay.year || 0, 0, 1e7) };
+    if (v.month === null || v.year === null || !v.month !== !v.year) return fail('Проверь цены: нужны обе или ни одной');
+    rows.push({ key: 'pay', value: v });
   }
   if (!rows.length) return fail('Нечего менять');
   ok(await admin().from('settings').upsert(rows.map(r => ({ ...r, updated_at: new Date().toISOString() }))));

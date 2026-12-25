@@ -1,20 +1,36 @@
 /* Заменители Supabase, Resend и Telegram для проверки без ключей */
 import { createServer } from 'node:http';
-import { randomUUID } from 'node:crypto';
-export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [], ai_usage: [], hits: [], activity: [], settings: [], content: [], billing_events: [], admin_log: [], ai_memory: [], ai_insights: [], ai_daily: [], ai_training_logs: [] };
+import { randomUUID, createHash } from 'node:crypto';
+export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [], ai_usage: [], hits: [], activity: [], settings: [], content: [], billing_events: [], pay_orders: [], admin_log: [], ai_memory: [], ai_insights: [], ai_daily: [], ai_training_logs: [] };
 /* AI.say: свой ответ для схемы. Вопрос вида «ЗОВИ имя {json}» заставляет заменитель вызвать инструмент */
-export const AI = { reqs: [], status: 200, say: {}, kill: '' }, PL = { reqs: [] };
+export const AI = { reqs: [], status: 200, say: {}, kill: '' }, PL = { reqs: [], pays: {}, mode: '', key: 'test_secret_key', n: 1000 };
+/* подпись Freedom Pay, своя копия по документации: сервер проверяем не его же кодом */
+export const fpSig = (script, o) => createHash('md5').update([script, ...Object.keys(o).filter(k => k !== 'pg_sig').sort().map(k => o[k]), PL.key].join(';')).digest('hex');
+const pay = (script, b, rs) => {
+  const say = o => { rs.writeHead(200, { 'content-type': 'application/xml' }); rs.end(`<?xml version="1.0" encoding="utf-8"?>\n<response>${Object.entries(o).map(([k, v]) => `<${k}>${v}</${k}>`).join('\n')}</response>`); };
+  const no = c => say({ pg_status: 'error', pg_error_code: c, pg_error_description: 'нет' }), yes = o => { const x = { pg_status: 'ok', ...o, pg_salt: 'abc' }; say({ ...x, pg_sig: PL.mode === 'badsig' ? 'f'.repeat(32) : fpSig(script, x) }); };
+  PL.reqs.push({ script, b });
+  if (fpSig(script, b) !== b.pg_sig) return no(1100);
+  if (script === 'init_payment') return PL.mode === 'down' ? no(94031) : yes({ pg_payment_id: ++PL.n, pg_redirect_url: 'https://customer.freedompay.kz/pay.html?customer=c1', pg_redirect_url_type: 'need data' });
+  if (script === 'get_status3.php') { const x = PL.pays[b.pg_order_id]; return x ? yes(x) : no(11068); }
+  if (PL.mode === 'decline') return no(3052);
+  const id = ++PL.n; PL.pays[b.pg_order_id] = { pg_payment_id: id, pg_payment_status: 'success', pg_captured: 1, pg_amount: b.pg_amount, pg_currency: 'KZT' };
+  /* деньги списались, а ответ потерялся */
+  if (PL.mode === 'lost') { rs.writeHead(502); return rs.end('x'); }
+  yes({ pg_payment_id: id, pg_amount: b.pg_amount, pg_currency: 'KZT', pg_recurring_profile: b.pg_recurring_profile });
+};
 export const mails = [], tgs = [];
 export const G = { claims: {}, last: {} };
 export const flags = { mailFail: 0, tg403: 0 };
 const DEF = {
-  profiles: () => ({ name: '', data: {}, email_verified: false, telegram_chat_id: null, telegram_username: null, notify_email: true, notify_telegram: true, notify_plan: false, two_factor_enabled: true, role: 'user', blocked: false, plan: 'free', plan_expires_at: null, plan_period: null, plan_at: null, pay_customer_id: null, pay_sub_id: null, last_seen: null, created_at: new Date().toISOString() }),
+  profiles: () => ({ name: '', data: {}, email_verified: false, telegram_chat_id: null, telegram_username: null, notify_email: true, notify_telegram: true, notify_plan: false, two_factor_enabled: true, role: 'user', blocked: false, plan: 'free', plan_expires_at: null, plan_period: null, plan_at: null, pay_customer_id: null, pay_sub_id: null, pay_next: null, pay_renew: false, pay_tries: 0, pay_amount: null, last_seen: null, created_at: new Date().toISOString() }),
   feedback: () => ({ id: randomUUID(), status: 'new', created_at: new Date().toISOString() }),
   otp_codes: () => ({ id: randomUUID(), attempts: 0, used_at: null, created_at: new Date().toISOString() }),
 };
+DEF.pay_orders = () => ({ status: 'new', payment_id: null, card: null, till: null, created_at: new Date().toISOString() });
 DEF.ai_memory = () => ({ id: randomUUID(), created_at: new Date().toISOString() });
 DEF.ai_training_logs = () => ({ id: randomUUID(), user_feedback: null, is_reference: false, created_at: new Date().toISOString() });
-const PK = { ai_memory: ['id'], ai_insights: ['user_id', 'topic'], ai_daily: ['user_id', 'day'], ai_training_logs: ['id'], profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'], feedback: ['id'], ai_usage: ['id'], hits: ['k'], activity: ['user_id', 'day'], settings: ['key'], content: ['kind', 'id'], billing_events: ['id'], admin_log: ['id'] };
+const PK = { ai_memory: ['id'], ai_insights: ['user_id', 'topic'], ai_daily: ['user_id', 'day'], ai_training_logs: ['id'], profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'], feedback: ['id'], ai_usage: ['id'], hits: ['k'], activity: ['user_id', 'day'], settings: ['key'], content: ['kind', 'id'], billing_events: ['id'], pay_orders: ['id'], admin_log: ['id'] };
 const val = v => (v === 'null' ? null : v === 'true' ? true : v === 'false' ? false : v);
 const pass = (r, q) => [...q].every(([k, v]) => {
   if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) return true;
@@ -32,13 +48,14 @@ export const start = port => new Promise(res => {
   const s = createServer(async (req, rs) => {
     let t = ''; for await (const c of req) t += c;
     if (req.url === '/token') { const q = new URLSearchParams(t); G.last = Object.fromEntries(q); rs.writeHead(q.get('code') === 'good' ? 200 : 400, { 'content-type': 'application/json' }); return rs.end(JSON.stringify({ id_token: 'x.' + Buffer.from(JSON.stringify(G.claims)).toString('base64url') + '.y' })); }
+    if (/^\/(init_payment|make_recurring_payment|get_status3\.php)$/.test(req.url)) return pay(req.url.slice(1), Object.fromEntries(new URLSearchParams(t)), rs);
     const b = t ? JSON.parse(t) : null, u = new URL(req.url, 'http://x'), out = (o, c = 200) => { rs.writeHead(c, { 'content-type': 'application/json' }); rs.end(o === undefined ? '' : JSON.stringify(o)); }, p = u.pathname;
     try {
       if (p === '/emails') { if (flags.mailFail) return out({ message: 'no' }, 500); mails.push(b); return out({ id: '1' }); }
       if (p.startsWith('/bot')) { if (flags.tg403) return out({ ok: false, error_code: 403, description: 'blocked' }, 403); tgs.push(b); return out({ ok: true, result: {} }); }
       if (p === '/auth/v1/admin/users') { if (T.users.some(x => x.email === b.email)) return out({ msg: 'exists' }, 422); const x = { id: randomUUID(), email: b.email, password: b.password, app_metadata: b.app_metadata }; T.users.push(x); return out({ id: x.id, email: x.email }); }
       const m = p.match(/^\/auth\/v1\/admin\/users\/(.+)/);
-      if (m) { const x = T.users.find(x => x.id === m[1]); if (req.method === 'DELETE') { T.users.splice(T.users.indexOf(x), 1); for (const k in PK) T[k] = T[k].filter(r => (r.user_id ?? r.id) !== m[1]); return out({}); } if (req.method !== 'GET') Object.assign(x, b); return out({ id: x.id, email: x.email, app_metadata: x.app_metadata }); }
+      if (m) { const x = T.users.find(x => x.id === m[1]); if (req.method === 'DELETE') { T.users.splice(T.users.indexOf(x), 1); T.pay_orders.forEach(r => { if (r.user_id === m[1]) r.user_id = null; }); for (const k in PK) T[k] = T[k].filter(r => (r.user_id ?? r.id) !== m[1]); return out({}); } if (req.method !== 'GET') Object.assign(x, b); return out({ id: x.id, email: x.email, app_metadata: x.app_metadata }); }
       if (p === '/auth/v1/token') { const x = T.users.find(x => x.email === b.email && x.password === b.password); return x ? out({ access_token: 'a.b.c', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, user: { id: x.id, email: x.email } }) : out({ error_code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400); }
       if (p === '/rest/v1/rpc/use_otp') {
         const r = T.otp_codes.filter(x => x.user_id === b.p_user && x.purpose === b.p_purpose && !x.used_at).at(-1);
@@ -62,7 +79,6 @@ export const start = port => new Promise(res => {
         for (const x of [{ choices: [{ delta: { content: 'При' } }] }, { choices: [{ delta: { content: 'вет' }, finish_reason: 'stop' }] }, { choices: [], usage }]) rs.write(`data: ${JSON.stringify(x)}\n\n`);
         return rs.end('data: [DONE]\n\n');
       }
-      if (/^\/v1\/(checkouts|customer-sessions|subscriptions)\//.test(p)) { PL.reqs.push({ m: req.method, p, b }); return out({ url: 'https://pay.test/c', customer_portal_url: 'https://pay.test/p' }); }
       if (p.startsWith('/rest/v1/rpc/')) {
         const f = p.slice(13), h = T.hits.find(x => x.k === b?.p_key);
         if (f === 'hit') { const t = Date.now(); if (h && Date.parse(h.until) > t) return out(++h.n); const n = { k: b.p_key, n: 1, until: new Date(t + b.p_secs * 1000).toISOString() }; h ? Object.assign(h, n) : T.hits.push(n); return out(1); }

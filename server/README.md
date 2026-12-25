@@ -7,7 +7,7 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 
 ## 1. Supabase
 1. Создай проект на supabase.com.
-2. Открой SQL Editor, вставь `supabase/vse-srazu.sql` и запусти. Внизу должны появиться 13 таблиц: rls и server везде true, browser везде false. Файл можно запускать повторно.
+2. Открой SQL Editor, вставь `supabase/vse-srazu.sql` и запусти. Внизу должны появиться 18 таблиц: rls и server везде true, browser везде false. Файл можно запускать повторно.
 3. В Project Settings возьми Project URL и ключи (API Keys). Publishable key это `SUPABASE_ANON_KEY`, secret key это `SUPABASE_SERVICE_ROLE_KEY`. Secret key никому не показывай.
 
 ## 2. Письма (Resend)
@@ -38,12 +38,15 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 
 **Админка.** Впиши свою почту в `ADMIN_EMAILS`, войди на сайт и открой `/admin`. Роль другим людям выдаёшь там же.
 
-**Оплата (Polar).** Stripe не открывает аккаунты в Казахстане, Polar открывает.
-1. На polar.sh создай организацию и пройди проверку, иначе выплат не будет.
-2. Products → два товара с подпиской: $10 в месяц и $80 в год. Их ID это `POLAR_PRODUCT_MONTHLY` и `POLAR_PRODUCT_YEARLY`.
-3. Settings → Access tokens: права `checkouts:write`, `customer_sessions:write`, `subscriptions:write`. Это `POLAR_ACCESS_TOKEN`.
-4. Settings → Webhooks: адрес `https://адрес-сайта/api/billing/webhook`, формат Raw, события `subscription.active`, `updated`, `canceled`, `uncanceled`, `cycled`, `past_due`, `revoked`. Секрет это `POLAR_WEBHOOK_SECRET`.
-5. Впиши всё в Vercel и сделай Redeploy. Сначала проверь в песочнице: `POLAR_SERVER=sandbox`, ключи с sandbox.polar.sh, карта 4242 4242 4242 4242.
+**Оплата (Freedom Pay).** Polar и Paddle не берут подготовку к экзаменам, Lemon Squeezy закрывается. Freedom Pay работает с ИП и ТОО в Казахстане.
+1. Подключись на freedompay.kz как ИП или ТОО. Спроси у менеджера письменно: можно ли продавать подписку на учебную платформу и включат ли рекуррентные платежи. Без них Pro оплачивается один раз и сам не продлевается.
+2. Из кабинета возьми ID магазина и секретный ключ для приёма платежей. Это `FREEDOMPAY_MERCHANT_ID` и `FREEDOMPAY_SECRET_KEY`. Впиши их в Vercel вместе с `FREEDOMPAY_TEST=1` и сделай Redeploy.
+3. Запусти `supabase/pay-v32.sql` в SQL Editor.
+4. В админке, «ИИ и система», поставь цены в тенге. Пока их нет, оплата закрыта.
+5. Проверь сам: в тестовом режиме кнопку видит только владелец. Тестовые карты есть в документации docs.freedompay.kz.
+6. Впиши продавца в `site/js/content.js` (`seller`), убери `FREEDOMPAY_TEST` и сделай Redeploy.
+
+Адреса уведомлений сайт передаёт сам, в кабинете их вписывать не нужно. Продления списывает `/api/cron/renew` раз в день: три попытки за три дня, потом Free. Возврат: верни деньги в кабинете Freedom Pay и нажми «Выключить Pro» у человека в админке.
 
 ## 6. Vercel
 1. Add New → Project → этот репозиторий. Root Directory: `server`. Включи «Include files outside the root directory».
@@ -61,7 +64,7 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | бот |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_DEEP_MODEL` | ИИ, последняя необязательна |
 | `ADMIN_EMAILS` | почты владельцев админки через запятую |
-| `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_MONTHLY`, `POLAR_PRODUCT_YEARLY`, `POLAR_SERVER` | оплата |
+| `FREEDOMPAY_MERCHANT_ID`, `FREEDOMPAY_SECRET_KEY`, `FREEDOMPAY_TEST` | оплата |
 | `CRON_SECRET` | `openssl rand -hex 32` |
 | `GOOGLE_SITE_VERIFICATION`, `YANDEX_VERIFICATION` | коды подтверждения из Search Console и Яндекс Вебмастера (необязательно) |
 
@@ -89,4 +92,4 @@ NEXT_PUBLIC_SITE_URL=https://nihao.test npm run build && npm test
 - Роль, блокировка и тариф проверяются на сервере при каждом запросе. Из профиля их поменять нельзя.
 - Удаление аккаунта и опасные действия админа просят свежий код из письма, он действует 10 минут.
 - ИИ: только после входа, 8 запросов в минуту на человека, дневной лимит, предел длины, месячный предел в долларах. Нет счётчиков в базе, значит нет и ИИ.
-- Pro включает только подписанное событие Polar. Дневной лимит банка задач считается и в браузере, файлы с задачами открыты.
+- Pro включает только подписанный ответ Freedom Pay. Дневной лимит банка задач считается и в браузере, файлы с задачами открыты.
