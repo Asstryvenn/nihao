@@ -23,7 +23,7 @@ const exQ=(q,sub,k)=>({k,sub,fast:q.fast,trap:q.trap,gk:q.gk,z:q.z,we:q.we,fe:q.
 const gkL=s=>Object.entries(EXT).filter(([k])=>k.startsWith(s+':')).flatMap(([k,a])=>a.filter(q=>q.gk&&!q.off).map(q=>[q,s,k.slice(s.length+1)]));
 const make=(sub,k,nb)=>{const bq=!nb&&Math.random()<.4&&bnPick(sub,k);if(bq)return bq;const x=EXT[sub+':'+k]?.filter(q=>!q.off),r=x?.filter(q=>q.gk);if(r?.length&&Math.random()<.2)return exQ(P1(r),sub,k);if(x?.length&&Math.random()<.18)return exQ(P1(x),sub,k);const a=PREP[sub].topics[k],gi=R(0,a.length-1);return {k,sub,gi,...a[gi]()}};
 function series(sub,k,n){const o=[],seen=new Set();for(let g=0;o.length<n&&g<600;g++){const q=make(sub,k||P1(Object.keys(PREP[sub].topics)));if(!seen.has(q.t)||g>400){seen.add(q.t);o.push(q)}}return o}
-const qlang=()=>(st.cs.ql!=='kk'&&st.cs.ql)||st.lang;
+const qlang=()=>st.exam?.ts&&!st.exam.done&&!G&&location.hash==='#test'?st.exam.ql||'en':(st.cs.ql!=='kk'&&st.cs.ql)||st.lang;
 const qt=q=>{const l=qlang();if(q.bn)return mth(qTx(q));return mth(q.e&&l==='zh'&&zhQ(q)||(l==='ru'?q.t:l==='kk'?trS(q.t):q.e?enQ(q.e):trS(q.t)))};
 /* вариант ответа на языке условия */
 const oT=(q,o)=>{if(q.bn)return q.o3?.[q.o.indexOf(o)]?.[LI()]??o;if(qlang()==='ru'||q.hq||q.hsk)return o;if(qlang()==='kk')return trS(o);if(q.om?.[o])return q.om[o];const x=enO(o);return /[а-яё]/i.test(x)?trS(o):x};
@@ -34,7 +34,7 @@ const mthN=s=>s.replace(/(^|[\s(=≤≥<>;·+−|]|&lt;|&gt;)(−?)(\d+|[a-zπ])
 /* ----- сессия на весь экран ----- */
 let G=null;
 function openGo(t,items,o={}){G={t,items,i:0,ok:0,xp:0,sel:null,flip:false,bad:[],t0:Date.now(),...o};document.body.style.overflow='hidden';drawGo()}
-window.overX=()=>{if(G?.more&&!G.end&&(G.i||G.sel!=null))return ACT.gfin();if(location.hash==='#test'){location.hash=String(st.exam?.kind).startsWith('gk:')?'exams':'csca';return}G=null;$('#over').innerHTML='';document.body.style.overflow='';render()};
+window.overX=()=>{if(G?.more&&!G.end&&(G.i||G.sel!=null))return ACT.gfin();if(location.hash==='#test'){location.hash=/^(gk|pb):/.test(st.exam?.kind)?'exams':'csca';return}G=null;$('#over').innerHTML='';document.body.style.overflow='';render()};
 const bigQ=q=>q.hq?`<p class="mute qa">${q.ask}</p>${q.ear?`${spk(q.zh,1)}${G?.sel!=null?`<p class="gq zh1" data-raw>${q.zh}</p>`:''}`:`<p class="gq zh1 ${q.t.length<5?'xl':''}" data-raw>${esc(q.t)}</p>`}`:q.hsk?`<p class="mute qa">${q.ask}</p>${q.kind===3?`${spk(q.zh,1)}${G?.sel!=null?`<p class="gq zh1" data-raw>${q.zh}</p>`:''}`:`<p class="gq zh1 ${q.kind===1?'':'xl'}" data-raw>${q.t}</p>`}`:`<p class="gq ${q.bn===1?'lg3':''}" data-raw>${qt(q)}</p>`;
 const ABC='ABCD';
 const opts=(q,sel,show)=>`<div class="ops">${q.o.map((o,i)=>{const c=show&&sel!=null?(i===q.a?'ok':i===sel?'no':'off'):sel===i?'sel':'';return `<button data-do="ans:${i}" class="${c}" ${show&&sel!=null?'disabled':''}><b class="abc" data-raw aria-hidden="true">${c==='ok'?ic('check'):c==='no'?ic('x'):ABC[i]}</b><span data-raw>${mth(oT(q,o))}</span></button>`}).join('')}</div>`;

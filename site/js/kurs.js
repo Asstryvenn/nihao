@@ -89,7 +89,7 @@ const kqTx=s=>`<p class="kqtx">${kqH(s)}</p>`;
 const kqNear=(s,k,f)=>{const ks=Object.keys(PREP[s].topics).filter(x=>x!==k),i=Object.keys(PREP[s].topics).indexOf(k);return shuf(ks.slice(Math.max(0,i-4),i+5)).flatMap(x=>{const l=lget(s,x);return l?f(l):[]})};
 function kqCs(n){const s=n.s,k=n.tp,l=lget(s,k);if(!l)return null;const o=[],F=l.theory.formulas,D=l.deep?.terms||[],ok=x=>x&&o.push(x),pz=x=>/[\u4e00-\u9fff]/.test(x)?`<span class="zh1">${esc(x)}</span>`:kqH(x);
  const one=(m)=>{const q=make(s,k);if(o.some(x=>x.ref&&x.ref.t===q.t))return null;return m===1?kqTF(q):m===2?kqN(q)||kqQ(q):kqQ(q)},fill=(N,md)=>{for(let g=0;o.length<N&&g<60;g++)ok(one(md[o.length%md.length]))};
- if(n.k==='i'){const id=l.theory.idea;ok({ty:'card',ask:L('Main idea','Главная мысль','Негізгі ой'),h:kqTx(id[0])});
+ if(n.k==='i'){const id=l.theory.idea;ok({ty:'card',ask:L('Main idea','Главная мысль','Негізгі ой'),h:kqTx(id[0])});const ak=anK(s,k);if(ak)ok({ty:'anim',an:ak});
   const T0=shuf(D).slice(0,4),tk=t=>kqPk(L('Which word is it?','Какое это слово?','Бұл қай сөз?'),`<span class="kqt">${kqH(t[1])}</span>`,pz(t[0]),[...D.filter(x=>x!==t),...kqNear(s,k,z=>z.deep?.terms||[]).filter(x=>x[1]!==t[1])].map(x=>pz(x[0])));
   T0.slice(0,2).forEach(t=>ok({ty:'card',ask:L('Key word','Важное слово','Маңызды сөз'),say:/[\u4e00-\u9fff]/.test(t[0])?t[0]:'',h:`<p class="kqf">${pz(t[0])}</p>${kqTx(t[1])}`}));T0.slice(0,2).forEach(t=>ok(tk(t)));if(id[1])ok({ty:'card',ask:L('One more thing','Ещё одна мысль','Тағы бір ой'),h:kqTx(id[1])});
   T0.slice(2).forEach(t=>{ok({ty:'card',ask:L('Key word','Важное слово','Маңызды сөз'),say:/[\u4e00-\u9fff]/.test(t[0])?t[0]:'',h:`<p class="kqf">${pz(t[0])}</p>${kqTx(t[1])}`});ok(tk(t))});
