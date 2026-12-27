@@ -55,7 +55,7 @@ void main(){
   /* тень кольца */
   vec2 q2=rt(ti*(1.-TH*.75))*(p-rc+vec2(-.02,.085));float f2=length(q2/ab),d2=f2*(f2-1.)/max(length(q2/(ab*ab)),1e-3);if(q2.y<0.)col*=1.-.38*exp(-d2*d2*900.)*(1.-TH)*(1.-SM);
   /* глаза лежат на поверхности и поворачиваются вместе с шаром */
-  vec3 n=N;n.xz=rt(-LK.x)*n.xz;n.yz=rt(LK.y)*n.yz;
+  vec3 n=N;n.xz=rt(-LK.x)*n.xz;n.yz=rt(-LK.y)*n.yz;
   if(n.z>0.){vec2 e=vec2(atan(n.x,n.z),asin(clamp(n.y,-1.,1.)));float sd=e.x<0.?-1.:1.;e.x=abs(e.x)-.425;e.x*=sd;e.y-=.035-.05*SA;
    float sc=mix(1.,1.16,SM);vec2 g=e/sc;g.y/=max(BL,.05);if(SA>.01)g=rt(-.22*SA*sd)*g;
    float pu=.5+.5*sin(T*6.+sd*1.3);
@@ -88,16 +88,16 @@ flat(x,W,b){const r=W/2/b.H,cx=W/2,cy=W/2-b.cy*r;x.clearRect(0,0,W,W);let g=x.cr
 const orbs=new Set();let orT=0,orP=null,orPt=0,orSy=0,orSl=0;
 const orIO=new IntersectionObserver(a=>{for(const e of a){const b=e.target;b.on=e.isIntersecting;if(b.on){b.siz();b.dirty=1;orGo()}}},{rootMargin:'40px'});
 class NihaoOrb extends HTMLElement{
- connectedCallback(){if(!this.cv){const n=performance.now();Object.assign(this,{x:0,y:0,bl:1,th:0,jo:0,sp:0,sa:0,sk:1,sq:1,nb:n+1500+Math.random()*4000,nd:n+30000+Math.random()*10000,ph:Math.random()*6,gx:0,gy:0,ng:0,hop:-1,t0:n,m0:this.dataset.m||''});this.cv=document.createElement('canvas');this.append(this.cv);if(this.m0==='hi')this.fx=n+1700;this.addEventListener('pointerenter',()=>this.joy(900));this.addEventListener('click',()=>this.joy(1500,1))}
+ connectedCallback(){if(!this.cv){const n=performance.now();Object.assign(this,{x:0,y:0,bl:1,th:0,jo:0,sp:0,sa:0,sk:1,sq:1,nb:n+1500+Math.random()*4000,nd:n+30000+Math.random()*10000,ph:Math.random()*6,gx:0,gy:0,ng:0,hop:-1,t0:n,m0:this.dataset.m||''});this.cv=document.createElement('canvas');this.append(this.cv);if(this.m0==='hi')this.fx=n+1700;this.addEventListener('click',()=>this.joy(1500,1))}
   orbs.add(this);orIO.observe(this)}
  disconnectedCallback(){orbs.delete(this);orIO.unobserve(this)}
  /* состояние: think, joy, speak, sad или пусто */
  set(m){this.m0=m;this.dirty=1;orGo()}
  joy(ms=1500,hop){this.fx=performance.now()+ms;if(hop!==undefined&&!calm){this.hop=performance.now();this.sk=0}this.dirty=1;orGo()}
  siz(){const s=this.clientWidth||+this.style.getPropertyValue('--s').replace('px','')||60;if(s===this.s)return;this.s=s;this.sm=s<60;this.k=this.sm?1:1.5;const d=Math.min(2,devicePixelRatio||1),W=Math.max(16,Math.round(s*this.k*d));this.cv.width=this.cv.height=W;this.cv.style.cssText=`width:${this.k*100}%;height:${this.k*100}%;left:${(1-this.k)*50}%;top:${(1-this.k)*50}%`;this.H=(this.sm?1.17:1.34)*this.k;this.x2=this.cv.getContext('2d');this.dirty=1}
- step(n,dt){const m=this.fx>n?'joy':this.m0==='hi'||this.m0==='read'?'':this.m0,e=1-Math.pow(.9,dt/16.7),e2=1-Math.pow(.82,dt/16.7),k=(v,t,q=e2)=>Math.abs(t-v)<.002?t:v+(t-v)*q,o=[this.x,this.y,this.th,this.jo,this.sp,this.sa,this.bl].join();
+ step(n,dt){const m=this.fx>n?'joy':this.m0==='hi'||this.m0==='read'?'':this.m0,e=1-Math.pow(.86,dt/16.7),e2=1-Math.pow(.82,dt/16.7),k=(v,t,q=e2)=>Math.abs(t-v)<.002?t:v+(t-v)*q,o=[this.x,this.y,this.th,this.jo,this.sp,this.sa,this.bl].join();
   /* куда смотреть: мышь, касание или сам оглядывается */
-  let tx=0,ty=0;if(orP&&n-orPt<(orP.t?2600:9000)){const r=this.getBoundingClientRect(),dx=orP.x-r.left-r.width/2,dy=orP.y-r.top-r.height/2,d=Math.hypot(dx,dy)||1,q=Math.min(1,d/(260+this.s));tx=dx/d*q*.62;ty=-dy/d*q*.46}
+  let tx=0,ty=0;if(orP&&n-orPt<(orP.t?2600:3e4)){const r=this.getBoundingClientRect(),dx=orP.x-r.left-r.width/2,dy=orP.y-r.top-r.height/2,d=Math.hypot(dx,dy)||1,q=1-Math.exp(-d/(70+this.s*.55));tx=dx/d*q*.66;ty=-dy/d*q*.52}
   else{if(n>this.ng){this.ng=n+1600+Math.random()*3200;const z=Math.random();this.gx=z<.4?0:(Math.random()-.5)*.8;this.gy=z<.4?0:(Math.random()-.5)*.4}tx=this.gx;ty=this.gy}
   if(this.m0==='read')ty-=.3;if(this.m0==='sad')ty-=.18;if(m==='think'){tx+=Math.sin(n/520)*.12;ty+=.14}ty+=orSl;
   this.x=k(this.x,tx,e);this.y=k(this.y,ty,e);this.th=k(this.th,+(m==='think'));this.jo=k(this.jo,+(m==='joy'));this.sp=k(this.sp,+(m==='speak'));this.sa=k(this.sa,+(m==='sad'));
@@ -105,6 +105,8 @@ class NihaoOrb extends HTMLElement{
   if(n>this.nb){this.b0=n;this.bn=1;if(n>this.nd){this.bn=2;this.nd=n+30000+Math.random()*10000}this.nb=n+3000+Math.random()*3000}
   this.bl=1;if(this.b0){const q=(n-this.b0)/170;if(q>=this.bn)this.b0=0;else this.bl=Math.max(.05,Math.abs(Math.cos(Math.min(1,(q%1))*Math.PI)))}
   let y=this.sm?-.02:.1+Math.sin(n/1000*1.7+this.ph)*.045;this.sq=1;if(this.hop>=0){const q=(n-this.hop)/620;if(q>=1)this.hop=-1;else{y+=Math.sin(q*Math.PI)*.17;this.sq=1+Math.sin(q*Math.PI*2)*.06}}this.cy=y;
+  /* весь шар чуть тянется туда, куда смотрит */
+  const ln=this.x*this.s*(this.sm?.04:.07),lt=-this.y*this.s*(this.sm?.04:.06);if(Math.abs(ln-(this.lx||0))+Math.abs(lt-(this.ly||0))>.05){this.lx=ln;this.ly=lt;this.cv.style.transform=`translate(${ln.toFixed(2)}px,${lt.toFixed(2)}px) rotate(${(this.x*5).toFixed(2)}deg)`}
   if(this.sk<1)this.sk=Math.min(1,this.sk+dt/900);
   if(!this.sm||o!==[this.x,this.y,this.th,this.jo,this.sp,this.sa,this.bl].join()||m==='think'||m==='speak')this.dirty=1}
  draw(n){this.dirty=0;const W=this.cv.width;if(!ORX.ok&&!ORX.bad)ORX.init();if(ORX.bad)return ORX.flat(this.x2,W,this);if(!ORX.ok)return;

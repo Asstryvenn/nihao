@@ -18,7 +18,9 @@ export function load(dir) {
   run("const st={lang:'ru'},U=DATA.U,by=id=>U.find(u=>u.id===id),nextR=u=>UX[u.id].r.at(-1)||null,human=s=>{const [,m,d]=s.split('-');return +d+' '+MON[m-1]};");
   run(cut(core, 'const DICT=window.I18N', 'const skip=')); run(js('unix.js')); run(/const EN=\{[^}]*\}/.exec(js('views.js'))[0]);
   const g = n => run(n), st = g('st'), T0 = g('T');
-  return { U: g('U'), UX: g('UX'), EN: g('EN'), GUIDES: g('GUIDES'), FAQ: g('FAQ'), PD: g('PD'), cscaT: g('cscaT'), WC: g('WC'), MON: g('MON'), MONS: g('MONS'), miss: g('MISS'), T: (l, s) => { st.lang = l; return T0(s); } };
+  /* сколько задач в банке по темам: считаем по файлам, руками не пишем */
+  const bank = Object.fromEntries(['math', 'physics', 'chem'].map(k => [k, Object.entries(JSON.parse(readFileSync(`${dir}/data/bank_${k}.json`, 'utf8'))).map(([t, q]) => [t, q.length]).sort((x, y) => y[1] - x[1])]));
+  return { bank, U: g('U'), UX: g('UX'), EN: g('EN'), GUIDES: g('GUIDES'), FAQ: g('FAQ'), PD: g('PD'), cscaT: g('cscaT'), WC: g('WC'), MON: g('MON'), MONS: g('MONS'), miss: g('MISS'), T: (l, s) => { st.lang = l; return T0(s); } };
 }
 
 /* Страница для поиска это тот же index.html, только со своим текстом внутри. Язык берём из адреса.

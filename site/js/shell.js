@@ -8,6 +8,15 @@ const SEC=[
  ['My application','Моя заявка','Менің өтінімім',[['saved','heart','My list','Мои вузы','Менің ЖОО-ларым'],['esse','pen','Essays','Эссе','Эссе'],['dialogi','say','Dialogues','Диалоги','Диалогтар'],['gaydy','doc','Guides','Гайды','Гайдтар']]]];
 const secL=x=>L(x[2],x[3],x[4]),SECA=SEC.flatMap(g=>g[3]);
 const PUB=['home','page','start','login','register','zabyl','kod','privacy','terms','about','sources','nf','err','support','changelog'];
+/* внутрь только с аккаунтом: гость попадает на регистрацию, а после неё туда, куда шёл */
+const GW='feiluna-next',gwGet=()=>{try{return sessionStorage.getItem(GW)||''}catch(e){return ''}},gwSet=h=>{try{h?sessionStorage.setItem(GW,h):sessionStorage.removeItem(GW)}catch(e){}};
+const gwOpen=h=>PUB.includes(h)||h in PARTS||['refund','cookies','pricing'].includes(h);
+const gwOwn=h=>Object.hasOwn(V,h)||/^(vuz|uni|urok|gayd|zhivoi|settings|admin)-/.test(h)||h==='test';
+function gate(h){if(st.user?.email||gwOpen(h)||!gwOwn(h))return false;if(gHold){$('#main').innerHTML=`<div class="au8" data-raw>${ball('think',120)}</div>`;return true}
+ gwSet(h);if($('#over').firstChild){$('#over').innerHTML='';G=null;document.body.style.overflow=''}location.replace('#register');return true}
+/* после входа: туда, куда человек хотел, или на его главную */
+const gwGo=()=>{const h=gwGet()||'dash';gwSet('');location.hash==='#'+h?route():location.hash=h};
+const gwH=()=>{const h=gwGet();if(!h)return '';const x=SECA.find(y=>y[0]===h.split('-')[0]);return `<p class="o8n" data-raw>${x?L(`A free account opens “${secL(x)}”`,`Бесплатный аккаунт откроет «${secL(x)}»`,`Тегін аккаунт «${secL(x)}» бөлімін ашады`):L('A free account opens every section','Бесплатный аккаунт откроет все разделы','Тегін аккаунт барлық бөлімді ашады')}</p>`};
 const isApp=()=>!PUB.includes(base)||base==='pricing'&&!!st.user;
 const LGO=`<a class="logo" href="#home" aria-label="Feiluna" data-raw>${ball('front',36)}<b>Feiluna</b></a>`;
 const lgs=()=>`<div class="lang" role="group" aria-label="${L('Language','Язык','Тіл')}" data-raw>${['en','ru','kk'].map(x=>`<button data-do="lang:${x}" aria-pressed="${st.lang===x}">${x==='kk'?'KZ':x.toUpperCase()}</button>`).join('')}</div>`;
@@ -64,10 +73,15 @@ V.dash=()=>{const s4=steps4(),dn=s4.filter(x=>x[0]).length,n=Math.max(0,diff(day
  <section class="card"><div class="dsr"><h2>${L('Work on this','Подтяни это','Осыны күшейт')}</h2><a href="#stats" aria-label="${L('Statistics','Статистика','Статистика')}">${ic('right')}</a></div>${wk.length?`<ul class="wkl">${wk.map(w=>`<li><button data-do="topic:${w.s}:${w.k}"><b>${T(w.k)}</b><span class="pbar"><i style="width:${w.p}%"></i></span><small>${w.p}%</small></button></li>`).join('')}</ul>`:`<p class="mute">${L('Solve 5 questions and weak topics show up here','Реши 5 задач, и слабые темы появятся здесь','5 есеп шығар, әлсіз тақырыптар осында шығады')}</p>`}<a class="btn s w" href="#bank">${L('Question bank','Банк задач','Есептер банкі')}</a></section>
  <section class="card"><div class="dsr"><h2>${L('Deadlines','Сроки','Мерзімдер')}</h2><a href="#granty" aria-label="${L('Grants and dates','Гранты и сроки','Гранттар мен мерзімдер')}">${ic('right')}</a></div>${up.length?`<ul class="tdl">${up.map(u=>`<li><a href="#vuz-${u.id}"><b>${ns(u)}</b></a><small>${dleft(uIso(u)).n} ${L('days','дн.','күн')}</small></li>`).join('')}</ul>`:`<ul class="tdl">${EVS().slice(0,3).map(e=>`<li><b>${T(e[1])}</b><small>${T(human(e[0]))}</small></li>`).join('')}</ul>`}</section></div>
  <section class="card" id="t-act"><div class="dsr"><h2>${L('Practice activity','Активность','Белсенділік')}</h2><a href="#profile" aria-label="${L('Profile','Профиль','Профиль')}">${ic('right')}</a></div>${heat(53)}</section>
- <h2 class="dh2">${L('Jump in','Быстрый вход','Жылдам кіру')}</h2><div class="sqs">${[['kurs','a1'],['shagi','a2'],['uroki','a3'],['exams','a4'],['zhivoi','a5'],['hsk','a6']].map(([k,c])=>{const x=SECA.find(y=>y[0]===k);return sq(k,secL(x),c)}).join('')}</div></div></div>`};
+ <h2 class="dh2">${L('What do you want to study?','Чем займёмся?','Немен айналысамыз?')}</h2><div class="jmp">${JMP().map(([k,i,t,d])=>`<a href="#${k}">${ic(i)}<span><b>${t}</b><small>${d}</small></span>${ic('right')}</a>`).join('')}</div></div></div>`};
 AFTER.dash=()=>{ghEnd();if(!st.sn.tour&&st.sn.ob&&!calm)setTimeout(()=>base==='dash'&&tourGo(0),500)};
-/* плитка раздела: иконка и название */
-const sq=(k,t,c,h)=>`<a class="sq" href="#${h||k}">${ic(SECA.find(x=>x[0]===k)?.[1]||'doc')}<b>${t}</b></a>`;
+/* чем заняться: название говорит о действии, строка под ним о том, что внутри */
+const JMP=()=>[['kurs','route',L('Learn from zero','Учиться с нуля','Нөлден үйрену'),L('Short lessons in order: Chinese, maths, sciences','Короткие уроки по порядку: китайский и предметы','Қысқа сабақтар ретімен: қытай тілі мен пәндер')],
+ ['shagi','list',L('Solve CSCA problems','Решать задачи CSCA','CSCA есептерін шығару'),L('From easy to hard, with hints on the way','От лёгких к сложным, с подсказками по ходу','Оңайдан қиынға, жолай кеңестермен')],
+ ['exams','clock',L('Take a CSCA mock','Сдать пробник CSCA','CSCA сынағын тапсыру'),L('48 questions in 60 minutes, then a score','48 задач за 60 минут, в конце балл','60 минутта 48 есеп, соңында балл')],
+ ['hsk','han',L('Memorise words','Выучить слова','Сөз жаттау'),L('HSK flashcards, and what you forget comes back','Карточки HSK, забытое вернётся на повтор','HSK карточкалары, ұмытқаның қайта келеді')],
+ ['uroki','img',L('Read and listen','Читать и слушать','Оқу және тыңдау'),L('Photos, dialogues, texts and short essays','Фото, диалоги, тексты и мини-эссе','Фото, диалог, мәтін және шағын эссе')],
+ ['zhivoi','say',L('Talk to a tutor','Поговорить с тьютором','Тьютормен сөйлесу'),L('It explains out loud and asks you questions','Объяснит голосом и задаст вопросы','Дауыстап түсіндіріп, сұрақ қояды')]];
 /* слабые темы */
 const weak=(n=5)=>Object.entries(st.prep.t).filter(([k,v])=>v[0]>=3&&PREP[k.split(':')[0]]?.topics[k.replace(/^[^:]+:/,'')]).map(([q,v])=>({s:q.split(':')[0],k:q.replace(/^[^:]+:/,''),n:v[0],p:Math.round(v[1]/v[0]*100)})).filter(x=>x.p<85).sort((a,b)=>a.p-b.p).slice(0,n);
 
@@ -93,8 +107,8 @@ V.start=()=>{ob.c??={};const o=OBS(),x=o[ob.i],k=x[2],a=st.ank,g=+String(a.gpa||
 document.addEventListener('input',e=>{if(e.target.id==='obr'){$('#obv').textContent=(+e.target.value).toFixed(1);e.target.style.setProperty('--v',(e.target.value-3)/2*100+'%');st.ank.gpa=String(e.target.value).replace('.',',');st.ank.sys='5';save()}});
 Object.assign(ACT,{obk(a){const i=a.indexOf(':'),k=a.slice(0,i),v=a.slice(i+1);if(k==='date')ob.d=v;else st.ank[k]=k==='hsk'?+v:v;ob.c[k]=1;save();render(1);$('.o8q .ball')?.joy?.(900)},obb(){if(ob.i){ob.i--;render()}else location.hash='home'},
  obn(){const o=OBS(),k=o[ob.i][2];if(k!=='gpa'&&!ob.c[k])return;if(k==='gpa'&&!st.ank.gpa){st.ank.gpa=String($('#obr').value).replace('.',',');st.ank.sys='5'}if(ob.i<o.length-1){ob.i++;save();return render()}
-  if(ob.d&&!st.plan&&lvOf(st.ank)==='bach')st.plan={...PF(),date:ob.d,start:day(),done:{}};st.sn.ob=1;ob={i:0,c:{}};save();location.hash=st.user?.email?'dash':'register'}});
+  if(ob.d&&!st.plan&&lvOf(st.ank)==='bach')st.plan={...PF(),date:ob.d,start:day(),done:{}};st.sn.ob=1;ob={i:0,c:{}};save();gwSet('');location.hash=st.user?.email?'dash':'register'}});
 /* вход и регистрация: одна карточка по центру */
 const obCh=()=>{const a=st.ank,m=a.gpa?match(a).all:[],n=m.filter(x=>x.ch>=40).length;return n?`<p class="o8n" data-raw><b>${n}</b> ${L('universities fit you','вузов тебе подходят','ЖОО саған сай')}</p>`:''};
 const auP=h=>`<div class="au8">${h.replace('<h1>',ball('hi',92)+'<h1>')}</div>`;
-{const l=V.login,r=V.register,z=V.zabyl,k=V.kod;V.login=()=>auP(l());V.register=()=>auP(r().replace(/(<h1>[\s\S]*?<\/h1>)/,(_,x)=>x+obCh()).replace('</form>',`</form><a class="tl obsk" href="#dash" data-raw>${L('Continue without an account','Продолжить без аккаунта','Аккаунтсыз жалғастыру')}</a>`));V.zabyl=()=>auP(z());V.kod=()=>auP(k())}
+{const l=V.login,r=V.register,z=V.zabyl,k=V.kod;V.login=()=>auP(l().replace(/(<h1>[\s\S]*?<\/h1>)/,(_,x)=>x+gwH()));V.register=()=>auP(r().replace(/(<h1>[\s\S]*?<\/h1>)/,(_,x)=>x+(obCh()||gwH())));V.zabyl=()=>auP(z());V.kod=()=>auP(k())}
