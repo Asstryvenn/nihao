@@ -4,7 +4,7 @@
 import asyncio,json,pathlib,sys,hashlib,re,subprocess
 from pypinyin import lazy_pinyin,Style
 R=pathlib.Path(__file__).resolve().parents[2]; K=R/'tools/kino'; tmp=pathlib.Path(sys.argv[1]); tmp.mkdir(exist_ok=True,parents=True); dry='--dry' in sys.argv
-VO={'N':('zh-CN-XiaoxiaoNeural','-8%','+0Hz'),'K':('zh-CN-YunxiaNeural','-8%','+0Hz'),'M':('zh-CN-YunxiNeural','-8%','+0Hz'),'G':('zh-CN-YunjianNeural','-8%','+0Hz'),'F':('zh-CN-XiaoyiNeural','-8%','+0Hz')}
+VO={'N':('zh-CN-XiaoxiaoNeural','-8%','+0Hz'),'K':('zh-CN-YunxiaNeural','-8%','+0Hz'),'M':('zh-CN-YunxiNeural','-8%','+0Hz'),'G':('zh-CN-YunjianNeural','-8%','+0Hz'),'F':('zh-CN-XiaoyiNeural','-8%','+0Hz'),'P':('zh-CN-XiaoyiNeural','-4%','+28Hz')}
 PU='，。！？：；、…“”'
 films={};cur=None
 for f in sorted((K/'text').glob('[0-9].txt')):
@@ -22,7 +22,7 @@ for l in (K/'text/slova.txt').read_text('utf-8').splitlines() if (K/'text/slova.
     if len(a)==4: G[a[0]]=a[1:]
 PY=dict(x.split('=') for x in '还=hái 只=zhī 得=de 地=de 了=le 着=zhe 过=guo 都=dōu 长大=zhǎngdà 长=zhǎng 倒=dǎo 睡觉=shuìjiào 觉得=juéde 一下=yíxià 没有=méiyǒu 行=xíng 好=hǎo 差=chà 睡着=shuìzháo 重新=chóngxīn 不=bù 一=yī 还给=huán gěi 为=wèi 当=dāng 中=zhōng 干=gān 吧=ba 吗=ma 呢=ne 的=de 朝=cháo 种=zhǒng 发现=fāxiàn 干净=gānjìng 看=kàn 教训=jiàoxùn 掉=diào 起来=qǐlái 下来=xiàlái 回来=huílái 回去=huíqù 出来=chūlái 出去=chūqù 过来=guòlái 过去=guòqù'.split())if 0 else {}
 PY={}
-for x in '还 hái|只 zhī|得 de|地 de|了 le|着 zhe|都 dōu|长大 zhǎngdà|睡着 shuìzháo|还给 huángěi|干 gān|为 wèi|当 dāng|睡觉 shuìjiào|觉得 juéde|不 bù|一 yī|的 de|没 méi|没有 méiyǒu|重新 chóngxīn|行 xíng|吧 ba|啊 a|过 guò|倒 dǎo|好玩儿 hǎowánr|一点儿 yìdiǎnr|有点儿 yǒudiǎnr|女孩儿 nǚháir|玩儿 wánr|哪儿 nǎr|这儿 zhèr|想起来 xiǎngqǐlai|谁 shéi|第二 dì’èr|看看 kànkan|慢慢 mànmàn|快 kuài'.split('|'): a,b=x.split(' '); PY[a]=b
+for x in '还 hái|只 zhī|得 de|地 de|了 le|着 zhe|都 dōu|长大 zhǎngdà|睡着 shuìzháo|还给 huángěi|干 gān|为 wèi|当 dāng|睡觉 shuìjiào|觉得 juéde|不 bù|一 yī|的 de|没 méi|没有 méiyǒu|重新 chóngxīn|行 xíng|吧 ba|啊 a|过 guò|倒 dǎo|好玩儿 hǎowánr|一点儿 yìdiǎnr|有点儿 yǒudiǎnr|女孩儿 nǚháir|玩儿 wánr|哪儿 nǎr|这儿 zhèr|想起来 xiǎngqǐlai|谁 shéi|第二 dì’èr|企鹅 qǐ’é|看看 kànkan|慢慢 mànmàn|快 kuài'.split('|'): a,b=x.split(' '); PY[a]=b
 def py(w):
     if w in PY: return PY[w]
     if w in H and '/' not in H[w][1]: return H[w][1]
