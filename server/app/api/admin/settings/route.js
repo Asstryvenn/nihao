@@ -5,6 +5,7 @@ import { settings, drop } from '@/lib/settings.js';
 import { MODELS, NEXT, aiOn, modelOf, deepOf, ftOk } from '@/lib/ai/models.js';
 import { payKeys, testOn } from '@/lib/freedom.js';
 import { mailOn } from '@/lib/mail.js';
+import { polarOn, polarTest, polarPrice } from '@/lib/polar.js';
 
 const int = (v, a, b) => { const n = Math.round(+v); return Number.isFinite(n) && n >= a && n <= b ? n : null; };
 const day = v => /^\d{4}-\d\d-\d\d$/.test(v || '') && !isNaN(Date.parse(v));
@@ -12,7 +13,7 @@ export const GET = guard(async () => {
   const s = await settings(true);
   /* сами ключи не отдаём, только есть они или нет */
   const sql = !(await admin().from('pay_orders').select('id').limit(1)).error;
-  return json({ ...s, models: Object.entries(MODELS).map(([id, m]) => ({ id, ...m })), next: NEXT, live: modelOf(s), live_deep: deepOf(s), key: aiOn(), pays: { key: payKeys(), test: testOn(), sql }, mail: mailOn() });
+  return json({ ...s, models: Object.entries(MODELS).map(([id, m]) => ({ id, ...m })), next: NEXT, live: modelOf(s), live_deep: deepOf(s), key: aiOn(), pays: { key: payKeys(), test: testOn(), sql, ...(polarOn() ? { polar: { test: polarTest(), price: await polarPrice() } } : {}) }, mail: mailOn() });
 });
 export const PUT = guard(async (req, ctx) => {
   const b = await body(req, 20_000), rows = [];

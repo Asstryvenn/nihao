@@ -38,7 +38,18 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 
 **Админка.** Впиши свою почту в `ADMIN_EMAILS`, войди на сайт и открой `/admin`. Роль другим людям выдаёшь там же.
 
-**Оплата (Freedom Pay).** Polar и Paddle не берут подготовку к экзаменам, Lemon Squeezy закрывается. Freedom Pay работает с ИП и ТОО в Казахстане.
+**Оплата (Polar).** Polar продаёт подписку от своего имени, сам берёт деньги, налог и присылает чек. Правила у него строгие: нельзя продавать сервис для несовершеннолетних и перепродавать задачи прошедших экзаменов. Поэтому такие задачи на сайте бесплатны и в платные пробники не попадают, а про возраст учеников в заявке пишем честно. Могут отказать.
+1. Зарегистрируйся на polar.sh, создай организацию Feiluna. Проверку личности и счёт для выплат проходит владелец.
+2. Создай два товара-подписки в долларах: на месяц и на год. Цена на сайте берётся из Polar. Пробный период в товаре не ставь: сайт сам передаёт 3 дня, а у кого остались подаренные дни, тому их остаток.
+3. Settings → Webhooks: адрес `https://feiluna.com/api/billing/polar`, формат Raw, версия 2026-10, все события `subscription.*`. Секрет это `POLAR_WEBHOOK_SECRET`.
+4. Settings → Access Tokens, права: `products:read`, `checkouts:write`, `subscriptions:read`, `subscriptions:write`, `customers:read`, `customer_sessions:write`. Это `POLAR_ACCESS_TOKEN`.
+5. Settings → Subscriptions: «Allow multiple subscriptions» выключено, «Prevent trial abuse» включено.
+6. Впиши в Vercel оба ключа и номера товаров `POLAR_PRODUCT_MONTH`, `POLAR_PRODUCT_YEAR`. Если `supabase/pay-v32.sql` ещё не запускали, запусти.
+7. Когда Polar одобрит, поставь `SELL_PRO=1` и сделай Redeploy. С этого момента действуют лимиты Free.
+
+`POLAR_SANDBOX=1` переключает на песочницу Polar, у неё свои ключи и товары. Кнопку оплаты тогда видит только владелец, но лимиты Free действуют для всех, поэтому на боевом сайте песочницу не включай. Отмена, удаление аккаунта и «Выключить Pro» в админке останавливают подписку и в Polar. Возврат денег делай в кабинете Polar. Потерянные уведомления раз в день сверяет `/api/cron/renew`.
+
+**Запасной вариант (Freedom Pay).** Работает с ИП и ТОО в Казахстане. Включается, когда ключей Polar нет, а ключи Freedom Pay есть.
 1. Подключись на freedompay.kz как ИП или ТОО. Спроси у менеджера письменно: можно ли продавать подписку на учебную платформу и включат ли рекуррентные платежи. Без них Pro оплачивается один раз и сам не продлевается.
 2. Из кабинета возьми ID магазина и секретный ключ для приёма платежей. Это `FREEDOMPAY_MERCHANT_ID` и `FREEDOMPAY_SECRET_KEY`. Впиши их в Vercel вместе с `FREEDOMPAY_TEST=1` и сделай Redeploy.
 3. Запусти `supabase/pay-v32.sql` в SQL Editor.
@@ -64,6 +75,8 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | бот |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_DEEP_MODEL` | ИИ, последняя необязательна |
 | `ADMIN_EMAILS` | почты владельцев админки через запятую |
+| `SELL_PRO` | `1` включает продажу Pro и лимиты Free |
+| `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_MONTH`, `POLAR_PRODUCT_YEAR`, `POLAR_SANDBOX` | оплата через Polar |
 | `FREEDOMPAY_MERCHANT_ID`, `FREEDOMPAY_SECRET_KEY`, `FREEDOMPAY_TEST` | оплата |
 | `CRON_SECRET` | `openssl rand -hex 32` |
 | `GOOGLE_SITE_VERIFICATION`, `YANDEX_VERIFICATION` | коды подтверждения из Search Console и Яндекс Вебмастера (необязательно) |

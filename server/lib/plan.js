@@ -1,4 +1,5 @@
 import { settings } from './settings.js';
+import { isPolar } from './polar.js';
 
 /* Подписка пока не продаётся: всё открыто бесплатно, тарифов не видно. Включить обратно: SELL_PRO=1 в Vercel и новая сборка */
 export const SELL = () => process.env.SELL_PRO === '1';
@@ -16,6 +17,8 @@ export async function planOf(p) {
   /* full: высокие лимиты ИИ, pro: открыты все функции */
   return {
     pro: full || !SELL(), full, paid, period: paid ? p.plan_period || null : null, sub, renew: sub && !!p.pay_renew, amount: sub ? p.pay_amount || null : null,
+    /* usd: подписка в Polar, сумма в центах. late: последнее списание не прошло */
+    ...(sub && isPolar(p) ? { usd: true, late: !!p.pay_tries } : {}),
     until: paid ? (sub && p.pay_next) || p.plan_expires_at || null : gift > t ? new Date(gift).toISOString() : null, gift: !paid && gift > t,
   };
 }

@@ -2,6 +2,7 @@ import { json, fail, body, uuid } from '@/lib/http.js';
 import { admin, ok, profile, patch } from '@/lib/db.js';
 import { guard, log } from '@/lib/admin.js';
 import { owner, planOf } from '@/lib/plan.js';
+import { polarStop } from '@/lib/polar.js';
 
 const find = async ctx => { const id = uuid((await ctx.params).id); return id ? profile(id) : null; };
 const root = p => owner({ ...p, role: 'user' });
@@ -30,6 +31,7 @@ export const PATCH = guard(async (req, ctx) => {
     const n = Math.round(+b.days);
     if (!(n >= 0 && n <= 730)) return fail('От 0 до 730 дней');
     if (n && (await planOf(p)).sub) return fail('У человека платная подписка. Сначала выключи Pro');
+    try { await polarStop(p); } catch (e) { console.error(e); return fail('Polar не ответил, подписка не отменена. Попробуй позже', 502); }
     if (p.pay_sub_id) Object.assign(v, { pay_sub_id: null, pay_renew: false, pay_next: null });
     Object.assign(v, n ? { plan: 'pro', plan_period: 'admin', plan_expires_at: new Date(Date.now() + n * 864e5).toISOString() } : { plan: 'free', plan_period: null, plan_expires_at: null });
   }
@@ -42,6 +44,7 @@ export const DELETE = guard(async (req, ctx) => {
   const p = await find(ctx);
   if (!p) return fail('Нет такого человека', 404);
   if (p.id === ctx.me.id || root(p)) return fail('Владельца удалить нельзя');
+  try { await polarStop(p); } catch (e) { console.error(e); return fail('Polar не ответил, подписка не отменена. Попробуй позже', 502); }
   ok(await admin().auth.admin.deleteUser(p.id));
   await log(ctx.me, 'delete', p.id);
   return json({ ok: true });

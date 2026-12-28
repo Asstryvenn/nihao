@@ -1,6 +1,6 @@
 /* Заменители Supabase, Resend и Telegram для проверки без ключей */
 import { createServer } from 'node:http';
-import { randomUUID, createHash } from 'node:crypto';
+import { randomUUID, createHash, createHmac } from 'node:crypto';
 export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [], ai_usage: [], hits: [], activity: [], settings: [], content: [], billing_events: [], pay_orders: [], admin_log: [], ai_memory: [], ai_insights: [], ai_daily: [], ai_training_logs: [] };
 /* AI.say: свой ответ для схемы. Вопрос вида «ЗОВИ имя {json}» заставляет заменитель вызвать инструмент */
 export const AI = { reqs: [], status: 200, say: {}, kill: '' }, PL = { reqs: [], pays: {}, mode: '', key: 'test_secret_key', n: 1000 };
@@ -18,6 +18,24 @@ const pay = (script, b, rs) => {
   /* деньги списались, а ответ потерялся */
   if (PL.mode === 'lost') { rs.writeHead(502); return rs.end('x'); }
   yes({ pg_payment_id: id, pg_amount: b.pg_amount, pg_currency: 'KZT', pg_recurring_profile: b.pg_recurring_profile });
+};
+/* Polar: подписки, товары и страница оплаты. Отвечает так, как описано в его справке */
+export const PO = { reqs: [], subs: {}, down: 0, token: 'polar_oat_test', secret: 'whsec_' + Buffer.from('test-polar-secret').toString('base64') };
+export const poSig = (id, ts, t, key = Buffer.from('test-polar-secret')) => 'v1,' + createHmac('sha256', key).update(`${id}.${ts}.${t}`).digest('base64');
+const polar = (req, p, b, out) => {
+  const m = req.method, k = p.slice(4), x = /^subscriptions\/(.+)$/.exec(k), s = x && PO.subs[x[1]];
+  PO.reqs.push({ m, k, b });
+  if (PO.down) return out({ error: 'x' }, 500);
+  if (req.headers.authorization !== 'Bearer ' + PO.token || req.headers['polar-version'] !== '2026-10') return out({ error: 'Unauthorized' }, 401);
+  if (k === 'products/pm' || k === 'products/py') return out({ id: k.slice(9), is_archived: false, recurring_interval: k.endsWith('m') ? 'month' : 'year', recurring_interval_count: 1, prices: [{ amount_type: 'fixed', price_currency: 'usd', price_amount: k.endsWith('m') ? 1000 : 8000, is_archived: false }] });
+  if (k === 'checkouts/') return out({ id: randomUUID(), url: 'https://polar.sh/checkout/c1' }, 201);
+  if (k === 'customer-sessions/') return out({ customer_portal_url: 'https://polar.sh/portal/c1' }, 201);
+  const c = /^customers\/external\/(.+)\/state$/.exec(k);
+  if (c) { const a = Object.values(PO.subs).filter(s => s.customer.external_id === c[1]); return a.length ? out({ active_subscriptions: a.filter(s => ['active', 'trialing'].includes(s.status)).map(({ customer, ...s }) => s) }) : out({ error: 'ResourceNotFound' }, 404); }
+  if (!s) return out({ error: 'ResourceNotFound' }, 404);
+  if (m === 'DELETE') { if (s.status === 'canceled') return out({ error: 'AlreadyCanceledSubscription' }, 403); s.status = 'canceled'; }
+  if (m === 'PATCH') s.cancel_at_period_end = b.cancel_at_period_end;
+  return out(s);
 };
 export const mails = [], tgs = [];
 export const G = { claims: {}, last: {} };
@@ -51,6 +69,7 @@ export const start = port => new Promise(res => {
     if (/^\/(init_payment|make_recurring_payment|get_status3\.php)$/.test(req.url)) return pay(req.url.slice(1), Object.fromEntries(new URLSearchParams(t)), rs);
     const b = t ? JSON.parse(t) : null, u = new URL(req.url, 'http://x'), out = (o, c = 200) => { rs.writeHead(c, { 'content-type': 'application/json' }); rs.end(o === undefined ? '' : JSON.stringify(o)); }, p = u.pathname;
     try {
+      if (p.startsWith('/v1/') && p !== '/v1/chat/completions') return polar(req, p, b, out);
       if (p === '/emails') { if (flags.mailFail) return out({ message: 'no' }, 500); mails.push(b); return out({ id: '1' }); }
       if (p.startsWith('/bot')) { if (flags.tg403) return out({ ok: false, error_code: 403, description: 'blocked' }, 403); tgs.push(b); return out({ ok: true, result: {} }); }
       if (p === '/auth/v1/admin/users') { if (T.users.some(x => x.email === b.email)) return out({ msg: 'exists' }, 422); const x = { id: randomUUID(), email: b.email, password: b.password, app_metadata: b.app_metadata }; T.users.push(x); return out({ id: x.id, email: x.email }); }
