@@ -1,4 +1,4 @@
-/* ---------- уроки HSK по навыкам: слова на фото, диалоги, чтение, письмо ----------
+/* ---------- уроки HSK: слова на фото, диалоги, чтение, письмо ----------
  Тексты: data/uroki.json, фото и авторы: data/foto.json. Фраза хранится как «你好=nǐ hǎo/我=wǒ/。».
  Уроки встроены в путь (kurs.js) и открыты без замков на странице #uroki. */
 let UR=null,FT=null,urN=0;
@@ -20,7 +20,7 @@ const urPk=l=>{const m='ur'+l;if(kqM[m])return kqM[m];const a=l<3?urWds(l,KD[l].
 const urNm=key=>{const [l,i]=key.split(':').map(Number);return l<3?L(...KD[l][i][0]):UR[key].n?urT(UR[key].n):''};
 const urNode=(key,k)=>{const x=URS().find(s=>s[0]===k),l=+key[0];return {id:`u${key}:${k}`,k,key,l,nw:1,ic:x[1],t:x[2],ds:k==='e'?urT(UR[key].w.p):x[3],nm:urNm(key)}};
 const urPN=(l,i,ws=urPk(l)[i])=>({id:`up${l}:${ws[0][0]}`,k:'v',ws,l,nw:1,ic:'img',t:L('Pictures','Картинки','Суреттер'),ds:ws.map(w=>w[0]).join('  '),nm:ws.slice(0,3).map(w=>w[0]).join(' ')});
-/* какие уроки по навыкам добавить в раздел пути */
+/* какие уроки добавить в раздел пути */
 function urAdd(l,u,n,ns,ls){if(!UR)return;const v=urWds(l,ls.flat().map(w=>w[0]));if(v.length>3)ns.splice(1,0,{...urPN(l,0,v.slice(0,8)),id:`u${l}:${u}:v`});
  const m=Object.keys(UR).filter(k=>k.startsWith(l+':')).length;for(let i=0;i<m;i++)if((l<3?i:Math.floor(i*n/m))===u)for(const k of ['d','r','e'])ns.push(urNode(l+':'+i,k))}
 
@@ -95,14 +95,6 @@ Object.assign(ACT,{urpl(_,b){if($('#kqb .on')){urN++;vStop();$$('#kqb .on').forE
  urgo(a){const up=a[1]==='p',l=+a[up?2:1],n=up?urPk(l).map((_,i)=>urPN(l,i)).find(x=>x.id===a):urNode(a.slice(1,a.lastIndexOf(':')),a.split(':').pop());if(n)kqStart(n,urMake(n))},
  url(l){kqS().l=+l;save();render(1)},urs(k){st.sn.urs=k;save();render(1)}});
 document.addEventListener('click',e=>{if(!e.target.closest('ruby'))$('.urpop')?.remove()});
-
-/* ---------- страница: все уроки по навыкам, без замков ---------- */
-V.uroki=()=>{const T0=L('HSK lessons by skill','Уроки HSK по навыкам','Дағды бойынша HSK сабақтары');if(!KD||!UR||!FT){kqLoad().then(()=>base==='uroki'&&!kqR&&render(1)).catch(()=>{});return `<div class="pg" data-raw><div class="wrap">${pgH(T0)}<p class="mute">${L('Loading lessons','Загружаю уроки','Сабақтар жүктелуде')}</p></div></div>`}
- const l=kqS().l,k=st.sn.urs||'v',a=k==='v'?urPk(l).map((_,i)=>urPN(l,i)):Object.keys(UR).filter(x=>x.startsWith(l+':')).map(x=>urNode(x,k)),dn=a.filter(n=>kqD(n.id)).length;
- return `<div class="pg" data-raw><div class="wrap">${pgH(T0,`<div class="seg3" role="tablist">${[1,2,3,4].map(x=>`<button role="tab" data-do="url:${x}" aria-selected="${x===l}">HSK ${x}</button>`).join('')}</div>`)}
- <div class="seg3 kqv" role="tablist">${URS().map(x=>`<button role="tab" data-do="urs:${x[0]}" aria-selected="${x[0]===k}">${x[2]}</button>`).join('')}</div>
- <div class="urh"><p>${URS().find(x=>x[0]===k)[3]}</p><span>${dn} / ${a.length}</span></div>
- <div class="urg ${k}">${a.map(n=>{const q=kqD(n.id),w=n.key&&UR[n.key].w,f=k==='e'&&w.f&&FT.s[w.f];return `<button data-do="urgo:${n.id}">${k==='v'?`<span class="ur4">${n.ws.slice(0,4).map(x=>urImg(FT.w[x[0]])).join('')}</span>`:f?`<span class="ur1">${urImg(f,'sc')}</span>`:k==='e'?`<span class="ur1 no">${ic('pen')}</span>`:''}<b>${k==='e'?esc(urT(w.p)):k==='v'?`<span class="zh1">${esc(n.nm)}</span>`:esc(n.nm)}</b><small>${k==='v'?n.ws.length+' '+L('words','слов','сөз'):k==='e'?(f?L('Describe the photo','Опиши фото','Фотоны сипатта'):L('Short essay','Мини-эссе','Шағын эссе')):`<span class="zh1">${esc(urZ(k==='d'?UR[n.key].d[0][1]:UR[n.key].t[0][0]))}</span>`}</small>${q?kqStars(q):''}</button>`}).join('')}</div></div></div>`};
 
 /* авторы фото на странице источников */
 AFTER.sources=(f=>()=>{f?.();dj('foto').then(F=>{const e=$('#srf');if(!e)return;const by={};for(const k of ['w','s'])for(const z in F[k])(by[F[k][z]]||=[]).push(z);e.innerHTML=Object.entries(F.c).map(([id,c])=>`<li><span class="zh1">${esc([...new Set((by[id]||[]).filter(z=>/[\u4e00-\u9fff]/.test(z)))].join(', '))}</span> <a href="${esc(c[2])}" target="_blank" rel="noopener">${esc(c[0])}</a>, ${esc(c[1])}</li>`).join('')}).catch(()=>{})})(AFTER.sources);

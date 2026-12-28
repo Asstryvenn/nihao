@@ -12,13 +12,8 @@ const shOwn=(s,k,seen)=>{for(let g=0;g<30;g++){const q=make(s,k,1);if(!seen.has(
 function shSteps(n){const l=lget(n.s,n.tp);if(!l)return null;const sn=new Set(),o=[];(l.theory.examples||[]).slice(0,3).forEach(e=>{o.push({ty:'steps',e,i:0});o.push(shOwn(n.s,n.tp,sn))});o.push(shOwn(n.s,n.tp,sn),shOwn(n.s,n.tp,sn));return o.filter(Boolean)}
 /* лестница: три лёгкие, три средние, три сложные из банка */
 function shLadder(n){const sn=new Set(),o=[];for(const lv of [0,1,2])for(let c=0,g=0;c<3&&g<40;g++){const q=bnPick(n.s,n.tp,lv,true);if(!q)break;if(sn.has(q.bid))continue;sn.add(q.bid);o.push(kqQ(q));c++}for(let g=0;o.length<6&&g<9;g++){const q=shOwn(n.s,n.tp,sn);if(q)o.push(q)}return o}
-const shS=()=>['math','physics','chem','zh'].map(s=>{const U=kqU(s,1),ns=U.flatMap((u,i)=>u.n.map((n,j)=>({u:i,i:j,n,t:u.t})));return {s,U,nx:ns.find(x=>!kqD(x.n.id)),dn:ns.filter(x=>kqD(x.n.id)).length,all:ns.length}});
-V.shagi=()=>{const T0=L('CSCA step by step','CSCA по шагам','CSCA қадаммен');if(!KD||!LES||LX()&&!LESE){Promise.all([kqLoad(),leLoad()]).then(()=>base==='shagi'&&!kqR&&render(1)).catch(()=>{});return `<div class="pg" data-raw><div class="wrap">${pgH(T0)}<p class="mute">${L('Loading lessons','Загружаю уроки','Сабақтар жүктелуде')}</p></div></div>`}
- const ST=[['bulb',L('Idea','Идея','Идея')],['fx',L('Formulas','Формулы','Формулалар')],['route',L('Solve together','Решаем вместе','Бірге шығару')],['pen',L('Practice','Практика','Жаттығу')],['layers',L('Easy to hard','От лёгких к сложным','Оңайдан қиынға')],['cup',L('Challenge','Вызов','Сынақ')]];
- return `<div class="pg" data-raw><div class="wrap">${pgH(T0)}<ol class="shs">${ST.map(x=>`<li>${ic(x[0])}<b>${x[1]}</b></li>`).join('')}</ol>
- <div class="shg">${shS().map(x=>`<section class="card"><header><h2>${T(PREP[x.s].name)}</h2><span>${x.dn} / ${x.all}</span></header><span class="pbar"><i style="width:${x.dn/x.all*100}%"></i></span><p>${x.nx?`${x.nx.t}, ${x.nx.n.t.toLowerCase()}`:L('All steps done','Все шаги пройдены','Барлық қадам өтілді')}</p><div>${x.nx?`<button class="btn" data-do="shgo:${x.s}:${x.nx.u}:${x.nx.i}">${x.dn?L('Continue','Продолжить','Жалғастыру'):L('Start','Начать','Бастау')}</button>`:''}<button class="btn s" data-do="shal:${x.s}">${L('All steps','Все шаги','Барлық қадам')}</button></div></section>`).join('')}</div></div></div>`};
 const leLoad=()=>lesP.then(()=>LX()?lesE():0);
-Object.assign(ACT,{shgo(a){const [s,u,i]=a.split(':');kqS().c=s;save();ACT.kqgo(u+':'+i)},shal(s){kqS().c=s;save();kqAt='';location.hash='kurs'}});
+Object.assign(ACT,{shgo(a){const [s,u,i]=a.split(':');kqS().c=s;save();ACT.kqgo(u+':'+i)}});
 
 /* ---------- проверка уровня: по желанию ---------- */
 let LT=null;const ltR=()=>isO(st.sn.lt)?st.sn.lt:(st.sn.lt={});

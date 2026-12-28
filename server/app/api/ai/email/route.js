@@ -11,7 +11,7 @@ export const POST = route(async req => {
   const k = await kb(), g = await gate(req, { size: 20_000, pro: true, check: b => (Object.hasOwn(GOAL, b.goal || '') && k.p.some(x => x.id === b.prof) ? null : ['bad', 400]) });
   if (g.no) return g.no;
   const p = k.p.find(x => x.id === g.b.prof), u = k.u.find(x => x.id === p.u), s = await student(g.p), note = cut(g.b.note, 600).trim();
-  const data = [await buildUserContext(g.p, { s, essay: false }), wrap('профессор', `Имя: ${p.n}. Должность: ${p.t}. Кафедра: ${p.un}. Вуз: ${u?.en || p.u}. Темы с его официальной страницы: ${p.tp.join('; ')}.`), note ? wrap('пожелание_ученика', note) : ''].filter(Boolean).join('\n\n');
+  const data = [await buildUserContext(g.p, { s, essay: false }), wrap('профессор', `Имя: ${p.n}. Должность: ${p.t}. Кафедра: ${p.un}. Вуз: ${u?.en || p.ue || p.u}. Темы: ${p.tp.join('; ')}.${p.pp?.length ? ` Свежие статьи (название, год): ${p.pp.map(x => `${x[0]}, ${x[1]}`).join('; ')}. Ученик их ещё не читал, не пиши, что читал.` : ''}`), note ? wrap('пожелание_ученика', note) : ''].filter(Boolean).join('\n\n');
   const input = `Напиши письмо. Цель: ${GOAL[g.b.goal]}. Профессор: ${p.n}, ${p.un}, темы: ${p.tp.join('; ')}.`;
   return give(g, 'email', async () => {
     const r = await answer(g, {

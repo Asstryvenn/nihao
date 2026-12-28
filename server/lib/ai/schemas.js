@@ -23,6 +23,7 @@ export const chances = S('chance_review', {
 });
 export const about = S('portfolio_review', { good: L(T(200), 3), gap: L(T(200), 3), next: L(T(200), 3) });
 export const email = S('professor_email', { subject: T(140), body: T(1800, 'письмо целиком, 120–160 слов, абзацы через пустую строку'), tips: L(T(180), 3) });
+export const match = S('professor_match', { ok: z.boolean().describe('false, если это не тема учёбы, проекта или исследования'), field: z.enum(['it', 'eng', 'med', 'eco', 'phys', 'chem', 'math', 'env', 'soc', 'any']), terms: L(T(60, 'английский термин из 1–4 слов'), 8, 'от 4 терминов, самый точный первым,') });
 export const hsk = S('hsk_word', {
   chars: L(z.object({ c: T(2, 'один иероглиф'), pinyin: T(12), tone: N(1, 5), meaning: T(80), radical: T(4), radical_meaning: T(60), parts: T(120, 'из чего собран'), hook: T(180, 'подсказка для памяти') }), 6),
   example: z.object({ zh: T(80), pinyin: T(160), tr: T(160) }),

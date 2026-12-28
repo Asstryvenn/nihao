@@ -1,0 +1,67 @@
+/* ---------- карточки: слова, фразы, грамматика, термины и формулы. Колоды собираются из данных сайта, счёт считает программа ---------- */
+const KYC=()=>[['1','HSK 1'],['2','HSK 2'],['3','HSK 3'],['4','HSK 4'],['f',L('Phrases','Фразы','Тіркестер')],['g',L('Grammar','Грамматика','Грамматика')],['t',L('CSCA terms','Термины CSCA','CSCA терминдері')],['m',L('Formulas','Формулы','Формулалар')]];
+let TMS=null,KY=null,kyM={};const tmLoad=()=>TMS?Promise.resolve(TMS):dj('terms').then(a=>TMS=a);
+const kyS=()=>isO(st.sn.kr)?st.sn.kr:(st.sn.kr={});/* колода: сколько карточек человек уже знает */
+const kyLoad=()=>Promise.all([kqLoad(),leLoad(),tmLoad(),gLoad()]);
+/* карточка: {q лицо, zh лицо по-китайски, a оборот html, s что произнести, im фото} */
+function kyC(c){const key=c+st.lang;if(kyM[key])return kyM[key];let a=[];
+ if('1234'.includes(c))a=kqW(+c).map(w=>({zh:w[0],s:w[0],im:FT?.w[w[0]],p:toned(w[1]),m:esc(kqG(w)),x:w[5]&&exT(w[5])?`<p class="kyx"><span class="zh1">${esc(w[5][0])}</span><small>${esc(exT(w[5]))}</small></p>`:'',n:kqG(w)}));
+ else if(c==='f')a=W4.filter(w=>w[5]&&exT(w[5])).map(w=>({zh:w[5][0],s:w[5][0],p:esc(w[5][1]),m:esc(exT(w[5])),n:w[0]}));
+ else if(c==='g')a=(GRM||[]).flatMap(g=>g.theory.formulas.map(f=>({q:esc(f[0]),s:f[1],zz:f[1],p:toned(f[2]),n:T(g.topic)})));
+ else if(c==='t')a=['math','physics','chem'].flatMap(s=>TMS[s].map(t=>({zh:t[0],s:t[0],dr:t[5],p:toned(t[1]),m:esc(L(t[2],t[3],t[4])),x:`<p class="kyx"><span class="zh1">${esc(t[6])}</span><small>${esc(L(t[7],t[8],t[9]))}</small></p>`,n:L(t[2],t[3],t[4])})));
+ else a=['math','physics','chem'].flatMap(s=>Object.keys(PREP[s].topics).flatMap(k=>(lget(s,k)?.theory.formulas||[]).map(f=>({q:kqH(f[1])[0].toUpperCase()+kqH(f[1]).slice(1),f:kqH(f[0]),n:T(k)}))));
+ return kyM[key]=a}
+const kyD=c=>{const a=kyC(c),o=[];for(let i=0;i<a.length;i+=12)o.push(a.slice(i,i+12));if(o.length>1&&o.at(-1).length<5){const x=o.pop();o.at(-1).push(...x)}return o};
+const kyT=x=>x.m?x.m:x.f||'',kyN=n=>`${n} ${L(n===1?'card':'cards',plural(n,'карточка','карточки','карточек'),'карточка')}`;
+const kyFace=(x,b)=>b?`<div class="kyf b">${x.dr?tmSvg(x.dr):''}${x.zh?`<p class="zh1 kyz s">${esc(x.zh)}</p>`:`<p class="kyq s">${x.q}</p>`}${x.zz?`<p class="zh1 kyz m">${esc(x.zz)}</p>`:''}${x.p?`<p class="kyp">${x.p}</p>`:''}${kyT(x)?`<p class="kym">${kyT(x)}</p>`:''}${x.x||''}</div>`:`<div class="kyf">${x.im?`<span class="kyi">${urImg(x.im)}</span>`:''}${x.zh?`<p class="zh1 kyz ${[...x.zh].length>7?'l':''}">${esc(x.zh)}</p>`:`<p class="kyq">${x.q}</p>`}<small>${L('Tap to see the answer','Нажми, чтобы увидеть ответ','Жауабын көру үшін бас')}</small></div>`;
+const kyPlay=()=>{const r=KY,x=r.a[r.i];
+ if(!x){const n=r.n,k=r.ok;return `<div class="pg kyp0" data-raw><div class="wrap nar kye">${ball('joy',128)}<h1>${L('Deck done','Колода пройдена','Жинақ аяқталды')}</h1><p>${L('Known at first sight','Сразу вспомнил','Бірден еске түскені')}: <b>${k} / ${n}</b></p><div class="ltb">${kyD(r.c)[r.d+1]?`<button class="btn big" data-do="kyo:${r.c}:${r.d+1}">${L('Next deck','Следующая колода','Келесі жинақ')}</button>`:''}<button class="btn big s" data-do="kyx">${L('All decks','Все колоды','Барлық жинақ')}</button></div></div></div>`}
+ return `<div class="pg kyp0" data-raw><div class="wrap nar"><div class="lth"><button class="ib" data-do="kyx" aria-label="${L('Close','Закрыть','Жабу')}">${ic('x')}</button><span class="pbar"><i style="width:${r.i/r.a.length*100}%"></i></span><span>${r.i+1} / ${r.a.length}</span></div>
+ <button class="kyk ${r.b?'on':''}" data-do="kyf" aria-label="${L('Turn the card','Перевернуть карточку','Карточканы аудару')}">${kyFace(x,r.b)}</button>
+ <div class="kyb">${x.s?`<button class="btn s big" data-do="say:${esc(x.s)}">${ic('say')}${L('Listen','Послушать','Тыңдау')}</button>`:''}${r.b?`<button class="btn s big" data-do="kya:0">${L("Didn't know",'Не знал','Білмедім')}</button><button class="btn big" data-do="kya:1">${L('Knew it','Знал','Білдім')}</button>`:`<button class="btn big" data-do="kyf">${L('Show the answer','Показать ответ','Жауабын көрсету')}</button>`}</div></div></div>`};
+V.karty=()=>{const T0=L('Flip cards','Карточки','Карточкалар');if(!KD||!LES||!TMS||!GRM||LX()&&!LESE){kyLoad().then(()=>base==='karty'&&render(1)).catch(()=>{});return yload(T0)}
+ if(KY)return kyPlay();const c=st.sn.kyc||'1',D0=kyD(c),R=kyS(),all=KYC().reduce((n,x)=>n+kyC(x[0]).length,0),nx=D0.findIndex((_,i)=>R[c+':'+i]==null);
+ return `<div class="pg" data-raw><div class="wrap">${pgH(T0,`<span class="mute num">${kyN(all)}</span>`)}<div class="yk" role="tablist">${KYC().map(x=>`<button role="tab" data-do="kyc:${x[0]}" aria-selected="${x[0]===c}"><b>${x[1]}</b><small>${kyC(x[0]).length}</small></button>`).join('')}</div>
+ ${nx>=0?yhr({img:D0[nx].find(x=>x.im)?urImg(D0[nx].find(x=>x.im).im):'',g:nx?L('Next deck','Следующая колода','Келесі жинақ'):L('Start here','Начни отсюда','Осыдан баста'),t:`${L('Deck','Колода','Жинақ')} ${nx+1}`,d:L('Look, recall, turn the card over','Посмотри, вспомни, переверни','Қара, есіңе түсір, аудар'),a:`kyo:${c}:${nx}`}):''}
+ ${ysec(L('All decks','Все колоды','Барлық жинақ'),ycs(D0.map((d,i)=>{const k=R[c+':'+i];return {a:`kyo:${c}:${i}`,g:`${L('Deck','Колода','Жинақ')} ${i+1}`,t:d.map(x=>x.n).filter((x,j,z)=>z.indexOf(x)===j).slice(0,3).map(esc).join(', '),d:kyN(d.length)+(k!=null?`, ${L('known','знаешь','білесің')} ${k}`:''),b:k!=null?yAgn():''}})),`<span class="mute num">${D0.filter((_,i)=>R[c+':'+i]!=null).length} / ${D0.length}</span>`)}</div></div>`};
+const kyTurn=()=>{if(!KY||!KY.a[KY.i])return;const e=$('.kyk');KY.b=!KY.b;const f=()=>render(1);if(calm||!e?.animate)return f();e.animate([{transform:'none'},{transform:'rotateX(90deg)'}],{duration:130,easing:'ease-in'}).onfinish=()=>{f();$('.kyk')?.animate([{transform:'rotateX(-90deg)'},{transform:'none'}],{duration:190,easing:'cubic-bezier(.22,1,.36,1)'});if(KY?.b&&KY.a[KY.i]?.s)try{say(KY.a[KY.i].s)}catch(e){}}};
+Object.assign(ACT,{kyc(c){st.sn.kyc=c;save();render(1)},kyo(a){const [c,d]=a.split(':'),q=kyD(c)[+d];if(!q)return;KY={c,d:+d,a:shuf(q),i:0,b:false,ok:0,n:q.length,miss:new Set()};render();scrollTo(0,0)},kyx(){vStop();KY=null;render();scrollTo(0,0)},kyf:kyTurn,
+ kya(v){const r=KY,x=r.a[r.i];if(+v){if(!r.miss.has(x))r.ok++}else{r.miss.add(x);r.a.push(x)}r.i++;r.b=false;vStop();if(+v)kqBeep('ok');if(!r.a[r.i]){const k=r.c+':'+r.d;kyS()[k]=Math.max(kyS()[k]||0,r.ok);addXP(10,L('Cards','Карточки','Карточкалар'));save()}render(1)}});
+document.addEventListener('keydown',e=>{if(base!=='karty'||!KY||dlg.open||/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;if(e.code==='Space'||e.key==='ArrowUp'){e.preventDefault();if(KY.a[KY.i])kyTurn()}else if(KY.b&&e.key==='ArrowRight')ACT.kya(1);else if(KY.b&&e.key==='ArrowLeft')ACT.kya(0);else if(e.key==='Escape')ACT.kyx()});
+addEventListener('hashchange',()=>{if(!location.hash.startsWith('#karty'))KY=null});
+
+/* ---------- термины CSCA: слово, рисунок, голос, фраза из условия ---------- */
+/* рисунок из короткой записи, см. tools/build_terms.py. Поле 120 на 84 */
+const TMK={ds:'ds',l0:'l0',l2:'l2',f1:'f1',f2:'f2',f:'f1'};
+function tmSvg(d){const N=a=>a.map(Number),o=[];let nid=0;for(const it of d.split(';')){const m=it.trim();if(!m)continue;const [k,...a]=m.split(/\s+/),c=TMK[a.at(-1)]||'';
+ if(k==='C')o.push(`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" class="${c||'l1'}"/>`);
+ else if(k==='T')o.push(`<text x="${a[0]}" y="${a[1]}" text-anchor="middle">${esc(a.slice(2).join(' '))}</text>`);
+ else if(k==='B')o.push(`<text x="${a[0]}" y="${a[1]}" text-anchor="middle" class="b">${esc(a.slice(2).join(' '))}</text>`);
+ else if(k==='X')o.push('<path class="ax" d="M14 8V72H112M10 13l4-6 4 6M106 68l6 4-6 4"/>');
+ else if(k==='O')o.push('<path class="ax" d="M60 78V6M6 42H114M56 11l4-6 4 6M108 38l6 4-6 4"/>');
+ else if(k==='P')o.push(`<path class="${c||'l1'}" d="${(c?a.slice(0,-1):a).join(' ')}"/>`);
+ else if(k==='L')o.push(`<path class="${c||'l1'}" d="M${a[0]} ${a[1]}L${a[2]} ${a[3]}"/>`);
+ else if(k==='A'){const [x,y,u,v]=N(a),t=Math.atan2(v-y,u-x),p=s=>`${(u-8*Math.cos(t+s)).toFixed(1)} ${(v-8*Math.sin(t+s)).toFixed(1)}`;o.push(`<path class="l2" d="M${x} ${y}L${u} ${v}M${p(.5)}L${u} ${v}L${p(-.5)}"/>`)}
+ else if(k==='D')o.push(`<circle cx="${a[0]}" cy="${a[1]}" r="3.500" class="dt"/>`);
+ else if(k==='E')o.push(`<ellipse cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="${a[3]}" class="l1"/>`);
+ else if(k==='R')o.push(`<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="3" class="${c||'l1'}"/>`);
+ else if(k==='G')o.push(`<path class="f1" d="M37 ${a[0]}H83V74H37z"/><path class="l1" d="M36 16V70q0 6 6 6H78q6 0 6-6V16"/>`);
+ else if(k==='V')o.push(`<path class="l1" d="M${+a[0]-18} ${a[1]}v-10h9l5-8h12l6 8h8v10z"/><circle cx="${+a[0]-8}" cy="${a[1]}" r="4.500" class="f1"/><circle cx="${+a[0]+12}" cy="${a[1]}" r="4.500" class="f1"/>`)}
+ return `<svg class="tms" viewBox="0 0 120 84" aria-hidden="true">${o.join('')}</svg>`}
+const tmN=x=>L(x[2],x[3],x[4]),tmP=x=>L(x[7],x[8],x[9]),tmR=()=>isO(st.sn.tm)?st.sn.tm:(st.sn.tm={});let TQ=null,tmO=null;
+const tmQs=s=>{const a=shuf(TMS[s]);return a.slice(0,10).map((x,i)=>{const o=shuf([x,...shuf(TMS[s].filter(y=>y!==x&&tmN(y)!==tmN(x))).slice(0,3)]);return {k:i%3,x,o,a:o.indexOf(x)}})};
+const tmQ=()=>{const r=TQ,q=r.q[r.i];if(!q)return `<div class="pg kyp0" data-raw><div class="wrap nar kye">${ball('joy',128)}<h1>${r.ok} / ${r.q.length}</h1><p>${r.ok>7?L('Great, you know these terms','Отлично, эти термины ты знаешь','Керемет, бұл терминдерді білесің'):L('Look at the cards and try again','Посмотри карточки и попробуй ещё','Карточкаларды қарап, қайта көр')}</p><div class="ltb"><button class="btn big" data-do="tmq">${L('Again','Ещё раз','Тағы')}</button><button class="btn big s" data-do="tmx">${L('All terms','Все термины','Барлық термин')}</button></div></div></div>`;
+ const pic=q.k===0;return `<div class="pg kyp0" data-raw><div class="wrap nar"><div class="lth"><button class="ib" data-do="tmx" aria-label="${L('Close','Закрыть','Жабу')}">${ic('x')}</button><span class="pbar"><i style="width:${r.i*10}%"></i></span><span>${r.i+1} / ${r.q.length}</span></div>
+ <p class="kqas">${q.k===0?L('Listen and choose the picture','Послушай и выбери рисунок','Тыңдап, суретті таңда'):q.k===1?L('What does it mean?','Что это значит?','Бұл нені білдіреді?'):L('Which word is it in Chinese?','Какое это слово по-китайски?','Қытайша қай сөз?')}</p>
+ <div class="kqqb">${q.k===0?spk(q.x[0],1):q.k===1?`<span class="zh1 xl">${q.x[0]}</span>${spk(q.x[0])}`:`${tmSvg(q.x[5])}<b class="kqt">${esc(tmN(q.x))}</b>`}</div>
+ <div class="tmo ${pic?'p':''}">${q.o.map((o,i)=>`<button data-do="tma:${i}" class="${r.v!=null?i===q.a?'ok':i===r.v?'no':'':''}" ${r.v!=null?'disabled':''}>${pic?tmSvg(o[5]):q.k===1?esc(tmN(o)):`<span class="zh1">${o[0]}</span>`}</button>`).join('')}</div>${r.v!=null?`<div class="tmf"><p><b class="zh1">${q.x[0]}</b> ${toned(q.x[1])}<br>${esc(tmN(q.x))}</p><button class="btn big" data-do="tmn">${L('Continue','Дальше','Әрі қарай')}</button></div>`:''}</div></div>`};
+V.terminy=()=>{const T0=L('CSCA terms in Chinese','Термины CSCA на китайском','CSCA терминдері қытайша');if(!TMS){tmLoad().then(()=>base==='terminy'&&render(1)).catch(()=>{});return yload(T0)}if(TQ)return tmQ();
+ const s=['math','physics','chem'].includes(sub1)?sub1:st.sn.tms||'math',a=TMS[s],x=a.find(t=>t[0]===tmO)||a[0],i=a.indexOf(x);
+ return `<div class="pg" data-raw><div class="wrap">${pgH(T0,ytab(['math','physics','chem'].map(k=>[k,T(PREP[k].name)]),s,'tmt',L('Subject','Предмет','Пән')))}
+ <section class="tmb" id="tmb"><div class="tmd">${tmSvg(x[5])}</div><div><p class="zh1 tmz">${x[0]}</p><p class="kyp">${toned(x[1])}</p><h2>${esc(tmN(x))}</h2>${spk(x[0],1)}<button class="tmy" data-do="say:${esc(x[6])}">${ic('say')}<span><b class="zh1">${esc(x[6])}</b><small>${esc(tmP(x))}</small></span></button><div class="tmv"><button class="ib" data-do="tmg:${(i+a.length-1)%a.length}" aria-label="${L('Back','Назад','Артқа')}">${ic('left')}</button><span class="num">${i+1} / ${a.length}</span><button class="ib" data-do="tmg:${(i+1)%a.length}" aria-label="${L('Next','Дальше','Келесі')}">${ic('right')}</button><button class="btn" data-do="tmq">${L('Check myself','Проверить себя','Өзімді тексеру')}</button></div></div></section>
+ ${ysec(L('All terms','Все термины','Барлық термин'),`<div class="tmg">${a.map((t,j)=>`<button data-do="tmg:${j}" aria-pressed="${t===x}">${tmSvg(t[5])}<b class="zh1">${t[0]}</b><small>${esc(tmN(t))}</small></button>`).join('')}</div>`)}</div></div>`};
+const tmC=()=>['math','physics','chem'].includes(sub1)?sub1:st.sn.tms||'math';
+Object.assign(ACT,{tmt(s){st.sn.tms=s;tmO=null;save();if(sub1)location.hash='terminy';else render(1)},tmg(i){tmO=TMS[tmC()][+i][0];render(1);const e=$('#tmb');if(e&&e.getBoundingClientRect().top<0)scrollTo({top:Math.max(0,e.getBoundingClientRect().top+scrollY-90),behavior:calm?'auto':'smooth'});try{say(tmO)}catch(e){}},
+ tmq(){TQ={q:tmQs(tmC()),i:0,ok:0,v:null};render();scrollTo(0,0);tmSay()},tmx(){TQ=null;vStop();render()},tma(i){const r=TQ,q=r.q[r.i];if(r.v!=null)return;r.v=+i;if(+i===q.a){r.ok++;kqBeep('ok')}else kqBeep('no');render(1)},tmn(){TQ.i++;TQ.v=null;if(!TQ.q[TQ.i]){const k=tmC();tmR()[k]=Math.max(tmR()[k]||0,TQ.ok);addXP(10,L('Terms','Термины','Терминдер'));save()}render(1);tmSay()}});
+const tmSay=()=>{const q=TQ?.q[TQ.i];if(q&&q.k<2)try{say(q.x[0])}catch(e){}};
+addEventListener('hashchange',()=>{if(!location.hash.startsWith('#terminy'))TQ=null});

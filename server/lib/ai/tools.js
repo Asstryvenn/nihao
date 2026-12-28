@@ -1,3 +1,4 @@
+import { rankProfs } from './match.js';
 import { kb, nrm, nextRound, daysTo, cityOf, uniOf, topicOf, topicName } from './kb.js';
 import { topics, line } from './context.js';
 import { add } from './memory.js';
@@ -14,7 +15,7 @@ const DEFS = {
   get_university_deadlines: def('get_university_deadlines', 'Сроки подачи, документы и условия вуза по id из search_universities или по названию.', { universityId: { type: 'string' } }),
   get_user_weak_topics: def('get_user_weak_topics', 'Слабые темы этого ученика по CSCA за 14 дней: процент верных и ловушки каждой темы.', {}),
   get_csca_question_explanation: def('get_csca_question_explanation', 'Проверенный разбор задачи CSCA по id или теория и задача по теме.', { questionId: STR('id задачи или null'), topic: STR('Тема CSCA, если id нет, иначе null') }),
-  search_professors: def('search_professors', 'Профессора с официальных страниц вузов: кафедра и темы исследований.', { university: STR('id или название вуза, или null'), topic: STR('Тема по-английски или null') }),
+  search_professors: def('search_professors', 'Профессора вузов Китая: кафедра, темы и свежие статьи.', { university: STR('id или название вуза, или null'), topic: STR('Термины по-английски через запятую или null') }),
   search_guides: def('search_guides', 'Гайды сайта: грант CSC, виза X1, документы, деньги, CSCA.', { query: { type: 'string' } }),
   save_user_memory: def('save_user_memory', 'Запоминает один факт об ученике для будущих разговоров. Не для здоровья, религии, политики, контактов и документов.', { fact: { type: 'string', description: 'Короткая фраза в третьем лице' } }),
 };
@@ -47,9 +48,11 @@ const RUN = {
     return { topic: t, out: { topic: topicName(k, t, c.lang), idea: h.idea?.slice(0, 2), formulas: h.formulas, traps: h.traps, question: e && { id: e.id, text: c.lang === 'ru' ? e.q : e.en || e.q, options: e.o, answer: e.o[0], solution: e.w.filter(Boolean), fast_way: e.fast, trap: e.trap } } };
   },
   async search_professors(a, c) {
-    const k = await kb(), u = a.university ? uniOf(k, a.university) : null, q = nrm(a.topic).split(' ').filter(x => x.length > 2), seen = {};
-    const l = k.p.filter(p => c.pro || (seen[p.u] = (seen[p.u] || 0) + 1) <= 3).filter(p => (!a.university || (u && p.u === u.id)) && (!q.length || q.some(w => nrm(p.un + ' ' + p.tp.join(' ')).includes(w))));
-    return { n: l.length, out: { found: l.slice(0, 10).map(p => ({ name: p.n, university: k.u.find(x => x.id === p.u)?.en, department: p.un, topics: p.tp, page: p.src })), link: '#profs', note: c.pro ? undefined : 'Показана часть базы, вся база в Pro' } };
+    const k = await kb(), u = a.university ? uniOf(k, a.university) : null, un = nrm(a.university), seen = {};
+    const inUni = p => !a.university || (u ? p.u === u.id : nrm(p.ue || '').includes(un));
+    const all = a.topic ? rankProfs(k.p, String(a.topic).split(/[,;]/).slice(0, 6), '', 400).l.map(x => x.p) : k.p;
+    const l = all.filter(inUni).filter(p => c.pro || (seen[p.u] = (seen[p.u] || 0) + 1) <= 3);
+    return { n: l.length, out: { found: l.slice(0, 10).map(p => ({ name: p.n, university: p.ue || k.u.find(x => x.id === p.u)?.en, department: p.un, topics: p.tp, recent_paper: p.pp?.[0]?.[0], page: p.site || p.src })), link: '#profs', note: c.pro ? undefined : 'Показана часть базы, вся база в Pro' } };
   },
   async search_guides(a) {
     const k = await kb(), w = nrm(a.query).split(' ').filter(x => x.length > 2).map(x => x.slice(0, 5));

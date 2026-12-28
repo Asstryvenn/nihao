@@ -1,4 +1,4 @@
-/* ---------- живые мелочи: огонёк серии, искры, волна от нажатия, иконки, мышка ----------
+/* ---------- живые мелочи: огонёк серии, искры, волна от нажатия, иконки ----------
    Двигаем только transform и opacity. Если в системе выключены анимации (calm), всё стоит, но работает */
 const SPR=CSS.supports('transition-timing-function','linear(0,1)')?'linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)':'cubic-bezier(.34,1.56,.64,1)';
 const STAR4='<svg viewBox="0 0 24 24"><path d="M12 0c1.100 7.600 4.400 10.900 12 12-7.600 1.100-10.900 4.400-12 12-1.100-7.600-4.400-10.900-12-12C7.600 10.900 10.900 7.600 12 0z"/></svg>';
@@ -90,21 +90,3 @@ let nvY=null;const nvGo=()=>{const a=$('#sbr nav a[aria-current]');if(!a){nvY=nu
 for(const [v,f] of [['dash',()=>flTile($('#main'),'.kpi>div:nth-child(3)')],['kurs',()=>{flTile($('#main'),'.kqk>div:first-child');numIn($('#main'),'.kqk b');
  /* только что пройденный урок загорается на пути, следующий подпрыгивает */
  if(!fiN||!KD)return;const U=kqU();U.some((u,ui)=>u.n.some((n,i)=>{if(n.id!==fiN)return;const b=$(`[data-do="kqn:${ui}:${i}"]`);fiN='';if(!b)return 1;an(b,[{transform:'scale(.6)'},{transform:'none'}],{duration:760,easing:SPR});setTimeout(()=>spAt(b,{n:16,r:78}),140);$$('.kqs .on',b.parentNode).forEach((e,j)=>an(e,[{transform:'scale(0)'},{transform:'none'}],{duration:560,delay:260+j*110,easing:SPR,fill:'backwards'}));an($('.kqm .cur>button'),[{transform:'scale(.7)'},{transform:'none'}],{duration:760,delay:520,easing:SPR,fill:'backwards'});return 1}))}]]){const a0=AFTER[v];AFTER[v]=function(...a){const r=a0?.(...a);f();return r}}
-
-/* ----- мышка: сам курсор это картинка системы, она не отстаёт. За ней летает звёздочка ----- */
-if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches){const c=document.createElement('div');c.id='cst';c.setAttribute('aria-hidden','true');c.setAttribute('popover','manual');c.innerHTML=`<u></u><b>${STAR4}</b>`;document.body.append(c);
- const S=$('b',c),U=$('u',c),PL=Array.from({length:10},()=>{const i=document.createElement('i');i.innerHTML=STAR4;c.append(i);return i}),CL='a[href],button:not(:disabled),summary,label,select,[data-do],[role=button],[role=tab],.ball,input:is([type=checkbox],[type=radio],[type=range])',TX='input:not([type=checkbox],[type=radio],[type=range]),textarea,[contenteditable=true],iframe';
- let mx=-99,my=-99,x=-99,y=-99,vx=0,vy=0,rt=0,z=1,tz=1,on=0,raf=0,t0=0,hv=0,dn=0,tx=0,lx=0,ly=0,pi=0,idl=0,ob=0,top=0,mt=0;
- const up9=()=>{try{if(c.matches(':popover-open'))c.hidePopover();c.showPopover()}catch(e){c.removeAttribute('popover')}},ping=(r,o=.55)=>an(U,[{transform:`translate(${mx+6}px,${my+6}px) scale(.3)`,opacity:o},{transform:`translate(${mx+6}px,${my+6}px) scale(${r})`,opacity:0}],{duration:460,fill:'both'});
- const go=()=>{if(!raf&&!document.hidden){t0=0;raf=requestAnimationFrame(tk)}};
- /* звёздочка догоняет пружиной, а когда мышка стоит, один раз облетает её и засыпает */
- const tk=t=>{raf=0;const d=t0?Math.min(.032,(t-t0)/1e3):.016;t0=t;let ox=17,oy=19;if(ob>0){ob=Math.max(0,ob-d/1.5);const a=.84+(1-(ob<.5?2*ob*ob:1-(2-2*ob)**2/2))*6.283;ox=6+20*Math.cos(a);oy=6+20*Math.sin(a)}
-  const gx=mx+ox,gy=my+oy;vx+=((gx-x)*210-vx*21)*d;vy+=((gy-y)*210-vy*21)*d;x+=vx*d;y+=vy*d;const sp=Math.hypot(vx,vy);tz=dn?.55:hv?1.5:1;z+=(tz-z)*Math.min(1,d*14);rt+=(vx*.35+(hv?170*Math.max(0,1-(t-mt)/2600):0)+(ob?200:0))*d;S.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rt.toFixed(1)}deg) scale(${z.toFixed(3)})`;
-  if(sp>620&&Math.hypot(x-lx,y-ly)>30){lx=x;ly=y;const e=PL[pi=(pi+1)%10],q=.35+Math.random()*.3;an(e,[{transform:`translate(${x}px,${y}px) scale(${q})`,opacity:.8},{transform:`translate(${x-vx*.03}px,${y-vy*.03+12}px) scale(0) rotate(120deg)`,opacity:0}],{duration:560,fill:'both'})}
-  if(sp>4||Math.abs(tz-z)>.01||hv&&t-mt<2600||ob||Math.hypot(gx-x,gy-y)>.4)raf=requestAnimationFrame(tk)};
- const see=v=>{if(on===v)return;on=v;if(v){x=mx+17;y=my+19;vx=vy=0;if(!top){up9();top=1}}c.classList.toggle('on',!!v)};
- addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return see(0);mx=e.clientX;my=e.clientY;mt=performance.now();if(!tx)see(1);clearTimeout(idl);if(ob)ob=0;idl=setTimeout(()=>{if(!hv&&!tx&&on){ob=1;go()}},1600);go()},{passive:true});
- document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX;my=e.clientY;const m=!!(dlg.open||fd.open);if(m!==!!(top-1)&&top){top=m?2:1;up9()}const q=e.target.closest?.(TX),k=!q&&e.target.closest?.(CL);tx=q?1:0;see(tx?0:1);if(k&&k!==hv)ping(1.15,.4);hv=k||0;go()},{passive:true});
- document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dn=1;document.documentElement.classList.add('mdn');ping(1.9);go()},{passive:true,capture:true});
- for(const n of ['pointerup','pointercancel','dragend'])addEventListener(n,()=>{if(!dn)return;dn=0;document.documentElement.classList.remove('mdn');go()},{passive:true,capture:true});
- document.documentElement.addEventListener('pointerleave',()=>{see(0);clearTimeout(idl)});addEventListener('blur',()=>see(0))}

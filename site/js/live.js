@@ -20,7 +20,7 @@ async function say(t,slow){t=String(t).trim();if(!t)return;const n=++vN,rate=slo
   if(voices.length&&!v){end();return toast('На устройстве нет китайского голоса')}const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=slow?.55:.85;if(v)u.voice=v;u.onend=u.onerror=end;s.speak(u)}catch(e){end()}}
 /* пара кнопок: обычная скорость и медленно */
 const wav='<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b></i>';
-const spk=(t,big)=>`<span class="spk ${big?'big':''}"><button type="button" data-do="say:${esc(t)}" aria-label="Послушать">${ic('say')}${wav}${big?'<span>Послушать</span>':''}</button><button type="button" data-do="slow:${esc(t)}" aria-label="Послушать медленно">${wav}<span ${big?'':'data-raw'}>${big?'Медленно':'0.7x'}</span></button></span>`;
+const spk=(t,big)=>`<span class="spk ${big?'big':''}"><button type="button" data-do="say:${esc(t)}" aria-label="Послушать">${ic('say')}${wav}${big?`<span data-raw>${L('Listen','Послушать','Тыңдау')}</span>`:''}</button><button type="button" data-do="slow:${esc(t)}" aria-label="Послушать медленно">${wav}<span data-raw>${big?L('Slowly','Медленно','Баяу'):'0.7x'}</span></button></span>`;
 /* цвет тона: 1 красный, 2 зелёный, 3 синий, 4 фиолетовый */
 const TONE=[/[āēīōūǖ]/i,/[áéíóúǘ]/i,/[ǎěǐǒǔǚ]/i,/[àèìòùǜ]/i];
 const toned=p=>esc(p).replace(/[bpmfdtnlgkhjqxzcsryw]{0,2}[iuüīíǐìūúǔùǖǘǚǜ]?[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng?(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|r(?![aeiouāáǎàēéěèīíǐìōóǒòūúǔù]))?/gi,s=>{const i=TONE.findIndex(r=>r.test(s));return `<i class="t${i+1}">${s}</i>`});
