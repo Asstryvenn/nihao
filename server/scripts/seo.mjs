@@ -20,7 +20,9 @@ export function load(dir) {
   const g = n => run(n), st = g('st'), T0 = g('T');
   /* сколько задач в банке по темам: считаем по файлам, руками не пишем */
   const bank = Object.fromEntries(['math', 'physics', 'chem'].map(k => [k, Object.entries(JSON.parse(readFileSync(`${dir}/data/bank_${k}.json`, 'utf8'))).map(([t, q]) => [t, q.length]).sort((x, y) => y[1] - x[1])]));
-  return { bank, U: g('U'), UX: g('UX'), EN: g('EN'), GUIDES: g('GUIDES'), FAQ: g('FAQ'), PD: g('PD'), cscaT: g('cscaT'), WC: g('WC'), MON: g('MON'), MONS: g('MONS'), miss: g('MISS'), T: (l, s) => { st.lang = l; return T0(s); } };
+  /* теория уроков и термины CSCA: те же файлы, что читает сайт */
+  const js1 = f => JSON.parse(readFileSync(`${dir}/data/${f}.json`, 'utf8')), les = { ru: Object.fromEntries(js1('csca_tasks').topics.map(t => [t.subject + ':' + t.topic, t])), en: js1('csca_en'), kk: js1('csca_kk') };
+  return { bank, les, terms: js1('terms'), U: g('U'), UX: g('UX'), EN: g('EN'), GUIDES: g('GUIDES'), FAQ: g('FAQ'), PD: g('PD'), cscaT: g('cscaT'), WC: g('WC'), MON: g('MON'), MONS: g('MONS'), miss: g('MISS'), T: (l, s) => { st.lang = l; return T0(s); } };
 }
 
 /* Страница для поиска это тот же index.html, только со своим текстом внутри. Язык берём из адреса.
@@ -42,11 +44,12 @@ export function build({ from, to, url }) {
   const shell = readFileSync(from + '/index.html', 'utf8'), D = load(from), out = [], P = pages(D, { slug, esc, path, UPDATED });
   for (const l of LANGS) {
     const list = P(l), at = Object.fromEntries(list.map(p => [p.slug, p])), W = list.ui;
+    const chain = p => p.up ? [...chain(at[p.up]), [p.up, at[p.up].nav]] : [];
     const link = s => `<a href="${path(l, s)}">${esc(at[s].nav)}</a>`;
     for (const p of list) {
       if (p.slug === '' && l === 'en') { out.push({ l, s: '', body: p.body, title: p.title, desc: p.desc, home: true }); continue; }
       const here = url + path(l, p.slug), img = url + '/' + (p.img || 'img/og.jpg');
-      const crumbs = p.slug ? [['', W.home], ...(p.up ? [[p.up, at[p.up].nav]] : []), [p.slug, p.nav]] : [];
+      const crumbs = p.slug ? [['', W.home], ...chain(p), [p.slug, p.nav]] : [];
       const graph = p.slug ? [org(url), { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[1], item: url + path(l, c[0]) })) }, ...(p.ld ? [].concat(p.ld(url, here)) : [])] : siteLd(url);
       const cr = crumbs.length ? `<nav class="cr" aria-label="${W.crumbs}">${crumbs.map((c, i) => i < crumbs.length - 1 ? `<a href="${path(l, c[0])}">${esc(c[1])}</a>` : `<span aria-current="page">${esc(c[1])}</span>`).join('<span aria-hidden="true">/</span>')}</nav>` : '';
       const rel = p.rel?.length ? `<section class="p8r"><h2>${W.rel}</h2><ul>${p.rel.map(s => `<li><a href="${path(l, s)}"><b>${esc(at[s].nav)}</b><span>${esc(at[s].sub || '')}</span></a></li>`).join('')}</ul></section>` : '';
@@ -71,11 +74,11 @@ export function build({ from, to, url }) {
       if (p.slug) { html = one(html, '<body data-v="home">', '<body data-v="page" class="ov8">'); html = one(html, '<div id="boot" ', '<div id="boot" class="off" '); }
       const f = `/p${path(l, p.slug) === '/' ? '/index' : path(l, p.slug)}.html`;
       mkdirSync(dirname(to + f), { recursive: true }); writeFileSync(to + f, html);
-      out.push({ l, s: p.slug, source: path(l, p.slug), destination: f, title: p.title, desc: p.desc });
+      out.push({ l, s: p.slug, source: path(l, p.slug), destination: f, title: p.title, desc: p.desc, mod: p.mod });
     }
   }
-  const slugs = [...new Set(out.map(x => x.s))];
-  writeFileSync(to + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${slugs.flatMap(s => LANGS.map(l => `<url><loc>${url}${path(l, s)}</loc><lastmod>${UPDATED}</lastmod>${LANGS.map(x => `<xhtml:link rel="alternate" hreflang="${x}" href="${url}${path(x, s)}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
+  const slugs = [...new Set(out.map(x => x.s))], mod = Object.fromEntries(out.map(x => [x.s, x.mod || UPDATED]));
+  writeFileSync(to + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${slugs.flatMap(s => LANGS.map(l => `<url><loc>${url}${path(l, s)}</loc><lastmod>${mod[s]}</lastmod>${LANGS.map(x => `<xhtml:link rel="alternate" hreflang="${x}" href="${url}${path(x, s)}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
   writeFileSync(to + '/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${url}/sitemap.xml\n`);
   return { pages: out, miss: [...D.miss] };
 }
