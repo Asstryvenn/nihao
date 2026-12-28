@@ -1,0 +1,102 @@
+bXKxl8QIItA|m|tale|2|三只小猪|Три поросёнка|The Three Little Pigs|Үш торай|8|Little Fox Chinese
+By5ql5a6Y40|m|tale|2|小红帽|Красная Шапочка|Little Red Riding Hood|Қызыл телпек|7|Little Fox Chinese
+g3z2NF0NJUQ|m|tale|2|小红帽和其他故事|Красная Шапочка и другие сказки|Little Red Riding Hood and more|Қызыл телпек және басқа ертегілер|24|Little Fox Chinese
+VxAImi0LsS8|m|tale|1|我看到|Я вижу|I See|Мен көремін|3|Little Fox Chinese
+BZTUizv25hM|m|tale|1|可爱！|Милый!|Cute!|Сүйкімді!|2|Little Fox Chinese
+68ICmFkc2y4|m|tale|1|最好的|Самый лучший|The Best|Ең жақсысы|1|Little Fox Chinese
+vgAvkbVs6pk|m|tale|1|梦|Сны|Dreams|Түстер|1|Little Fox Chinese
+PlaaQfxg2kg|m|tale|1|贪婪的猴子|Жадная обезьяна|Greedy Monkey|Сараң маймыл|1|Little Fox Chinese
+Vw8GIf7KYLY|m|tale|3|杰克和豆茎|Джек и бобовый стебель|Jack and the Beanstalk|Джек пен бұршақ сабағы|8|Little Fox Chinese
+0ReMpCbqtgE|m|tale|3|白雪公主|Белоснежка|Snow White|Ақшақар|39|Little Fox Chinese
+yNMX0PcD1ig|m|tale|3|灰姑娘|Золушка|Cinderella|Күлбикеш|38|Little Fox Chinese
+2fGuf5w2P9Q|m|tale|3|爱丽丝梦游仙境|Алиса в Стране чудес|Alice in Wonderland|Алиса ғажайыптар елінде|134|Little Fox Chinese
+xZHhElSokUA|m|tale|3|彼得兔和朋友们|Кролик Питер и друзья|Peter Rabbit and Friends|Питер қоян мен достары|115|Little Fox Chinese
+zZHomlS1CrA|m|fan|3|西游记 1|Путешествие на Запад, серия 1|Journey to the West 1|Батысқа саяхат, 1-бөлім|7|Little Fox Chinese
+vhsG3GQSPCs|m|fan|3|西游记 1-4|Путешествие на Запад, серии 1–4|Journey to the West 1-4|Батысқа саяхат, 1–4|26|Little Fox Chinese
+Y4CTyI_m9_Y|m|fan|3|西游记 9-12|Путешествие на Запад, серии 9–12|Journey to the West 9-12|Батысқа саяхат, 9–12|25|Little Fox Chinese
+FqEd0xqPF2s|m|fan|3|西游记 21-24|Путешествие на Запад, серии 21–24|Journey to the West 21-24|Батысқа саяхат, 21–24|22|Little Fox Chinese
+b0RAAuj-CmE|m|fan|3|西游记 29-32|Путешествие на Запад, серии 29–32|Journey to the West 29-32|Батысқа саяхат, 29–32|23|Little Fox Chinese
+RT1yYLfqNhU|m|fam|2|小猪佩奇：泥坑|Свинка Пеппа: лужи|Peppa Pig: Muddy Puddles|Пеппа: шалшықтар|5|小猪佩奇 中文官方
+aEU56W4Bc9Y|m|fam|2|小猪佩奇：木偶表演|Свинка Пеппа: кукольный театр|Peppa Pig: The Puppet Show|Пеппа: қуыршақ театры|5|小猪佩奇 中文官方
+bMaG6AsqnRw|m|fam|2|小猪佩奇：生日派对|Свинка Пеппа: мой день рождения|Peppa Pig: My Birthday Party|Пеппа: туған күнім|5|小猪佩奇 中文官方
+n1Tuk67GE3U|m|fam|2|小猪佩奇 第一季|Свинка Пеппа, сборник 1 сезона|Peppa Pig, season 1 collection|Пеппа, 1-маусым жинағы|63|小猪佩奇 中文官方
+qgpFNSgoMJk|m|fam|2|小猪佩奇 40-52集|Свинка Пеппа, серии 40–52|Peppa Pig, episodes 40-52|Пеппа, 40–52|60|小猪佩奇 中文官方
+X0mhwpXiKtI|m|fam|2|小猪佩奇 第二季|Свинка Пеппа, сборник 2 сезона|Peppa Pig, season 2 collection|Пеппа, 2-маусым жинағы|64|小猪佩奇 中文官方
+ck157eaicF4|m|fam|2|小猪佩奇：春节|Свинка Пеппа: Китайский Новый год|Peppa Pig: Chinese New Year|Пеппа: Қытай Жаңа жылы|62|小猪佩奇 中文官方
+75R1DN-zrgc|m|adv|3|汪汪队：认识小砾|Щенячий патруль: знакомство с Крепышом|PAW Patrol: meet Rubble|Күшіктер патрулі: Рабблмен танысу|12|汪汪隊立大功
+Ii_8Coxthm8|m|adv|3|汪汪队救援海象|Щенячий патруль спасает моржа|PAW Patrol saves the walrus|Күшіктер морж құтқарады|12|汪汪隊立大功
+EqklR5tgxDQ|m|adv|3|汪汪队拯救企鹅|Щенячий патруль спасает пингвинов|PAW Patrol saves the penguins|Күшіктер пингвин құтқарады|12|汪汪隊立大功
+nMJIq3KE7kE|m|adv|3|汪汪队拯救小海豚|Щенячий патруль спасает дельфинёнка|PAW Patrol saves a baby dolphin|Күшіктер дельфин құтқарады|12|汪汪隊立大功
+VIIpJ7uApQE|m|adv|3|汪汪队拯救外星人|Щенячий патруль и пришелец|PAW Patrol saves a space alien|Күшіктер мен бөтен ғаламшарлық|12|汪汪隊立大功
+190toka5dAg|m|adv|3|小狗与海盗宝藏|Щенки и сокровища пиратов|Pups and the pirate treasure|Күшіктер мен қарақшы қазынасы|23|汪汪隊立大功
+Ux_BfIHGVUk|m|adv|3|超级飞侠：放风筝|Супер Крылья: запуск змея|Super Wings: Flying Kites|Супер Қанаттар: батпырауық|11|超级飞侠
+ZBxg4TNB6_o|m|adv|3|超级飞侠：皮影戏|Супер Крылья: театр теней|Super Wings: Shadow Play|Супер Қанаттар: көлеңке театры|11|超级飞侠
+vfbnmFHFlMc|m|adv|3|超级飞侠：广州灯光节|Супер Крылья: фестиваль огней в Гуанчжоу|Super Wings: Guangzhou Light Festival|Супер Қанаттар: Гуанчжоу жарық фестивалі|11|超级飞侠
+ViqwleiEQB0|m|adv|3|超级飞侠：春节舞龙|Супер Крылья: танец дракона|Super Wings: the dragon dance|Супер Қанаттар: айдаһар биі|11|超级飞侠
+85MatadI4dE|m|adv|3|超级飞侠：埃及博物馆|Супер Крылья: музей в Египте|Super Wings: the museum in Egypt|Супер Қанаттар: Мысыр мұражайы|11|超级飞侠
+w2Bx2hoxD1Q|m|adv|3|超级飞侠：造树屋|Супер Крылья: домик на дереве|Super Wings: a tree house|Супер Қанаттар: ағаштағы үй|11|超级飞侠
+jHVrVp9kmRw|m|com|4|熊出没 合集|Медведи-Буни, сборник|Boonie Bears collection|Бунилер, жинақ|30|熊出没 Boonie Bears
+-V8fhyGAVZ4|m|com|4|熊出没：冬天的第一场雪|Медведи-Буни: первый снег|Boonie Bears: the first snow|Бунилер: алғашқы қар|40|Fantawild Animation
+KYtOGYeNkbI|m|com|4|熊出没之年货|Медведи-Буни: праздничные покупки|Boonie Bears: Homeward Journey|Бунилер: мерекелік сауда|51|熊出没 Boonie Bears
+U2ipRvgCjnc|m|adv|4|熊出没之夺宝熊兵|Медведи-Буни: спасатели|Boonie Bears: To the Rescue|Бунилер: құтқарушылар|95|熊出没 Boonie Bears
+54Q2Fa_dOtE|m|adv|4|熊出没之雪岭熊风|Медведи-Буни: таинственная зима|Boonie Bears: Mystical Winter|Бунилер: жұмбақ қыс|96|Fantawild Animation
+nZplu3bQMuY|m|adv|4|熊出没之熊心归来|Медведи-Буни: большой секрет|Boonie Bears: The Big Top Secret|Бунилер: үлкен құпия|99|熊出没 Boonie Bears
+40drEraCV5U|m|adv|4|熊出没之奇幻空间|Медведи-Буни: загадочный мир|Boonie Bears: Entangled Worlds|Бунилер: ғажап кеңістік|90|Fantawild Animation
+Nw9MIybVWzE|m|adv|4|熊出没·原始时代|Медведи-Буни: в прошлое|Boonie Bears: Blast into the Past|Бунилер: өткенге саяхат|92|熊出没 Boonie Bears
+vu0ce7wj78Y|m|adv|4|熊出没·狂野大陆|Медведи-Буни: дикий мир|Boonie Bears: The Wild Life|Бунилер: жабайы әлем|99|熊出没 Boonie Bears
+oIkLFRD65a8|m|sci|4|熊出没·伴我熊芯|Медведи-Буни: код хранителя|Boonie Bears: Guardian Code|Бунилер: қорғаушы коды|96|熊出没 Boonie Bears
+CTv5KGvYF0o|m|com|3|喜羊羊：羊羊快乐的一年|Радостная овечка: счастливый год|Pleasant Goat: a happy year|Көңілді қозы: бақытты жыл|13|喜羊羊與灰太狼
+krhO7PwW7AY|m|adv|4|喜羊羊 大电影1|Радостная овечка, фильм 1|Pleasant Goat, movie 1|Көңілді қозы, 1-фильм|85|喜羊羊與灰太狼
+zQrx1Fqw7Ew|m|adv|4|喜羊羊 大电影2|Радостная овечка, фильм 2: пустыня|Pleasant Goat, movie 2: Desert Trek|Көңілді қозы, 2-фильм: шөл|86|喜羊羊與灰太狼
+gIvB8VsMSKE|m|adv|4|喜羊羊 大电影4|Радостная овечка, фильм 4: год дракона|Pleasant Goat, movie 4: Mission Incredible|Көңілді қозы, 4-фильм: айдаһар жылы|88|喜羊羊與灰太狼
+kpF1VCnF0gM|m|adv|4|喜羊羊 大电影6|Радостная овечка, фильм 6: Пегас|Pleasant Goat, movie 6: Meet the Pegasus|Көңілді қозы, 6-фильм: Пегас|84|喜羊羊與灰太狼
+z0RHEZT4gto|m|adv|4|喜羊羊 大电影7|Радостная овечка, фильм 7|Pleasant Goat, movie 7|Көңілді қозы, 7-фильм|86|喜羊羊與灰太狼
+bjQ4MSwgV98|m|fan|5|大闹天宫|Сунь Укун: переполох в небесах|Havoc in Heaven|Аспандағы дүрбелең|106|咪咕动漫
+1__EYJhwN9k|m|fan|5|天书奇谭|Легенда о запечатанной книге|The Legend of Sealed Book|Мөрленген кітап аңызы|86|咪咕动漫
+NJoaPjKVMDQ|m|fan|5|宝莲灯|Лотосовый фонарь|Lotus Lantern|Лотос шамы|85|咪咕动漫
+d4CNkQrkp78|m|tale|3|猴子钓鱼|Обезьяны ловят рыбу|Monkeys Go Fishing|Маймылдар балық аулайды|15|咪咕动漫
+k1KeQGLehMI|m|tale|3|老虎学艺|Как тигр учился|The Tiger Learns a Trade|Жолбарыс өнер үйренеді|17|咪咕动漫
+5hNVvZuSjzo|m|tale|3|过桥|Через мост|Crossing the Bridge|Көпірден өту|11|咪咕动漫
+2E-E7FyowP0|m|sch|3|大扫除|Генеральная уборка|The Big Clean-up|Үлкен тазалық|10|咪咕动漫
+SqV8Fl70u0s|m|tale|4|墙上的画|Рисунок на стене|The Picture on the Wall|Қабырғадағы сурет|15|咪咕动漫
+Oc37stgFHV4|m|tale|5|鹿女|Девушка-олень|The Deer Girl|Бұғы қыз|28|咪咕动漫
+zr3XTDUMuaM|m|adv|5|勇士|Воин|The Warrior|Батыр|80|咪咕动漫
+mFWEWiZT_ww|m|adv|5|少年岳飞传奇|Легенда о юном Юэ Фэе|The Legend of Young Yue Fei|Жас Юэ Фэй туралы аңыз|79|咪咕动漫
+sry61pny9J0|m|fan|5|斗罗大陆 第1集|Боевой континент, серия 1|Soul Land, episode 1|Жауынгер құрлық, 1-бөлім|19|腾讯视频
+Bo7IoQMgDvU|m|fan|5|师兄啊师兄 第1集|Старший брат, серия 1|Big Brother, episode 1|Аға шәкірт, 1-бөлім|20|优酷动漫
+ww1ZayMqxA8|m|fan|5|冰火魔厨 第1集|Повар льда и огня, серия 1|The Magic Chef of Ice and Fire, ep. 1|Мұз бен от аспазы, 1-бөлім|21|优酷动漫
+7MNSLJAJ7ZE|m|sci|4|星际大逃亡|Водная планета|Water Planet|Су планетасы|88|腾讯视频 电影
+ReRLQ9GN2iQ|s|sch|4|致我们单纯的小美好 01|Такая прекрасная любовь, серия 1|A Love So Beautiful, ep. 1|Сондай әдемі махаббат, 1-бөлім|41|华策影视
+kHUDonhF7_I|s|sch|5|致我们暖暖的小时光 01|Положи голову мне на плечо, серия 1|Put Your Head on My Shoulder, ep. 1|Басыңды иығыма қой, 1-бөлім|43|腾讯视频
+0-_GYhReLW8|s|sch|4|最亲爱的你 01|Самый дорогой ты, серия 1|Dearest You, ep. 1|Ең қымбатты сен, 1-бөлім|45|华策影视
+Ydy7T-fmwl0|s|sch|5|暖暖，请多指教 01|Нуаньнуань, серия 1|My Love, Enlighten Me, ep. 1|Нуаньнуань, 1-бөлім|43|华策影视
+HCH3gsTe68s|s|sch|5|追球 01|В погоне за мячом, серия 1|Chasing Ball, ep. 1|Доп қуған, 1-бөлім|40|爱奇艺
+hnJ_ccFktco|s|com|5|爱情公寓5 第1集|Квартира любви 5, серия 1|iPartment 5, episode 1|Махаббат пәтері 5, 1-бөлім|56|爱奇艺
+PjiMDj6KF-Y|s|com|5|爱情公寓2 第1集|Квартира любви 2, серия 1|iPartment 2, episode 1|Махаббат пәтері 2, 1-бөлім|48|优酷
+RrkE38-kSCk|s|fam|5|迎风的青春 01|Юность против ветра, серия 1|Wind Direction, ep. 1|Желге қарсы жастық, 1-бөлім|46|爱奇艺
+ln8FcaGcktI|s|rom|5|折月亮 01|Когда я встречу луну, серия 1|When I Meet the Moon, ep. 1|Айды кездестіргенде, 1-бөлім|45|爱奇艺
+wF486LFGrmI|s|his|6|大明风华 01|Династия Мин, серия 1|Ming Dynasty, ep. 1|Мин әулеті, 1-бөлім|45|优酷
+Rc2mqkKh6qY|f|com|5|一路不消停|Беспокойная дорога|All the Way|Мазасыз жол|88|腾讯视频 电影
+BRgcpP5Bikg|f|com|5|你瞅啥？外星人|На что смотришь, пришелец?|What Are You Looking At, Alien?|Неге қарайсың, бөтен ғаламшарлық?|70|腾讯视频 电影
+sIgTuQAlT6k|f|com|5|隐形侠|Невидимка|The Invisible Man|Көрінбейтін адам|77|腾讯视频 电影
+Gk92jnANIr8|f|fam|5|搞定女神的N种魔法|Папа и дочь-фанатка|N Kinds of Magic|Әке мен жанкүйер қыз|88|腾讯视频 电影
+OlHrJfhTfpg|f|fan|5|悟空之小圣传|Наследник Царя обезьян|The Monkey King|Маймыл патшаның мұрагері|79|腾讯视频 电影
+WMaeOoKQsAY|f|fan|5|西游记比丘国|Путешествие на Запад: страна Бицю|The Legend of Wukong|Батысқа саяхат: Бицю елі|72|腾讯视频 电影
+KLcvFT8WGRI|d|food|5|舌尖上的中国 1|Китай на кончике языка 1: дары природы|A Bite of China 1|Тіл ұшындағы Қытай 1|48|CCTV纪录
+LDl0Q-XmiSk|d|food|5|舌尖上的中国 2|Китай на кончике языка 2: рис и лапша|A Bite of China 2: staple foods|Тіл ұшындағы Қытай 2: негізгі тамақ|49|CCTV纪录
+0fkAs8HKh3c|d|food|5|舌尖上的中国 3|Китай на кончике языка 3: превращения|A Bite of China 3: transformation|Тіл ұшындағы Қытай 3: өзгеріс|49|CCTV纪录
+KxLOpM2eSd4|d|food|5|舌尖上的中国 5|Китай на кончике языка 5: секреты кухни|A Bite of China 5: kitchen secrets|Тіл ұшындағы Қытай 5: ас үй құпиясы|48|CCTV纪录
+XIRQgcxuF-Y|d|food|4|四川乐山麻辣烫|Острый суп малатан|Spicy malatang from Leshan|Ащы малатан сорпасы|7|CCTV纪录
+_ZZhyBDSmLw|d|nat|4|企鹅宝宝诞生记|Как рождается пингвинёнок|A baby penguin is born|Пингвин балапаны қалай туады|25|CCTV纪录
+-e52tIJJSCQ|d|nat|4|超萌的动物幼崽|Самые милые детёныши|The cutest baby animals|Ең сүйкімді төлдер|27|CCTV纪录
+DBgfdJjJLvY|d|nat|4|川金丝猴家族|Семья золотистых обезьян|A golden monkey family|Алтын маймылдар отбасы|5|CCTV纪录
+Prl_tZrW7QU|d|nat|5|野性四季 1|Дикие животные Китая 1|Wild seasons of China 1|Қытайдың жабайы аңдары 1|50|CCTV纪录
+trBvg9XCkgU|d|nat|5|野性四季 3：东北虎|Дикие животные Китая 3: тигр|Wild seasons 3: the tiger|Жабайы аңдар 3: жолбарыс|50|CCTV纪录
+nSrMNXWhQA8|d|nat|5|国家公园 2：大熊猫|Национальные парки 2: панды|National parks 2: pandas|Ұлттық саябақтар 2: пандалар|50|CCTV纪录
+xVUHpzSSL0Y|d|nat|5|自然的力量 1|Сила природы 1|The Power of Nature 1|Табиғат күші 1|49|CCTV纪录
+1eJqesVFYjs|d|his|6|中国人从哪里来 1|Откуда взялись китайцы 1|Where the Chinese came from 1|Қытайлар қайдан шықты 1|26|CCTV纪录
+gkmUq1DO4aI|d|his|6|甲骨王朝 1|Династия гадальных костей 1|The oracle bone dynasty 1|Сүйек жазулар әулеті 1|24|CCTV纪录
+2zC2K6zi4ig|d|his|6|河西走廊 1|Коридор Хэси 1|Hexi Corridor 1|Хэси дәлізі 1|48|CCTV纪录
+kamAw2-BDoI|d|his|6|诗词中国 1|Китай в стихах 1|China in poems 1|Өлеңдегі Қытай 1|28|CCTV纪录
+tDUOXprl_h0|d|his|6|园林 1|Китайские сады 1|Chinese gardens 1|Қытай бақтары 1|50|CCTV纪录
+j-HO5HCoSUg|d|his|6|景德镇 1|Цзиндэчжэнь, город фарфора 1|Jingdezhen, the porcelain city 1|Цзиндэчжэнь, фарфор қаласы 1|49|CCTV纪录

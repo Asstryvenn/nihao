@@ -4,7 +4,7 @@ const list = new URL('./seo-pages.json', import.meta.url), PAGES = existsSync(li
 const hf = new URL('./csp.json', import.meta.url), HASH = existsSync(hf) ? JSON.parse(readFileSync(hf, 'utf8')) : [];
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 /* скрипты только свои. Стили в атрибутах сайт использует сам, поэтому для них 'unsafe-inline' */
-const CSP = ["default-src 'self'", `script-src 'self' ${HASH.join(' ')}`, "script-src-attr 'none'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' data: https://fonts.gstatic.com", "img-src 'self' data: blob:", "media-src 'self' data: blob:", "connect-src 'self'", "worker-src 'self' blob:", "frame-src 'self'", "form-action 'self'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'"].join('; ');
+const CSP = ["default-src 'self'", `script-src 'self' ${HASH.join(' ')}`, "script-src-attr 'none'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' data: https://fonts.gstatic.com", "img-src 'self' data: blob: https://i.ytimg.com https://upload.wikimedia.org", "media-src 'self' data: blob: https://upload.wikimedia.org", "connect-src 'self'", "worker-src 'self' blob:", "frame-src 'self' https://www.youtube-nocookie.com", "form-action 'self'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'"].join('; ');
 /* Сайт лежит в public/ (его кладёт scripts/copy-site.mjs), Next отвечает за /api */
 export default {
   poweredByHeader: false,

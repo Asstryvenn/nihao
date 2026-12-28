@@ -87,3 +87,5 @@ V.vuzx=()=>{if(!DIR.length||!UXD){uxLoad().then(()=>base==='vuzx'&&render(1)).ca
 /* профессора этого вуза из общего списка: до шести карточек и ссылка на весь поиск */
 const rzPf=c=>{if(!PFS){pfLoad().then(()=>{const e=$('#rzpf');if(e)e.innerHTML=rzPf(e.dataset.pf)}).catch(()=>{});return ''}const a=PFS.filter(p=>p.u===c);return a.length?`<div style="margin-top:56px"><header class="pfh"><h2>${L('Professors here','Профессора этого вуза','Осы ЖОО профессорлары')}</h2></header><ul class="pfg">${a.slice(0,6).map(p=>pfCd({p,hit:[]},1)).join('')}</ul>${a.length>6?`<button class="btn s" data-do="rzpa:${c}">${L('All professors here','Все профессора вуза','Барлық профессоры')}</button>`:''}</div>`:''};
 ACT.rzpa=c=>{pq={q:'',u:c,f:'',l:'',n:24};location.hash='profs'};
+/* данные страницы вуза берём заранее, пока человек смотрит список: иначе страница мигает заставкой и открывается как будто дважды */
+{const f=()=>{if(['vuzy','karta','podbor'].includes(location.hash.slice(1).split('-')[0]))uxLoad().catch(()=>{})};addEventListener('hashchange',()=>setTimeout(f,300));setTimeout(f,1500)}

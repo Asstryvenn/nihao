@@ -9,10 +9,11 @@ const vtCard=h=>$$(`#main a[href="${h}"]`).map(vtPic).find(vtIn);
 const vtHero=()=>{if(dlg.open){const g=$('.gal',dlg);return g&&$$('img',g)[Math.round(g.scrollLeft/(g.clientWidth||1))]}return $('#main .hero-i')};
 function vtGo(a,run,to){
  let b;a.style.viewTransitionName='vt-ph';HTML.classList.add('vt');
- const t=document.startViewTransition(async()=>{a.style.viewTransitionName='';run();b=to();if(!b)return;
+ const t=document.startViewTransition(async()=>{a.style.viewTransitionName='';const o=dlg.open;if(!o)dlg.dataset.vt='1';run();if(!o&&!dlg.open)delete dlg.dataset.vt;b=to();if(!b)return;
   await Promise.race([b.decode?b.decode().catch(()=>{}):0,new Promise(r=>setTimeout(r,160))]);if(vtIn(b))b.style.viewTransitionName='vt-ph'});
  vtT=t;t.ready.catch(()=>{});
  t.finished.catch(()=>{}).then(()=>{for(const x of [a,b])if(x)x.style.viewTransitionName='';if(vtT===t){vtT=null;HTML.classList.remove('vt')}})}
+dlg.addEventListener('close',()=>delete dlg.dataset.vt);
 /* закрыть окно вуза так, чтобы фото вернулось в свою карточку */
 function closeU(){const h=location.hash,a=dlg.open&&h.startsWith('#vuz-')&&vtOk()?vtHero():null,c=a&&vtIn(a)&&vtCard(h);if(c)vtGo(a,closeD,()=>c);else closeD()}
 function routeT(){

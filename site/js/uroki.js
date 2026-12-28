@@ -17,12 +17,12 @@ Object.assign(I,{img:'<rect x="3.500" y="5" width="17" height="14" rx="3"/><circ
 const urWds=(l,k)=>[...new Set(k)].filter(w=>FT.w[w]&&WM.has(w)).map(w=>WM.get(w));
 /* слова с фото одного уровня по порядку пути, урок по шесть */
 const urPk=l=>{const m='ur'+l;if(kqM[m])return kqM[m];const a=l<3?urWds(l,KD[l].flatMap(u=>u[1].flat())):urWds(l,Object.keys(FT.w)).filter(w=>w[4]===l),r=[];for(let i=0;i<a.length;i+=6)r.push(a.slice(i,i+6));if(r.length>1&&r.at(-1).length<4){const x=r.pop();r.at(-1).push(...x)}return kqM[m]=r};
-const urNm=key=>{const [l,i]=key.split(':').map(Number);return l<3?L(...KD[l][i][0]):UR[key].n?urT(UR[key].n):''};
+const urNm=key=>{const [l,i]=key.split(':').map(Number);return l<3&&!UR[key].n?L(...KD[l][i][0]):UR[key].n?urT(UR[key].n):''};
 const urNode=(key,k)=>{const x=URS().find(s=>s[0]===k),l=+key[0];return {id:`u${key}:${k}`,k,key,l,nw:1,ic:x[1],t:x[2],ds:k==='e'?urT(UR[key].w.p):x[3],nm:urNm(key)}};
 const urPN=(l,i,ws=urPk(l)[i])=>({id:`up${l}:${ws[0][0]}`,k:'v',ws,l,nw:1,ic:'img',t:L('Pictures','Картинки','Суреттер'),ds:ws.map(w=>w[0]).join('  '),nm:ws.slice(0,3).map(w=>w[0]).join(' ')});
 /* какие уроки добавить в раздел пути */
 function urAdd(l,u,n,ns,ls){if(!UR)return;const v=urWds(l,ls.flat().map(w=>w[0]));if(v.length>3)ns.splice(1,0,{...urPN(l,0,v.slice(0,8)),id:`u${l}:${u}:v`});
- const m=Object.keys(UR).filter(k=>k.startsWith(l+':')).length;for(let i=0;i<m;i++)if((l<3?i:Math.floor(i*n/m))===u)for(const k of ['d','r','e'])ns.push(urNode(l+':'+i,k))}
+ const m=Object.keys(UR).filter(k=>k.startsWith(l+':')).length;for(let i=0;i<m;i++)if((l<3?i%n:Math.floor(i*n/m))===u)for(const k of ['d','r','e'])ns.push(urNode(l+':'+i,k))}
 
 /* ---------- сборка ---------- */
 const urB=(x,i)=>`<div class="urb ${x[0]==='B'?'me':''}" data-i="${i}"><button data-do="say:${esc(urZ(x[1]))}" aria-label="${L('Listen','Послушать','Тыңдау')}">${ic('say')}</button><div><p class="zh1">${urH(x[1])}</p><small>${esc(urT(x,2))}</small></div></div>`;
@@ -92,8 +92,8 @@ Object.assign(ACT,{urpl(_,b){if($('#kqb .on')){urN++;vStop();$$('#kqb .on').forE
  urdel(){const t=$('#urta');if(!t)return;const a=t.selectionStart??t.value.length;if(!a)return;t.value=t.value.slice(0,a-1)+t.value.slice(a);t.selectionStart=t.selectionEnd=a-1;urSt()},
  urmic(){const r0=kqR,q=r0?.q[r0.i];if(!q||q.on)return;urN++;vStop();const z=urZ(q.z);try{const r=new SR();r.lang='zh-CN';r.maxAlternatives=4;r.onresult=e=>{const a=[...e.results[0]].map(x=>cmp(z,x.transcript)).sort((x,y)=>y.p-x.p)[0];q.r={...a,p:Math.min(100,a.p)};if(a.p>=60)kqBeep('ok')};r.onerror=e=>{if(/not-allowed|service|audio-capture/.test(e.error)){micOff=true;toast(L('The microphone is off. Repeat aloud','Микрофон недоступен. Повторяй вслух','Микрофон қолжетімсіз. Дауыстап қайтала'))}else toast(L("Didn't catch that, try again",'Не расслышал, попробуй ещё','Естілмеді, қайта көр'))};r.onend=()=>{q.on=0;if(kqR===r0&&r0.q[r0.i]===q)urRe()};r.start();q.on=1;urRe()}catch(e){micOff=true;urRe()}},
  urai(id){const x=urW()[id],k=id.slice(1).split(':').slice(0,2).join(':'),w=UR[k]?.w;if(!x||!w)return;const m=`${L('Check my Chinese text. Show the mistakes, explain each one simply and give a corrected version. Topic','Проверь мой текст на китайском. Покажи ошибки, просто объясни каждую и дай исправленный вариант. Тема','Қытайша мәтінімді тексер. Қателерді көрсет, әрқайсысын қарапайым түсіндір және түзетілген нұсқасын бер. Тақырып')}: ${urT(w.p)}.\n\n${x.t}`;kqClose();location.hash='ai';setTimeout(()=>chSend(m),350)},
- urgo(a){const up=a[1]==='p',l=+a[up?2:1],n=up?urPk(l).map((_,i)=>urPN(l,i)).find(x=>x.id===a):urNode(a.slice(1,a.lastIndexOf(':')),a.split(':').pop());if(n)kqStart(n,urMake(n))},
- url(l){kqS().l=+l;save();render(1)},urs(k){st.sn.urs=k;save();render(1)}});
+ urgo(a){if(a[0]==='f'){const l=+a[2],n=kxRW(l,a[1]).find(x=>x.id===a);if(!n)return;return frLoad(l).then(()=>{const q=kxMake(n);if(q?.length)kqStart(n,q)}).catch(()=>toast(L('Could not load, try again','Не загрузилось, попробуй ещё','Жүктелмеді, қайта көр')))}const up=a[1]==='p',l=+a[up?2:1],n=up?urPk(l).map((_,i)=>urPN(l,i)).find(x=>x.id===a):urNode(a.slice(1,a.lastIndexOf(':')),a.split(':').pop());if(n)kqStart(n,urMake(n))},
+ url(l){kqS().l=+l;yuN=18;save();render(1)},urs(k){st.sn.urs=k;yuN=18;save();render(1)}});
 document.addEventListener('click',e=>{if(!e.target.closest('ruby'))$('.urpop')?.remove()});
 
 /* авторы фото на странице источников */
