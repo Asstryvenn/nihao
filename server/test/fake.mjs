@@ -66,6 +66,9 @@ export const start = port => new Promise(res => {
         AI.reqs.push({ ...b, auth: req.headers.authorization });
         if (AI.status !== 200) return out({ error: { message: 'secret detail' } }, AI.status);
         if (AI.kill === b.model) return out({ error: { message: 'model gone' } }, 404);
+        /* строгий режим как у OpenAI: каждый объект закрыт и все поля обязательны, иначе 400 */
+        const loose = o => !!o && typeof o === 'object' && ((o.type === 'object' && (o.additionalProperties !== false || String(Object.keys(o.properties || {}).sort()) !== String([...(o.required || [])].sort()))) || Object.values(o).some(loose));
+        if (b.response_format && loose(b.response_format.json_schema?.schema)) return out({ error: { message: "Invalid schema for response_format: 'additionalProperties' is required to be supplied and to be false" } }, 400);
         const usage = { prompt_tokens: 100, completion_tokens: 20 }, sch = b.response_format?.json_schema?.name;
         if (sch) { const v = AI.say[sch], c = typeof v === 'function' ? v(b) : v; return out({ choices: [{ message: { content: typeof c === 'string' ? c : JSON.stringify(c ?? {}) }, finish_reason: 'stop' }], usage }); }
         const lastU = b.messages.findLast(x => x.role === 'user')?.content, want = typeof lastU === 'string' && lastU.match(/ЗОВИ (\w+) (\{.*\})/);

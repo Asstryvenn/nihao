@@ -4,7 +4,7 @@ import { z } from 'zod';
 const T = (n, d) => z.string().transform(v => v.trim().slice(0, n)).describe(d || `до ${n} знаков`);
 const L = (x, n, d) => z.array(x).transform(a => a.slice(0, n)).describe(`${d || ''} не больше ${n}`.trim());
 const N = (a, b) => z.number().transform(v => Math.max(a, Math.min(b, Math.round(v)))).describe(`целое от ${a} до ${b}`);
-const strip = o => { if (Array.isArray(o)) return o.map(strip); if (!o || typeof o !== 'object') return o; const { $schema, ...r } = o; return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, strip(v)])); };
+const strip = o => { if (Array.isArray(o)) return o.map(strip); if (!o || typeof o !== 'object') return o; const { $schema, ...r } = o; const j = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, strip(v)])); return j.type === 'object' ? { ...j, required: Object.keys(j.properties || {}), additionalProperties: false } : j; }; // строгий режим OpenAI: без additionalProperties: false запрос отклоняют с кодом 400
 const S = (name, shape) => ({ name, zod: z.object(shape), json: strip(z.toJSONSchema(z.object(shape), { io: 'input' })) });
 
 const crit = z.object({ score: N(0, 100), note: T(220, 'одно предложение, за что такая оценка') });

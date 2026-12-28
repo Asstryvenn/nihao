@@ -16,17 +16,21 @@ export function rankProfs(P, phrases, field, n = 24) {
   if (of !== P) { idx = build(P); of = P; }
   const Q = phrases.map(words).filter(x => x.length).slice(0, 10);
   if (!Q.length) return { n: 0, l: [] };
+  const pass = lim => {
   const out = [];
   for (const { p, parts } of idx.rows) {
     let s = 0; const hit = new Map();
     for (const q of Q) {
       const all = q.reduce((a, w) => a + idx.idf(w), 0); let best = 0, bt = '';
-      for (const [t, w, set] of parts) { const got = q.reduce((a, x) => a + (set.has(x) ? idx.idf(x) : 0), 0), r = got / all; if (r < 0.5) continue; const v = got * r * w; if (v > best) { best = v; bt = t; } }
+      for (const [t, w, set] of parts) { const got = q.reduce((a, x) => a + (set.has(x) ? idx.idf(x) : 0), 0), r = got / all; if (r < lim) continue; const v = got * r * w; if (v > best) { best = v; bt = t; } }
       if (best) { s += best; hit.set(bt, (hit.get(bt) || 0) + best); }
     }
     if (s) out.push({ p, s: s * (field && p.f === field ? 1.25 : 1), hit: [...hit].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]) });
   }
   out.sort((a, b) => b.s - a.s || (b.p.h || 0) - (a.p.h || 0));
+  return out; };
+  /* точной темы ни у кого нет: показываем ближайшие */
+  let out = pass(0.5); if (out.length < 3) out = pass(0.3);
   const min = (out[0]?.s || 0) * 0.22, l = out.filter(x => x.s >= min);
   return { n: l.length, l: l.slice(0, n) };
 }
