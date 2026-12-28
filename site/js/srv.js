@@ -38,7 +38,7 @@ if(SrvOn){
  FORM.resf=f=>{if(otpNext==='pass'){if(!okP(f))return;return busy(f,async()=>{const r=await api('POST','/auth/password',{password:f.elements.p.value});if(r.next!=='done')return say(f,r);otpNext='';srvIn('Пароль изменён')})}if(!okE(f))return;return busy(f,async()=>{const e=em(f),r=await api('POST','/auth/reset',{email:e});if(r.next!=='code')return say(f,r,'e');otpNext='reset';toKod(e,r.wait)})};
  const lo=ACT.logout;ACT.logout=async(...a)=>{await api('POST','/auth/logout');ME=null;lo?.(...a)};
  const gp=new URLSearchParams(location.search),gq=gp.get('google');if(gq==='code'){otpNext='log';otpA=Date.now()+Math.min(3600,+gp.get('w')||60)*1000}if(gq)history.replaceState(null,'',location.pathname+location.hash);
- srvMe(gq==='ok').then(o=>{gHold=false;if(gq==='ok'){toast(o?'С возвращением':'Нет связи с сервером');return o?gwGo():location.hash='login'}if(o&&['login','register'].includes(base))return gwGo();if(o&&['profile','settings'].includes(base))render(1)});
+ srvMe(gq==='ok').then(o=>{gHold=false;if(gq==='ok'){toast(o?'С возвращением':'Нет связи с сервером');return o?gwGo():location.hash='login'}if(o&&['start','login','register'].includes(base))return gwGo();if(o&&['profile','settings'].includes(base))render(1)});
  if(gq&&!['ok','code'].includes(gq))toast(gq==='mail'?L('The email with the code was not sent. Try again later','Письмо с кодом не отправилось. Попробуй позже','Код жазылған хат жіберілмеді. Кейінірек қайталап көр'):gq==='blocked'?L('This account is blocked. Write to support','Аккаунт заблокирован. Напиши в поддержку','Аккаунт бұғатталған. Қолдауға жаз'):gq==='cancel'?'Вход через Google отменён':'Через Google войти не вышло. Попробуй ещё раз');
 }
 

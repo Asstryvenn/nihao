@@ -108,8 +108,20 @@ function addXP(n,t,el){const l=level();st.xp.n+=n;const d=day(),a=st.xp.log,z=a[
 const touch=()=>{const d=day();if(!st.prep.days.includes(d))st.prep.days=[...st.prep.days,d].slice(-400)};
 function streak(){const s=new Set(st.prep.days),d=new Date();if(!s.has(day(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(day(d))){n++;d.setDate(d.getDate()-1)}return n}
 /* аватары */
-const AV=[['你','#2C49D8'],['龙','#5B5870'],['山','#4A6258'],['月','#6A5A8C'],['虎','#7A6650'],['茶','#5A6A52'],['海','#4F6478'],['星','#18181B']];
-const ava=(s='')=>{const a=st.ava;return a?.img?`<img class="ava" ${s} src="${esc(a.img)}" alt="">`:`<span class="ava" ${s?s:''} style="background:${AV[a?.i??0][1]}" data-raw>${a?AV[a.i][0]:esc((st.user?.name||'你')[0].toUpperCase())}</span>`};
+/* аватары: восемь планет. Пока своего фото нет, планету выбирает почта, поэтому у каждого она своя */
+const AVP=(bg,c,sh,mid='',top='',back='')=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="${bg}"/><g fill="#fff"><circle cx="17" cy="27" r="1.6"/><circle cx="78" cy="17" r="2"/><circle cx="83" cy="70" r="1.4"/><circle cx="24" cy="80" r="1.8"/></g>${back}<clipPath id="p"><circle cx="48" cy="48" r="27"/></clipPath><g clip-path="url(#p)"><rect width="96" height="96" fill="${c}"/>${mid}<path d="M96 0H40C72 14 76 62 34 82L60 96H96z" fill="${sh}" opacity=".42"/></g>${top}</svg>`).replace(/'/g,'%27')}")`;
+const AVR=(c,w=4)=>[`<path d="M12 60C4 46 84 14 88 32" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity=".55"/>`,`<path d="M88 32C92 48 18 78 12 60" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`];
+const AV=[
+ [()=>L('Blue planet with a ring','Синяя планета с кольцом','Сақиналы көк ғаламшар'),AVP('#0E1638','#3F63F2','#0B1550','<path d="M14 40Q48 26 84 34V26H14z" fill="#8FA9FF"/>',AVR('#F2C879')[1],AVR('#F2C879')[0])],
+ [()=>L('Ocean','Океан','Мұхит'),AVP('#0B2A33','#2E93A6','#06303B','<path d="M20 38q12-12 22-4t18-6l4 12-14 8-6 12-12-6zM54 66l14-8 10 10-12 12z" fill="#E9D9A8"/>')],
+ [()=>L('Moon','Луна','Ай'),AVP('#26304A','#E8E6DE','#6D7288','<g fill="#C9C6BA"><circle cx="38" cy="38" r="7"/><circle cx="56" cy="54" r="9"/><circle cx="36" cy="62" r="4.500"/><circle cx="58" cy="34" r="3.500"/></g>')],
+ [()=>L('Striped giant','Полосатый гигант','Жолақты алып'),AVP('#3A2320','#E9C9A0','#6B3A2C','<path d="M10 36h80v7H10zM10 52h80v11H10z" fill="#C9764F"/><ellipse cx="42" cy="57" rx="8" ry="4" fill="#F3E3C8"/>')],
+ [()=>L('Red planet','Красная планета','Қызыл ғаламшар'),AVP('#F0D9C2','#C9583A','#6E2418','<path d="M26 20h44q-8 12-22 9t-22 1z" fill="#FBF3EA"/><path d="M20 56q16-8 26 0t24-2v6q-14 8-26 2t-24 2z" fill="#A9432B"/>')],
+ [()=>L('Eclipse','Затмение','Тұтылу'),AVP('#15161C','#15161C','#000','',`<circle cx="48" cy="48" r="27" fill="none" stroke="#F6E7C6" stroke-width="2.500"/><circle cx="68" cy="29" r="6" fill="#FFF7E4"/>`)],
+ [()=>L('Ice world','Ледяной мир','Мұзды әлем'),AVP('#5E86B8','#E2F1FA','#4C7BAA','<path d="M18 58l18-14 12 10 14-16 20 18v8L62 50 48 66 36 56 18 68z" fill="#A9D2EC"/>','<circle cx="78" cy="42" r="6" fill="#F6FBFF"/>')],
+ [()=>L('Jade planet','Нефритовая планета','Нефрит ғаламшар'),AVP('#10302A','#5FB08C','#0B3A2C','<path d="M14 54q34-12 70 2v10q-36-14-70-2z" fill="#A5DCBE"/>',AVR('#E8F3E6',3)[1],AVR('#E8F3E6',3)[0])]];
+const avI=()=>st.ava?.i??[...(st.user?.email||st.user?.name||'')].reduce((a,c)=>(a*31+c.charCodeAt())%9973,0)%8;
+const ava=(s='')=>{const a=st.ava;return a?.img?`<img class="ava" ${s} src="${esc(a.img)}" alt="">`:`<span class="ava" ${s} style='background-image:${AV[avI()][1]}' aria-hidden="true"></span>`};
 const tip=k=>`<button class="tip" data-do="tip:${k}" aria-label="Что это значит?">?</button>`;
 /* список вместо select */
 const DD={};
