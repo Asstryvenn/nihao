@@ -29,6 +29,10 @@ const merge=d=>{if(!isO(d))return;const keep=Object.keys(st);d=Object.fromEntrie
 try{merge(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 /* сайт теперь на английском: один раз переключаем и тех, кто заходил раньше */
 if(!st.sn.en1){st.lang='en';st.sn.en1=1}
+/* язык условий раньше запоминался навсегда и оставался чужим после смены языка сайта: один раз сбрасываем */
+if(!st.sn.ql1){delete st.cs.ql;st.sn.ql1=1}
+/* язык, выбранный на этом устройстве, важнее того, что пришёл с сервера */
+const devL=l=>{try{if(l)localStorage.setItem('fl-lang',l);return localStorage.getItem('fl-lang')||''}catch(e){return ''}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Память браузера заполнена')}window.claude?.hot?.snapshot?.(()=>st);window.onSave?.()};
 
 /* ---------- аккаунты. Сейчас адаптер пишет в браузер.
@@ -162,7 +166,7 @@ function help(){const w=$('#hpw');if(w.firstChild)return w.innerHTML='';w.innerH
 
 /* ---------- общие действия: data-do="имя:аргумент" ---------- */
 const ACT={menu,menuX,help,up:()=>scrollTo({top:0,behavior:calm?'auto':'smooth'}),
- lang(l){menuX();st.lang=l;save();window.onLang?.();head();foot();render()},theme(){st.theme=st.theme==='dark'?'light':'dark';save();head();window.mapTheme?.()},
+ lang(l){menuX();st.lang=l;devL(l);delete st.cs.ql;save();window.onLang?.();const go=()=>{head();foot();render()};l==='kk'&&!KKD?kkAll().then(()=>st.lang===l&&go()):go()},theme(){st.theme=st.theme==='dark'?'light':'dark';save();head();window.mapTheme?.()},
  tip(k,b){const o=$('.tipb');o?.remove();if(o?.dataset.k===k)return;const t=document.createElement('div'),host=b.closest('dialog')||document.body;t.className='tipb';t.dataset.k=k;t.textContent=TIPS[k];t.setAttribute('role','tooltip');host.append(t);const r=b.getBoundingClientRect(),h=host===document.body?{left:-scrollX,top:-scrollY}:host.getBoundingClientRect();t.style.left=Math.max(12,Math.min(r.left-20,innerWidth-t.offsetWidth-12))-h.left+'px';t.style.top=(r.bottom+t.offsetHeight+16>innerHeight?r.top-t.offsetHeight-8:r.bottom+8)-h.top+'px'},
  fav(id){const on=!st.fav.includes(id);st.fav=on?[...st.fav,id]:st.fav.filter(x=>x!==id);if(on&&!st.trk[id])st.trk[id]={s:0};save();head();toast(on?'Вуз сохранён':'Убрали из сохранённых');
   if(!dlg.open&&['saved','profile'].includes(base))return render();$$(`[data-do="fav:${id}"]`).forEach(x=>{x.setAttribute('aria-pressed',on);if(x.classList.contains('btn'))x.textContent=T(on?'Сохранено':'Сохранить')})},
@@ -184,4 +188,8 @@ document.addEventListener('submit',e=>{e.preventDefault();FORM[e.target.id]?.(e.
 document.addEventListener('input',e=>{const i=e.target;if(i.getAttribute('aria-invalid')==='true'){i.removeAttribute('aria-invalid');const p=i.closest('.f')?.querySelector('.er')||i.form?.querySelector('.er');if(p)p.textContent=''}});
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('.ph'))i.style.visibility='hidden'},true);
 /* офлайн-кэш нужен только на своём хостинге */
-if(!IN&&'serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* новая версия: страница сама подхватывает её, как только человек ничем не занят. Раньше открытая вкладка жила на старой до ручного обновления */
+if(!IN&&'serviceWorker' in navigator&&isSecureContext){const S=navigator.serviceWorker,had=!!S.controller;let nw=0,done=0;
+ const busy=()=>G||dlg.open||$('#over')?.firstChild||document.fullscreenElement||location.hash==='#test'||$$('video,audio').some(v=>!v.paused)||/INPUT|TEXTAREA/.test(document.activeElement?.tagName),go=()=>{if(nw&&!done&&!busy()){done=1;location.reload()}};
+ S.addEventListener('controllerchange',()=>{if(!had)return;nw=1;if(performance.now()<8000||document.hidden)go()});addEventListener('hashchange',()=>setTimeout(go,0));document.addEventListener('visibilitychange',()=>document.hidden&&go());
+ S.register('sw.js',{updateViaCache:'none'}).then(r=>{const u=()=>r.update().catch(()=>{});setInterval(u,18e5);document.addEventListener('visibilitychange',()=>document.hidden||u())}).catch(()=>{})}

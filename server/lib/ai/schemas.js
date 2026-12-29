@@ -29,6 +29,7 @@ export const hsk = S('hsk_word', {
   example: z.object({ zh: T(80), pinyin: T(160), tr: T(160) }),
   mistake: T(260, 'частая ошибка и как правильно'),
 });
+export const trLine = S('subtitle_line', { tr: T(500, 'перевод фразы на язык ученика') });
 export const talk = S('chinese_friend', { zh: T(200, 'ответ иероглифами'), pinyin: T(400), tr: T(400, 'перевод на язык ученика'), fix: T(200) });
 export const coach = S('daily_plan', { headline: T(90), steps: L(z.object({ id: z.string(), text: T(200) }), 3) });
 export const scrub = S('personal_data', { items: L(T(120), 40) });

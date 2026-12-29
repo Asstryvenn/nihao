@@ -9,8 +9,10 @@ const bnkNeed=(ss,f)=>{const a=[...new Set(ss)].filter(s=>BKS.includes(s)&&!BNK[
 const LI=()=>{const l=qlang();return l==='ru'?1:l==='kk'?2:0};
 const bnQ=(s,k,i)=>{const x=BNK[s]?.[k]?.[i];if(!x)return null;const own=Array.isArray(x.q),p=shuf([0,1,2,3]);
  return {sub:s,k,bid:`${s}|${k}|b${i}`,bn:own?2:1,lv:x.l,t:own?x.q[1]:x.q,q3:own?x.q:null,o:p.map(j=>own?x.o[j][1]:x.o[j]),o3:own?p.map(j=>x.o[j]):null,a:p.indexOf(0),w:own?x.w.map(y=>y[1]):x.w,w3:own?x.w:null}};
+/* задачи, у которых есть только английское условие: BNKE. На русском и казахском сайте их видно, только если человек сам выбрал английские условия */
+const bnEn=(s,k,i)=>BNKE[s+':'+k]?.[i]==='1',bnOk=(s,k,i)=>qlang()==='en'||!bnEn(s,k,i);
 /* случайная задача темы: lv уровень, web можно ли английские тем, кто читает на другом языке */
-const bnPick=(s,k,lv,web=isE())=>{const a=BNK[s]?.[k];if(!a)return null;const c=[];a.forEach((x,i)=>{if((lv==null||x.l===lv)&&(web||x.c==='o'))c.push(i)});return c.length?bnQ(s,k,P1(c)):null};
+const bnPick=(s,k,lv,web=qlang()==='en')=>{const a=BNK[s]?.[k];if(!a)return null;const c=[];a.forEach((x,i)=>{if((lv==null||x.l===lv)&&(web||x.c==='o'))c.push(i)});return c.length?bnQ(s,k,P1(c)):null};
 /* решение и условие на языке человека */
 const qW=q=>q.w3?q.w3.map(x=>x[LI()]):q.bn?q.w:isE()&&q.we||q.w.map(tX);
 const qTx=q=>{const l=qlang();return q.q3?q.q3[LI()]:q.bn?q.t:l==='ru'?q.t:l!=='kk'&&q.e?enQ(q.e):trS(q.t)};

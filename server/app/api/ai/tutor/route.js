@@ -1,12 +1,12 @@
 import { route } from '@/lib/http.js';
 import { gate, cut, system, wrap, flow, stream, answer, give, ticket } from '@/lib/ai/brain.js';
 import { kb, topicOf } from '@/lib/ai/kb.js';
-import { hsk, talk } from '@/lib/ai/schemas.js';
+import { hsk, talk, trLine } from '@/lib/ai/schemas.js';
 import { refs } from '@/lib/ai/train.js';
 import { line } from '@/lib/ai/context.js';
 
 export const maxDuration = 60;
-const MODE = { csca: 1, hsk: 1, voice: 1, talk: 1, ask: 1 }, STEP = ['hint', 'trap', 'full', 'why'];
+const MODE = { csca: 1, hsk: 1, voice: 1, talk: 1, ask: 1, line: 1 }, STEP = ['hint', 'trap', 'full', 'why'];
 const words = new Map(); // разбор слова одинаков для всех, второй раз модель не зовём
 /* Тьютор: задачи CSCA по-сократовски, слова HSK по иероглифам, живой урок голосом, разговор на китайском */
 export const POST = route(async req => {
@@ -16,6 +16,7 @@ export const POST = route(async req => {
       if (!Object.hasOwn(MODE, b.mode)) return ['bad', 400];
       if (b.mode === 'csca' && (!STEP.includes(b.step) || !cut(b.q?.q, 3000) || b.step === 'why' && !cut(b.q?.said, 300))) return ['bad', 400];
       if (b.mode === 'hsk' && !/^[\u3400-\u9fff]{1,6}$/.test(b.w || '')) return ['bad', 400];
+      if (b.mode === 'line' && !/[\u4e00-\u9fff]/.test(cut(b.zh, 200))) return ['bad', 400];
       if (['voice', 'ask'].includes(b.mode) && !cut(b.q, 1500).trim()) return ['bad', 400];
       if (b.mode === 'talk' && !Array.isArray(b.turns)) return ['bad', 400];
       if (b.mode === 'voice' && !pl.pro) return ['pro', 403];
@@ -46,6 +47,7 @@ export const POST = route(async req => {
       if (words.size > 3000) words.clear(); words.set(key, r); return { r };
     });
   }
+  if (b.mode === 'line') return give(g, 'tutor', async () => ({ tr: (await answer(g, { task: 'talk', parts: ['line'], schema: trLine, max: 300, input: wrap('фраза', line(b.zh, 200)) })).tr }));
   if (b.mode === 'talk') {
     const t = b.turns.slice(-12).map(m => `${m?.me ? 'Ученик' : 'Друг'}: ${line(m?.t, 500)}`).join('\n');
     return give(g, 'tutor', async () => ({ r: await answer(g, { task: 'talk', parts: ['talk'], schema: talk, max: 500, input: wrap('разговор', t) }) }));

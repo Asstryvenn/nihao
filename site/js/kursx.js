@@ -27,7 +27,7 @@ function kxQs(n){const R=kxRows(n.l,n.ti,n.i),P=shuf(FRZ[n.l]?.[n.ti]||[]).filte
  const s=new Set(),W=shuf([...new Set(R.flatMap(frW))]).filter(w=>WM.has(w)&&w.length>1&&!s.has(kqG(WM.get(w)))&&s.add(kqG(WM.get(w)))).slice(0,5).map(w=>WM.get(w));if(W.length>2)ok(KQT.pair(W));
  ok(build(R[0]));ok(say(R[1]||R[0]));return o}
 /* ----- урок задач: настоящие задачи темы по порядку сложности, в физике и химии сначала формула ----- */
-function kxTq(n){const a=[];if(n.s!=='math'){const w=(kqCs({...n,k:'f'})||[]).filter(x=>x.ty==='pick'&&!x.ref);if(w[0])a.push(w[n.r[0]%w.length]);if(n.s==='chem'&&w.length>1)a.push(w[(n.r[0]+1)%w.length])}for(let i=n.r[0];i<n.r[1];i++){const q=bnQ(n.s,n.tp,i);if(q)a.push(kqQ(q))}return a}
+function kxTq(n){const a=[];if(n.s!=='math'){const w=(kqCs({...n,k:'f'})||[]).filter(x=>x.ty==='pick'&&!x.ref);if(w[0])a.push(w[n.r[0]%w.length]);if(n.s==='chem'&&w.length>1)a.push(w[(n.r[0]+1)%w.length])}for(let i=n.r[0];i<n.r[1];i++){const q=bnOk(n.s,n.tp,i)&&bnQ(n.s,n.tp,i);if(q)a.push(kqQ(q))}/* условий на языке человека мало: добираем задачами темы, числа каждый раз новые */for(let g=0,sn=new Set();a.length<6&&g<12;g++){const q=shOwn(n.s,n.tp,sn);if(q)a.push(q)}return a}
 const kxMake=n=>n.m?kxRWq(n):n.k==='q'?kxQs(n):kxTq(n);
 /* кто уже учил слова в старых разделах, тому новые темы засчитываем */
 const kxMv=l=>{const s=kqS();if(l<3||s['m'+l])return;s['m'+l]=1;const a=kqMix(kqW(l)),kn=new Set();for(let i=0,u=0;i<a.length;i+=30,u++){const p=a.slice(i,i+30),ls=[];for(let j=0;j<p.length;j+=6)ls.push(p.slice(j,j+6));if(ls.at(-1).length<4&&ls[1])ls.at(-2).push(...ls.pop());ls.forEach((g,j)=>{if(s.d[`h${l}:${u}:${j}`])g.forEach(w=>kn.add(w[0]))})}

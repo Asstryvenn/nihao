@@ -2,7 +2,7 @@
 let base='home',quiet=false,mapBox=null;
 const cost=(u,en)=>en&&u.minEn?u.minEn:u.min;
 const EN={pku:'Peking University',thu:'Tsinghua University',fdu:'Fudan University',sjtu:'Shanghai Jiao Tong University',zju:'Zhejiang University',nju:'Nanjing University',tongji:'Tongji University',whu:'Wuhan University',hit:'Harbin Institute of Technology',bit:'Beijing Institute of Technology',sysu:'Sun Yat-sen University',xjtu:"Xi'an Jiaotong University",scu:'Sichuan University',xmu:'Xiamen University',hust:'Huazhong University of Science and Technology',seu:'Southeast University',scut:'South China University of Technology',buaa:'Beihang University',uestc:'University of Electronic Science and Technology of China',blcu:'Beijing Language and Culture University'};
-const nm=u=>st.lang==='en'?EN[u.id]:T(u.name),ns=u=>st.lang==='en'?u.en.split(' ').find(x=>/^[A-Z]{3,}$/.test(x))||EN[u.id].replace(' University',''):u.short;
+const nm=u=>st.lang==='en'?EN[u.id]:T(u.name),ns=u=>st.lang==='en'?u.en.split(' ').find(x=>/^[A-Z]{3,}$/.test(x))||EN[u.id].replace(' University',''):T(u.short);
 const RW='data-raw';
 const dl=u=>u.dl?`<span>до ${u.dl[1]}</span>`:'<span>срок уточняем</span>';
 const heart=u=>`<button class="hb" data-do="fav:${u.id}" aria-pressed="${st.fav.includes(u.id)}" aria-label="Сохранить вуз">${ic('heart')}</button>`;
@@ -16,7 +16,7 @@ let allP=false;
 function plist(){const m=+st.live*12,r=U.filter(u=>u.dorm).map(u=>({u,t:u.min+u.dorm+m})).sort((a,b)=>a.t-b.t),v=allP?r:r.slice(0,8),mx=v.at(-1).t;return v.map(({u,t})=>`<a href="#vuz-${u.id}"><span ${RW}>${ns(u)}</span><span class="bar"><i class="c1" style="width:${u.min/mx*100}%"></i><i class="c2" style="width:${u.dorm/mx*100}%"></i><i class="c3" style="width:${m/mx*100}%"></i></span><b class="num" ${RW}>${nf(t)}</b></a>`).join('')}
 const faqH=a=>a.map(f=>`<details><summary><span>${f[0]}</span>${ic('plus')}</summary><div><p>${f[1]}</p></div></details>`).join('');
 const gcard=g=>`<a href="#gayd-${g.id}"><div class="ph"${lq('img/'+g.img+'.jpg')}><img src="${th('img/'+g.img+'.jpg')}" alt="" loading="lazy" decoding="async"></div><h3>${g.t}</h3><p>${g.d}</p></a>`;
-let dw=null,df=false;const demo=()=>{const e=$('#demo');if(!e)return;dw=dw||P1(HSK.filter(w=>w[4]<3));e.innerHTML=`<span class="zh ${dw[0].length>3?'l':''}" ${RW}>${dw[0]}</span>${df?`<span class="py" ${RW}>${dw[1]}</span><span class="mn" ${RW}>${mean(dw)}</span>`:''}<span class="row" style="justify-content:center"><button class="btn sml ${df?'':'s'}" data-do="demo">${df?'Следующее слово':'Показать перевод'}</button><button class="ib" data-do="say:${dw[0]}" aria-label="Послушать">${ic('say')}</button></span>`};
+let dw=null,df=false;const demo=()=>{const e=$('#demo');if(!e)return;dw=dw||P1(HSK.filter(w=>w[4]<3));e.innerHTML=`<span class="zh ${dw[0].length>3?'l':''}" ${RW}>${dw[0]}</span>${df?`<span class="py" ${RW}>${dw[1]}</span><span class="mn" ${RW}>${mean(dw)}</span>`:''}<span class="row" style="justify-content:center"><button class="btn sml ${df?'':'s'}" data-do="demo">${df?'Следующее слово':'Показать перевод'}</button><button class="ib" data-do="say:${dw[0]}" aria-label="${L('Listen','Послушать','Тыңдау')}">${ic('say')}</button></span>`};
 ACT.demo=()=>{if(df)dw=null;df=!df;demo()};
 Object.assign(ACT,{quick(i){st.f={...F0,...QUICK[i][1]};st.mode='full';save();location.hash='vuzy'},allp(b){allP=!allP;$('#pl').innerHTML=plist();$('[data-do=allp]').textContent=T(allP?'Показать меньше':'Показать все вузы')},
  cal(a){const [d,t]=a.split('|');ics([{d,t}],'feiluna-srok')},

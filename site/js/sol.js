@@ -9,7 +9,9 @@ const S_RU=/[а-яё]/i;
 const sTerm=t=>SOLT.get(t)??SOLT.get(t.toLowerCase());
 /* казахский: те же шаблоны, словарь data/sol_kk.json грузится только для него */
 let KKD=null,kkP=null;
-const kkLoad=()=>kkP||(kkP=dj('sol_kk').then(d=>{KKD=d;if(st.lang==='kk')G?drawGo():render(1)}).catch(()=>{kkP=null}));
+const kkLoad=()=>kkP||(kkP=dj('sol_kk').then(d=>{KKD=d;if(st.lang==='kk'&&window.BOOTED)G?drawGo():render(1)}).catch(()=>{kkP=null}));
+/* казахский показываем только вместе со словарями, иначе сначала мелькает русский. Ждём не дольше четырёх секунд */
+const kkAll=()=>st.lang==='kk'?Promise.race([Promise.all([kkLoad(),kkRdy()]),new Promise(r=>setTimeout(r,4000))]):Promise.resolve();
 const kTerm=t=>KKD.t[t]??KKD.t[t.toLowerCase()]??KKD.t[t[0].toLowerCase()+t.slice(1)];
 function trKk(s){if(!KKD){kkLoad();return s}let m,t;if(t=KKD.x[s]??kTerm(s))return t;
  if((m=s.match(/^Как по-китайски «(.+)»\?$/))&&(t=kTerm(m[1])))return `«${t}» қытайша қалай болады?`;

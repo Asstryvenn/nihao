@@ -20,7 +20,7 @@ async function say(t,slow){t=String(t).trim();if(!t)return;const n=++vN,rate=slo
   if(voices.length&&!v){end();return toast('На устройстве нет китайского голоса')}const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=slow?.55:.85;if(v)u.voice=v;u.onend=u.onerror=end;s.speak(u)}catch(e){end()}}
 /* пара кнопок: обычная скорость и медленно */
 const wav='<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b></i>';
-const spk=(t,big)=>`<span class="spk ${big?'big':''}"><button type="button" data-do="say:${esc(t)}" aria-label="Послушать">${ic('say')}${wav}${big?`<span data-raw>${L('Listen','Послушать','Тыңдау')}</span>`:''}</button><button type="button" data-do="slow:${esc(t)}" aria-label="Послушать медленно">${wav}<span data-raw>${big?L('Slowly','Медленно','Баяу'):'0.7x'}</span></button></span>`;
+const spk=(t,big)=>`<span class="spk ${big?'big':''}"><button type="button" data-do="say:${esc(t)}" aria-label="${L('Listen','Послушать','Тыңдау')}">${ic('say')}${wav}${big?`<span data-raw>${L('Listen','Послушать','Тыңдау')}</span>`:''}</button><button type="button" data-do="slow:${esc(t)}" aria-label="${L('Listen slowly','Послушать медленно','Баяу тыңдау')}">${wav}<span data-raw>${big?L('Slowly','Медленно','Баяу'):'0.7x'}</span></button></span>`;
 /* цвет тона: 1 красный, 2 зелёный, 3 синий, 4 фиолетовый */
 const TONE=[/[āēīōūǖ]/i,/[áéíóúǘ]/i,/[ǎěǐǒǔǚ]/i,/[àèìòùǜ]/i];
 const toned=p=>esc(p).replace(/[bpmfdtnlgkhjqxzcsryw]{0,2}[iuüīíǐìūúǔùǖǘǚǜ]?[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng?(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|r(?![aeiouāáǎàēéěèīíǐìōóǒòūúǔù]))?/gi,s=>{const i=TONE.findIndex(r=>r.test(s));return `<i class="t${i+1}">${s}</i>`});
@@ -44,8 +44,8 @@ const reveal=()=>{}; // появление при прокрутке убран�
 let KKW=null,kkwP=null;const kkRdy=()=>st.lang!=='kk'||KKW?Promise.resolve():kkwP||(kkwP=dj('hsk_kk').then(d=>{KKW=d}).catch(()=>{kkwP=null}));
 const kkGet=(o,i,f)=>{const r=o[i];Object.defineProperty(o,i,{enumerable:true,configurable:true,get:()=>st.lang==='kk'&&KKW&&f(r)||r})};
 const kkWd=w=>{kkGet(w,2,()=>KKW.w[w[0]]);if(w[5]?.[2])kkGet(w[5],2,r=>KKW.e[r])};
-const DJ={};const dj=n=>DJ[n]||(DJ[n]=fetch('data/'+n+'.json'+(window.VER||'')).then(r=>r.ok?r.json():Promise.reject(Error(n))).then(d=>n==='hsk3_words'?kkRdy().then(()=>(d.forEach(kkWd),d)):d).catch(e=>{delete DJ[n];throw e}));
-HSK.forEach(kkWd);kkRdy().then(()=>{if(KKW)document.readyState==='complete'?render(1):addEventListener('load',()=>render(1))});
+const DJ={};const dj=n=>DJ[n]||(DJ[n]=fetch('data/'+n+'.json'+(window.VER||'')).then(r=>r.ok?r.json():Promise.reject(Error(n))).then(d=>n.startsWith('hsk3_words')?kkRdy().then(()=>(d.forEach(kkWd),d)):d).catch(e=>{delete DJ[n];throw e}));
+HSK.forEach(kkWd);kkRdy().then(()=>{if(KKW&&window.BOOTED)document.readyState==='complete'?render(1):addEventListener('load',()=>render(1))});
 const srcL=t=>`<p class="srcl">${ic('book')}<span>${t}</span></p>`;
 const bdg=o=>o?`<span class="bdg of">${ic('shield')}Формат CSCA 2026</span>`:`<span class="bdg">Тренажёр Feiluna</span>`;
 /* сообщение об ошибке в задании */
