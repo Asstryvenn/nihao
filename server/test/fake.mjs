@@ -1,7 +1,7 @@
 /* Заменители Supabase, Resend и Telegram для проверки без ключей */
 import { createServer } from 'node:http';
 import { randomUUID, createHash, createHmac } from 'node:crypto';
-export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [], ai_usage: [], hits: [], activity: [], settings: [], content: [], billing_events: [], pay_orders: [], admin_log: [], ai_memory: [], ai_insights: [], ai_daily: [], ai_training_logs: [] };
+export const T = { users: [], profiles: [], otp_codes: [], telegram_links: [], saved_unis: [], notification_log: [], feedback: [], ai_usage: [], hits: [], activity: [], settings: [], content: [], billing_events: [], pay_orders: [], admin_log: [], ai_memory: [], ai_insights: [], ai_daily: [], ai_training_logs: [], visits: [] };
 /* AI.say: свой ответ для схемы. Вопрос вида «ЗОВИ имя {json}» заставляет заменитель вызвать инструмент */
 export const AI = { reqs: [], status: 200, say: {}, kill: '' }, PL = { reqs: [], pays: {}, mode: '', key: 'test_secret_key', n: 1000 };
 /* подпись Freedom Pay, своя копия по документации: сервер проверяем не его же кодом */
@@ -37,6 +37,20 @@ const polar = (req, p, b, out) => {
   if (m === 'PATCH') s.cancel_at_period_end = b.cancel_at_period_end;
   return out(s);
 };
+/* то же, что считает admin_visits в Supabase */
+export const visits = n => {
+  const L = s => new Date(Date.parse(s) + 5 * 36e5), D = s => L(s).toISOString().slice(0, 10), day = i => new Date(Date.now() + 5 * 36e5 - i * 864e5).toISOString().slice(0, 10), from = day(n - 1);
+  const e = T.visits.filter(x => D(x.at) >= from), by = (a, f) => { const m = new Map(); for (const x of a) { const k = f(x); m.set(k, [...(m.get(k) || []), x]); } return [...m.values()]; }, u = (a, k) => new Set(a.map(x => x[k])).size, avg = a => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
+  const s = by(e, x => x.sid).map(a => ({ ...a[0], a0: a.map(x => x.at).sort()[0], a1: a.map(x => x.at).sort().at(-1), views: a.filter(x => x.k === 'view').length, taps: a.filter(x => ['tap', 'film'].includes(x.k)).length, tm: a.filter(x => x.k === 'time').reduce((m, x) => m + x.ms, 0), acc: a.some(x => x.acc), a }));
+  const top = k => by(s, x => x[k]).map(a => [a[0][k], a.length]).sort((x, y) => y[1] - x[1]), hr = by(s, x => L(x.a0).getUTCDay() + ':' + L(x.a0).getUTCHours());
+  return { n, now: u(T.visits.filter(x => Date.parse(x.at) > Date.now() - 3e5), 'sid'), people: u(e, 'vid'), visits: s.length, views: e.filter(x => x.k === 'view').length, taps: s.reduce((m, x) => m + x.taps, 0), avg: avg(s.map(x => x.tm)), one: s.filter(x => x.views <= 1 && !x.taps).length,
+    days: [...Array(n)].map((_, i) => day(n - 1 - i)).map(d => ({ d, p: u(e.filter(x => D(x.at) === d), 'vid'), v: e.filter(x => D(x.at) === d && x.k === 'view').length, r: T.profiles.filter(x => D(x.created_at) === d).length })),
+    hours: hr.map(a => [L(a[0].a0).getUTCDay() || 7, L(a[0].a0).getUTCHours(), a.length]),
+    pages: by(e.filter(x => ['view', 'time'].includes(x.k)), x => x.p).map(a => ({ p: a[0].p, v: a.filter(x => x.k === 'view').length, u: u(a, 'sid'), ms: avg(a.filter(x => x.k === 'time' && x.ms).map(x => x.ms)), sc: avg(a.filter(x => x.k === 'time').map(x => x.sc)) })).sort((x, y) => y.v - x.v),
+    taps_top: by(e.filter(x => x.k === 'tap'), x => x.p + '|' + x.a).map(a => ({ p: a[0].p, a: a[0].a, l: a[0].l, n: a.length, u: u(a, 'sid') })).sort((x, y) => y.n - x.n), films: by(e.filter(x => x.k === 'film'), x => x.a).map(a => ({ a: a[0].a, l: a[0].l, n: a.length, u: u(a, 'sid') })).sort((x, y) => y.n - x.n), errs: by(e.filter(x => x.k === 'err'), x => x.p + x.l).map(a => ({ p: a[0].p, l: a[0].l, n: a.length, at: a[0].at })),
+    src: top('src'), dev: top('dev'), br: top('br'), lang: top('lang'), cc: top('cc'), way: { all: s.length, try: u(e.filter(x => x.k === 'film' || /^kino/.test(x.p) || ['proba', 'profs'].includes(x.p)), 'sid'), reg: u(e.filter(x => ['start', 'register'].includes(x.p)), 'sid'), new: T.profiles.filter(x => D(x.created_at) >= from).length },
+    live: s.sort((x, y) => (x.a1 < y.a1 ? 1 : -1)).slice(0, 40).map(x => ({ s: x.sid, a: x.a0, b: x.a1, src: x.src, lang: x.lang, dev: x.dev, br: x.br, cc: x.cc, acc: x.acc, ms: x.tm, e: x.a.slice(0, 80).map(z => [z.at, z.k, z.p, z.l, z.ms, z.sc]) })) };
+};
 export const mails = [], tgs = [];
 export const G = { claims: {}, last: {} };
 export const flags = { mailFail: 0, tg403: 0 };
@@ -46,9 +60,11 @@ const DEF = {
   otp_codes: () => ({ id: randomUUID(), attempts: 0, used_at: null, created_at: new Date().toISOString() }),
 };
 DEF.pay_orders = () => ({ status: 'new', payment_id: null, card: null, till: null, created_at: new Date().toISOString() });
+DEF.visits = () => ({ id: ++vn, at: new Date().toISOString() });
+let vn = 0;
 DEF.ai_memory = () => ({ id: randomUUID(), created_at: new Date().toISOString() });
 DEF.ai_training_logs = () => ({ id: randomUUID(), user_feedback: null, is_reference: false, created_at: new Date().toISOString() });
-const PK = { ai_memory: ['id'], ai_insights: ['user_id', 'topic'], ai_daily: ['user_id', 'day'], ai_training_logs: ['id'], profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'], feedback: ['id'], ai_usage: ['id'], hits: ['k'], activity: ['user_id', 'day'], settings: ['key'], content: ['kind', 'id'], billing_events: ['id'], pay_orders: ['id'], admin_log: ['id'] };
+const PK = { ai_memory: ['id'], ai_insights: ['user_id', 'topic'], ai_daily: ['user_id', 'day'], ai_training_logs: ['id'], profiles: ['id'], otp_codes: ['id'], telegram_links: ['token_hash'], saved_unis: ['user_id', 'uni_id'], notification_log: ['user_id', 'day', 'channel'], feedback: ['id'], ai_usage: ['id'], hits: ['k'], activity: ['user_id', 'day'], settings: ['key'], content: ['kind', 'id'], billing_events: ['id'], pay_orders: ['id'], admin_log: ['id'], visits: ['id'] };
 const val = v => (v === 'null' ? null : v === 'true' ? true : v === 'false' ? false : v);
 const pass = (r, q) => [...q].every(([k, v]) => {
   if (['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) return true;
@@ -67,6 +83,7 @@ export const start = port => new Promise(res => {
     let t = ''; for await (const c of req) t += c;
     if (req.url === '/token') { const q = new URLSearchParams(t); G.last = Object.fromEntries(q); rs.writeHead(q.get('code') === 'good' ? 200 : 400, { 'content-type': 'application/json' }); return rs.end(JSON.stringify({ id_token: 'x.' + Buffer.from(JSON.stringify(G.claims)).toString('base64url') + '.y' })); }
     if (/^\/(init_payment|make_recurring_payment|get_status3\.php)$/.test(req.url)) return pay(req.url.slice(1), Object.fromEntries(new URLSearchParams(t)), rs);
+    if (req.url === '/cognitiveservices/v1') { AI.say1 = { xml: t, h: req.headers }; if (AI.mute) { rs.writeHead(429); return rs.end('secret detail'); } rs.writeHead(200, { 'content-type': 'audio/mpeg' }); return rs.end(Buffer.from('mp3-звук')); }
     const b = t ? JSON.parse(t) : null, u = new URL(req.url, 'http://x'), out = (o, c = 200) => { rs.writeHead(c, { 'content-type': 'application/json' }); rs.end(o === undefined ? '' : JSON.stringify(o)); }, p = u.pathname;
     try {
       if (p.startsWith('/v1/') && p !== '/v1/chat/completions') return polar(req, p, b, out);
@@ -107,6 +124,7 @@ export const start = port => new Promise(res => {
         if (f === 'unhit') { if (h) h.n--; return out(null); }
         if (f === 'ai_spent') return out(T.ai_usage.reduce((n, x) => n + +x.cost, 0));
         if (f === 'admin_stats') return out({ users: T.profiles.length, active7: 12, saved: 84, pro: 2, tickets: 2, ai_day: 14, ai_month: 312, cost_day: 0.0042, cost_month: 0.1261, days: T.admin_days || [] });
+        if (f === 'admin_visits') return T.novis ? out({ message: 'нет функции' }, 404) : out(visits(b.p_days));
         if (f === 'admin_users') return out({ total: T.profiles.length, rows: T.profiles.map(x => ({ id: x.id, email: x.email, name: x.name, created_at: x.created_at, verified: x.email_verified, role: x.role, blocked: x.blocked, plan: x.plan, plan_expires_at: x.plan_expires_at, ank: x.data.ank, saved: 0 })) });
       }
       const k = p.replace('/rest/v1/', ''), q = u.searchParams, pref = req.headers.prefer || '', one = (req.headers.accept || '').includes('vnd.pgrst.object');

@@ -39,7 +39,13 @@ const uIso=u=>nextR(u)?.[0]||'';
 const canGo=u=>{const d=dleft(uIso(u));return d.k==='ok'||d.k==='hot'};
 const reveal=()=>{}; // появление при прокрутке убрано: из-за него блоки налезали друг на друга
 /* свои файлы данных, грузятся один раз */
-const DJ={};const dj=n=>DJ[n]||(DJ[n]=fetch('data/'+n+'.json'+(window.VER||'')).then(r=>r.ok?r.json():Promise.reject(Error(n))).catch(e=>{delete DJ[n];throw e}));
+/* казахские значения слов HSK, примеров и частей иероглифов: data/hsk_kk.json, грузится только для казахского.
+ w[2] и пример остаются на месте, просто отдают нужный язык */
+let KKW=null,kkwP=null;const kkRdy=()=>st.lang!=='kk'||KKW?Promise.resolve():kkwP||(kkwP=dj('hsk_kk').then(d=>{KKW=d}).catch(()=>{kkwP=null}));
+const kkGet=(o,i,f)=>{const r=o[i];Object.defineProperty(o,i,{enumerable:true,configurable:true,get:()=>st.lang==='kk'&&KKW&&f(r)||r})};
+const kkWd=w=>{kkGet(w,2,()=>KKW.w[w[0]]);if(w[5]?.[2])kkGet(w[5],2,r=>KKW.e[r])};
+const DJ={};const dj=n=>DJ[n]||(DJ[n]=fetch('data/'+n+'.json'+(window.VER||'')).then(r=>r.ok?r.json():Promise.reject(Error(n))).then(d=>n==='hsk3_words'?kkRdy().then(()=>(d.forEach(kkWd),d)):d).catch(e=>{delete DJ[n];throw e}));
+HSK.forEach(kkWd);kkRdy().then(()=>{if(KKW)document.readyState==='complete'?render(1):addEventListener('load',()=>render(1))});
 const srcL=t=>`<p class="srcl">${ic('book')}<span>${t}</span></p>`;
 const bdg=o=>o?`<span class="bdg of">${ic('shield')}Формат CSCA 2026</span>`:`<span class="bdg">Тренажёр Feiluna</span>`;
 /* сообщение об ошибке в задании */

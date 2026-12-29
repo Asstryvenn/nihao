@@ -22,7 +22,7 @@ export function load(dir) {
   const bank = Object.fromEntries(['math', 'physics', 'chem'].map(k => [k, Object.entries(JSON.parse(readFileSync(`${dir}/data/bank_${k}.json`, 'utf8'))).map(([t, q]) => [t, q.length]).sort((x, y) => y[1] - x[1])]));
   /* теория уроков и термины CSCA: те же файлы, что читает сайт */
   const js1 = f => JSON.parse(readFileSync(`${dir}/data/${f}.json`, 'utf8')), les = { ru: Object.fromEntries(js1('csca_tasks').topics.map(t => [t.subject + ':' + t.topic, t])), en: js1('csca_en'), kk: js1('csca_kk') };
-  return { bank, les, terms: js1('terms'), U: g('U'), UX: g('UX'), EN: g('EN'), GUIDES: g('GUIDES'), FAQ: g('FAQ'), PD: g('PD'), cscaT: g('cscaT'), WC: g('WC'), MON: g('MON'), MONS: g('MONS'), miss: g('MISS'), T: (l, s) => { st.lang = l; return T0(s); } };
+  return { bank, les, terms: js1('terms'), kino: js1('kino'), words: js1('hsk3_words'), wkk: js1('hsk_kk').w, ekk: js1('hsk_kk').e, U: g('U'), UX: g('UX'), EN: g('EN'), GUIDES: g('GUIDES'), FAQ: g('FAQ'), PD: g('PD'), cscaT: g('cscaT'), WC: g('WC'), MON: g('MON'), MONS: g('MONS'), miss: g('MISS'), T: (l, s) => { st.lang = l; return T0(s); } };
 }
 
 /* Страница для поиска это тот же index.html, только со своим текстом внутри. Язык берём из адреса.

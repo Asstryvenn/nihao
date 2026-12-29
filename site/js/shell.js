@@ -8,10 +8,10 @@ const SEC=[
  ['Insights','Прогресс','Прогресс',[['plan','plan','Study plan','План','Жоспар'],['stats','chart','Analytics','Аналитика','Аналитика'],['review','redo','Mistakes','Ошибки','Қателер'],['marked','mark','Saved questions','Сохранённые задачи','Сақталған есептер']]],
  ['My application','Моя заявка','Менің өтінімім',[['saved','heart','My list','Мои вузы','Менің ЖОО-ларым'],['esse','pen','Essays','Эссе','Эссе'],['dokumenty','doc','Documents','Документы','Құжаттар'],['gaydy','book','Guides','Гайды','Гайдтар'],['roditeli','users','For parents','Родителям','Ата-аналарға']]]];
 const secL=x=>L(x[2],x[3],x[4]),SECA=SEC.flatMap(g=>g[3]);
-const PUB=['home','page','start','login','register','zabyl','kod','privacy','terms','about','sources','nf','err','support','changelog'];const OPN=['roditeli'];
+const PUB=['home','page','start','login','register','zabyl','kod','privacy','terms','about','sources','nf','err','support','changelog'];const OPN=['roditeli','proba','profs'];
 /* внутрь только с аккаунтом: гость попадает на регистрацию, а после неё туда, куда шёл */
 const GW='feiluna-next',gwGet=()=>{try{return sessionStorage.getItem(GW)||''}catch(e){return ''}},gwSet=h=>{try{h?sessionStorage.setItem(GW,h):sessionStorage.removeItem(GW)}catch(e){}};
-const gwOpen=h=>PUB.includes(h)||OPN.includes(h)||h in PARTS||['refund','cookies','pricing'].includes(h);
+const gwOpen=h=>PUB.includes(h)||OPN.includes(h)||h==='kino'||h.startsWith('kino-')||h in PARTS||['refund','cookies','pricing'].includes(h);
 const gwOwn=h=>Object.hasOwn(V,h)||/^(vuz|uni|urok|gayd|zhivoi|opyty|grafy|terminy|settings|admin|kino|slova)-/.test(h)||h==='test';
 const inn=()=>!!st.user?.email;
 function gate(h){/* аккаунт уже есть: регистрация и вход не нужны. Если сеанс на сервере кончился, вход остаётся открытым */

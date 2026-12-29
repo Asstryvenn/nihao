@@ -70,8 +70,6 @@ function walk(root){if(st.lang==='ru')return;if(root.nodeType===3){if(!skip(root
 new MutationObserver(m=>{if(st.lang!=='ru')for(const x of m){if(x.type==='characterData')walk(x.target);else x.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
 const cnt=n=>n+' '+plural(n,'вуз','вуза','вузов');
-const RKK=()=>st.lang==='kk'?'data-raw':'';const RUK=()=>st.lang==='kk'?RUS():'';
-const RUS=()=>st.lang==='ru'?'':`<p class="nt" style="margin:18px 0">Этот текст пока только на русском.</p>`;
 
 /* ---------- деньги ---------- */
 const CUR={CNY:['¥',1,'Юань'],KZT:['₸',68.97,'Тенге'],RUB:['₽',12.38,'Рубль'],UZS:['сум',1791.96,'Сум'],USD:['$',.149,'Доллар']};

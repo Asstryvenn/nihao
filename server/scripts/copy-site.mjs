@@ -18,11 +18,12 @@ let g = n;
 if (has('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET')) g = swap(g, 'google:false', 'google:true');
 if (has('RESEND_API_KEY', 'EMAIL_FROM')) g = swap(g, 'mail:false', 'mail:true');
 if (has('OPENAI_API_KEY')) g = swap(g, 'ai:false', 'ai:true');
+if (has('OPENAI_API_KEY', 'AZURE_SPEECH_KEY', 'AZURE_SPEECH_REGION')) g = swap(g, 'say:false', 'say:true');
 if (process.env.SELL_PRO === '1') g = swap(g, 'sell:false', 'sell:true');
 if (has('POLAR_ACCESS_TOKEN', 'POLAR_WEBHOOK_SECRET', 'POLAR_PRODUCT_MONTH', 'POLAR_PRODUCT_YEAR')) g = swap(g, "pay:''", "pay:'polar'");
 writeFileSync(f, g);
 /* сменились ключи: браузеры берут свежую копию, а не старую из памяти */
-const w = at('../public/sw.js'), mark = (g.includes('google:true') ? 'g' : '') + (g.includes('mail:true') ? 'm' : '') + (g.includes('ai:true') ? 'a' : '') + (g.includes('sell:true') ? 's' : '') + (g.includes("pay:'polar'") ? 'p' : '');
+const w = at('../public/sw.js'), mark = (g.includes('google:true') ? 'g' : '') + (g.includes('mail:true') ? 'm' : '') + (g.includes('ai:true') ? 'a' : '') + (g.includes('say:true') ? 'v' : '') + (g.includes('sell:true') ? 's' : '') + (g.includes("pay:'polar'") ? 'p' : '');
 writeFileSync(w, swap(readFileSync(w, 'utf8'), "C='nihao-'+V", `C='nihao-'+V+'${mark}'`));
 /* адрес сайта, страницы для поиска, карта сайта и коды подтверждения */
 const P = 'https://feiluna.com/', given = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, ''), url = given.startsWith('https://') ? given : P.slice(0, -1);

@@ -7,7 +7,7 @@ const exMin=n=>Math.round(n*1.25);/* как в CSCA: 48 вопросов за 60
 const exB=k=>st.sn.ex?.[k];
 /* ----- открытые материалы: официальные образцы и варианты, которые кандидаты записали по памяти. Ссылки проверены 25 декабря 2026 -----
  [экзамен, предмет или уровень, сессия, тег, адрес, предмет для вкладки, название карточки, подпись] */
-const MRD='https://www.meridianeducation.org.uk/s/',CSF='https://csca.cn/files/CSCA_',MON3=(m,y)=>new Date(y,m-1,15).toLocaleDateString({en:'en-GB',ru:'ru-RU',kk:'kk-KZ'}[st.lang],{month:'long'}).replace(/^./,c=>c.toUpperCase())+' '+y;
+const MRD='https://www.meridianeducation.org.uk/s/',CSF='https://csca.cn/files/CSCA_',MON3=(m,y)=>st.lang==='kk'?MONS.kk[m-1].replace(/^./,c=>c.toUpperCase())+' '+y:new Date(y,m-1,15).toLocaleDateString({en:'en-GB',ru:'ru-RU',kk:'kk-KZ'}[st.lang],{month:'long'}).replace(/^./,c=>c.toUpperCase())+' '+y;
 const REFS=()=>{const S=k=>T(PREP[k].name),ex=L('Sample, Chinese and English','Образец, китайский и английский','Үлгі, қытайша және ағылшынша');return [
  ...[['math','%E6%95%B0%E5%AD%A6%E6%A0%B7%E9%A2%98_Mathematics'],['physics','%E7%89%A9%E7%90%86%E6%A0%B7%E9%A2%98_Physics'],['chem','%E5%8C%96%E5%AD%A6%E6%A0%B7%E9%A2%98_Chemistry']].map(x=>['csca',S(x[0]),ex,'of',CSF+x[1]+'%20Sample.pdf',x[0],L('Official sample','Официальный образец','Ресми үлгі'),L('Chinese and English','На китайском и английском','Қытайша және ағылшынша')]),
  ['csca',S('math'),'','re','https://csca.help/past-papers/csca-january-2026-mathematics','math',MON3(1,2026)+L(', with solutions',', с решениями',', шешімімен'),L('47 of 48 questions','47 из 48 задач','48 есептің 47-сі')],

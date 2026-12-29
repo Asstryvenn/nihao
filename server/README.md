@@ -32,6 +32,8 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 
 Модель глубокого режима задаёт `OPENAI_DEEP_MODEL` (необязательно, иначе gpt-6.1-terra). Обе модели можно сменить в `/admin` без сборки.
 
+**Голос тьютора.** Уроки записаны голосом Andrew (на казахском Daulet). Чтобы ответы на вопросы звучали так же, заведи ресурс Speech на portal.azure.com, впиши ключ и регион (например `westeurope`) в Vercel как `AZURE_SPEECH_KEY` и `AZURE_SPEECH_REGION`, сделай Redeploy. Тариф F0 даёт 500 000 знаков в месяц бесплатно. На форуме Microsoft пишут, что для коммерческого сайта нужен платный S0: проверь условия перед продажей Pro. Без ключа ответ показывается текстом. Предел на месяц: `AZURE_SPEECH_MONTH`, по умолчанию 2000 ответов.
+
 **Ядро ИИ.** Код лежит в `lib/ai/`: `brain.js` (сборка запроса), `prompts.js`, `context.js` (что ИИ знает об ученике), `tools.js`, `memory.js`, `schemas.js`, `coach.js`, `train.js`. Адреса: `/api/ai/chat`, `tutor`, `essay`, `chances`, `email`, `coach`, `memory`, `feedback`. Таблицы создаёт `supabase/ai-v31.sql`. Без них ИИ отвечает, но не помнит ученика и не пишет датасет.
 
 **AI & Training.** `/admin` → AI & Training: ответы с лайком и дизлайком, эталоны, экспорт JSONL, поле Custom Fine-Tuned Model ID. OpenAI закрыл самостоятельное дообучение 15 декабря 2026, поэтому поле подходит только для уже существующей модели.
@@ -74,6 +76,7 @@ Next.js на Vercel, база и пароли в Supabase, письма чере
 | `SUPPORT_EMAIL` | куда присылать сообщения из форм поддержки (необязательно) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | бот |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_DEEP_MODEL` | ИИ, последняя необязательна |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `AZURE_SPEECH_MONTH` | голос тьютора для ответов в живом уроке (необязательно) |
 | `ADMIN_EMAILS` | почты владельцев админки через запятую |
 | `SELL_PRO` | `1` включает продажу Pro и лимиты Free |
 | `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCT_MONTH`, `POLAR_PRODUCT_YEAR`, `POLAR_SANDBOX` | оплата через Polar |
