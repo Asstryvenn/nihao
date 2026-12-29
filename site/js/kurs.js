@@ -128,7 +128,7 @@ const kqOd=()=>{const q=kqR.q[kqR.i],v=kqR.v;$('#kqor').innerHTML=q.tk.map(j=>{c
 /* ответ проверен: снизу полоса с итогом */
 function kqRes(ok){const r=kqR,q=r.q[r.i];r.dn=1;r.all++;const first=!r.seen.has(q);r.seen.add(q);
  if(ok){r.ok++;r.cb++;r.mx=Math.max(r.mx,r.cb);kqBeep('ok')}else{r.miss++;r.cb=0;r.h--;r.q.push(q);kqBeep('no')}
- if(first){if(q.w){hlog(q.w[0],+ok);st.h3[q.w[0]]=sm(st.h3[q.w[0]],ok?2:0)}else if(q.ref){log(q.ref.sub,q.ref.k,+ok);errLog(q.ref,+ok)}save()}
+ if(first){if(q.w){hlog(q.w[0],+ok);st.h3[q.w[0]]=sm(st.h3[q.w[0]],ok?2:0)}else if(q.ref){log(q.ref.sub,q.ref.k,+ok);errLog(q.ref,+ok,q.ty==='type'?esc($('#kqin')?.value.trim()||''):q.ty==='pick'&&q.o.length===q.ref.o.length?r.v:null)}save()}
  kqHp();const right=q.rt||(q.ty==='pick'?q.o[q.a]:q.ty==='type'?q.ans:q.ty==='build'?esc(q.sol):q.ty==='order'?q.tok.map((t,i)=>`${i+1}. ${t}`).join('<br>'):'');
  if(q.ty==='pick')$$('#kqb .ops button').forEach((b,i)=>{b.disabled=true;b.className=i===q.a?'ok':i===r.v?'no':'off';$('.abc',b).innerHTML=i===q.a?ic('check'):i===r.v?ic('x'):i+1});else $$('#kqb :is(.ops,.kqln,.kqtk) button,#kqin').forEach(b=>b.disabled=true);
  const W=(q.why||[]).filter(Boolean),wd=q.w?`${kqZ(q.w[0])} ${esc(q.w[1])}, ${esc(kqG(q.w))}`:'',F=$('#kqf'),last=r.h<1;F.className='kqft '+(ok?'ok':'no');

@@ -6,7 +6,7 @@ import { refs } from '@/lib/ai/train.js';
 import { line } from '@/lib/ai/context.js';
 
 export const maxDuration = 60;
-const MODE = { csca: 1, hsk: 1, voice: 1, talk: 1, ask: 1 }, STEP = ['hint', 'trap', 'full'];
+const MODE = { csca: 1, hsk: 1, voice: 1, talk: 1, ask: 1 }, STEP = ['hint', 'trap', 'full', 'why'];
 const words = new Map(); // разбор слова одинаков для всех, второй раз модель не зовём
 /* Тьютор: задачи CSCA по-сократовски, слова HSK по иероглифам, живой урок голосом, разговор на китайском */
 export const POST = route(async req => {
@@ -14,7 +14,7 @@ export const POST = route(async req => {
     size: 60_000,
     check(b, pl) {
       if (!Object.hasOwn(MODE, b.mode)) return ['bad', 400];
-      if (b.mode === 'csca' && (!STEP.includes(b.step) || !cut(b.q?.q, 3000))) return ['bad', 400];
+      if (b.mode === 'csca' && (!STEP.includes(b.step) || !cut(b.q?.q, 3000) || b.step === 'why' && !cut(b.q?.said, 300))) return ['bad', 400];
       if (b.mode === 'hsk' && !/^[\u3400-\u9fff]{1,6}$/.test(b.w || '')) return ['bad', 400];
       if (['voice', 'ask'].includes(b.mode) && !cut(b.q, 1500).trim()) return ['bad', 400];
       if (b.mode === 'talk' && !Array.isArray(b.turns)) return ['bad', 400];
@@ -29,12 +29,12 @@ export const POST = route(async req => {
     const base = [`Тема: ${t || 'не указана'}`, `Условие: ${text}`, opts.length ? `Варианты: ${opts.join(' | ')}` : '', said ? `Ученик выбрал: ${said}` : 'Ученик ещё не ответил.', h ? `Формулы темы: ${h.formulas.map(f => f[0]).join('; ')}` : ''];
     /* в подсказке решения нет даже в запросе: модели нечего выдать раньше времени */
     if (b.step !== 'hint') base.push(`Ловушки: ${[own?.trap || cut(q.trap, 500), ...(h?.traps || []).slice(0, 3)].filter(Boolean).join(' ')}`);
-    if (b.step === 'full') base.push(`Верный ответ: ${own?.o[0] || cut(q.a, 300)}`, `Решение: ${(own?.w || (Array.isArray(q.w) ? q.w : []).map(x => cut(x, 500))).slice(0, 6).filter(Boolean).join(' ')}`, own?.fast || q.fast ? `Быстрый путь: ${own?.fast || cut(q.fast, 600)}` : '');
-    const big = b.step === 'full' && b.deep === true ? await g.big() : g.fast, ask = `Задача: ${text}${opts.length ? `\nВарианты: ${opts.join(' | ')}` : ''}\nПросьба: ${{ hint: 'дай подсказку', trap: 'покажи ловушку', full: 'покажи полное решение' }[b.step]}`;
+    if (b.step === 'full' || b.step === 'why') base.push(`Верный ответ: ${own?.o[0] || cut(q.a, 300)}`, `Решение: ${(own?.w || (Array.isArray(q.w) ? q.w : []).map(x => cut(x, 500))).slice(0, 6).filter(Boolean).join(' ')}`, own?.fast || q.fast ? `Быстрый путь: ${own?.fast || cut(q.fast, 600)}` : '');
+    const big = b.step === 'full' && b.deep === true ? await g.big() : g.fast, ask = `Задача: ${text}${opts.length ? `\nВарианты: ${opts.join(' | ')}` : ''}\nПросьба: ${{ hint: 'дай подсказку', trap: 'покажи ловушку', full: 'покажи полное решение', why: `я выбрал «${said}». Объясни, почему это неверно` }[b.step]}`;
     const messages = [{ role: 'system', content: system(g.s, ['tutor', b.step], { lang: g.lang, refs: await refs('tutor'), data: wrap('задача', base.filter(Boolean).join('\n')) }) }, { role: 'user', content: ask }];
     return stream(g, async function* (signal) {
       if (g.slow) yield { fast: 1 };
-      const r = yield* flow(g, { task: 'tutor', model: big, messages, max: { hint: 220, trap: 400, full: 1500 }[b.step] * (big === g.fast ? 1 : 3), signal });
+      const r = yield* flow(g, { task: 'tutor', model: big, messages, max: { hint: 220, trap: 400, full: 1500, why: 600 }[b.step] * (big === g.fast ? 1 : 3), signal });
       const log = ticket('tutor', ask, r.text.trim()); if (log) yield { log: log.k, i: ask };
       yield { end: r.end || 'stop' };
     });

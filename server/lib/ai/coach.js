@@ -31,16 +31,19 @@ export async function insights(p, s) {
   if (rows.length) await db.from('ai_insights').upsert(rows);
   return rows.filter(r => r.strong_at && Date.now() - Date.parse(r.strong_at) < 7 * 864e5).map(r => r.topic).slice(0, 3);
 }
+/* модель иногда отвечает не на том языке: такой текст не показываем и не храним */
+export const inLang = (t, l) => { const s = String(t || '').replace(/«[^»]*»|"[^"]*"|“[^”]*”/g, ''), cyr = /[а-яё]/i.test(s), kk = /[әғқңөұүһі]/i.test(s); return !s.trim() || (l === 'en' ? !cyr : l === 'kk' ? kk : cyr && !kk); };
+const fits = (p, l) => inLang(p?.headline, l) && (p?.steps || []).every(x => inLang(x.text, l));
 export async function plan(g, s, { after, ai }) {
   const db = admin(), d = today(), { data: old, error } = await db.from('ai_daily').select('lang,plan,n').eq('user_id', g.p.id).eq('day', d).maybeSingle();
-  if (old && old.lang === g.lang && (!after || old.n >= 4)) return old.plan;
+  if (old && old.lang === g.lang && fits(old.plan, g.lang) && (!after || old.n >= 4)) return old.plan;
   const l = tasks(s, g.lang), byId = id => l.find(x => x.id === id), out = x => ({ kind: x.kind, arg: x.arg || '', min: x.min, text: x.text });
   let r = { ai: 0, headline: '', steps: l.slice(0, 3).map(out) };
   /* коуч работает, пока потрачено меньше 70% бюджета: остальное бережём для вопросов людей. Без таблицы нечем запомнить план, значит и модель не зовём */
   if (ai && !error && (old?.n || 0) < 4 && ((await spent()) ?? 1e9) < g.s.ai.month_usd * 0.7) try {
     const v = await answer(g, { task: 'coach', parts: ['coach'], schema, max: 400, data: wrap('ученик', `Имя: ${s.name || 'не указано'}. Дней подряд: ${s.streak}. Сегодня решено задач: ${s.T.today}.${after ? ' Только что закончил пробник или тест.' : ''}`), input: wrap('задания', l.map(x => `${x.id}: ${x.text} (${x.min} мин; ${x.why})`).join('\n')) });
-    const st = v.steps.filter((x, i, a) => byId(x.id) && a.findIndex(y => y.id === x.id) === i).map(x => ({ ...out(byId(x.id)), text: x.text || byId(x.id).text }));
-    if (st.length) r = { ai: 1, headline: v.headline, steps: st };
+    const st = v.steps.filter((x, i, a) => byId(x.id) && a.findIndex(y => y.id === x.id) === i).map(x => ({ ...out(byId(x.id)), text: x.text && inLang(x.text, g.lang) ? x.text : byId(x.id).text }));
+    if (st.length) r = { ai: 1, headline: inLang(v.headline, g.lang) ? v.headline : '', steps: st };
   } catch (e) { console.error('coach:', e.message); }
   if (!error) await db.from('ai_daily').upsert({ user_id: g.p.id, day: d, lang: g.lang, plan: r, n: (old?.n || 0) + 1 });
   return r;

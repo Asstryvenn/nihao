@@ -26,8 +26,11 @@ const tuMd=x=>x.t?chMd(x.t,{live:x.run}).join(''):`<p class="mute">${L('Thinking
 const tuH=(q,done)=>{if(!aiSrv()||!q.sub)return '';const t=tuOf(),run=t.l.some(x=>x.run),nx=done?(t.l.some(x=>x.s==='full')?'':'full'):TUS.find(s=>!t.l.some(x=>x.s===s));
  return `<section class="tut" data-raw aria-label="${L('Tutor','Тьютор','Тьютор')}">${t.l.map((x,i)=>`<article class="tum" data-tu="${i}"><b>${tuT()[x.s]}</b><div class="nq-t">${tuMd(x)}</div>${x.err?`<p class="er" role="alert">${x.err}</p>`:''}${x.h||''}</article>`).join('')}${nx&&!run?`<button type="button" class="btn s sml" data-do="tut:${nx}">${ic('spark')}${done?L('Ask the tutor to explain','Пусть объяснит тьютор','Тьютор түсіндірсін'):TUN()[nx]}</button>`:''}</section>`};
 const tuR=()=>{const e=$('#over .tut');if(!e||!G)return;const q=G.items[G.i];e.outerHTML=tuH(q,G.sel!=null)};
+/* задача для тьютора. c это то, что выбрал ученик */
+const tuB=(q,s,c)=>{const P=v=>String(v??'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&'),shown=P(qTx(q)).replace(/<[^>]+>/g,'');
+ return {mode:'csca',step:s,q:{id:q.bid||'',t:q.sub+':'+q.k,q:shown,o:q.o.map(o=>P(oT(q,o))),a:P(oT(q,q.o[q.a])),w:(q.bn?qW(q):Array.isArray(q.w)?q.w:[]).map(P),fast:P(q.fast),trap:P(q.trap),said:c==null||c===''?'':P(oT(q,c))}}};
 ACT.tut=async s=>{if(!G||!TUS.includes(s))return;const g=G,q=g.items[g.i],t=tuOf();if(t.l.some(x=>x.run))return;if(!ME){toast(chErr('auth'));return}const m={s,t:'',run:1};t.l=t.l.filter(x=>x.s!==s);t.l.push(m);tuR();
- const P=v=>String(v??'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&'),lng=qlang(),shown=P(qTx(q)).replace(/<[^>]+>/g,''),body={mode:'csca',step:s,q:{id:q.bid||'',t:q.sub+':'+q.k,q:shown,o:q.o.map(o=>P(oT(q,o))),a:P(oT(q,q.o[q.a])),w:(q.bn?qW(q):Array.isArray(q.w)?q.w:[]).map(P),fast:P(q.fast),trap:P(q.trap),said:g.sel!=null?P(oT(q,q.o[g.sel])):''}};
+ const body=tuB(q,s,g.sel!=null?q.o[g.sel]:null);
  let k='',i='',tm=0;const ok=()=>G===g&&g.tu===t,draw=()=>{tm=0;if(!ok())return;const e=$(`#over [data-tu="${t.l.indexOf(m)}"] .nq-t`);if(e)e.innerHTML=tuMd(m)};
  try{const r=await aiS('tutor',body,(j,x)=>{if(j.d){m.t=x;if(!tm)tm=setTimeout(draw,60)}if(j.log){k=j.log;i=j.i}});m.t=r.text;m.h=rtH(k,i,r.text)}catch(e){if(e.text)m.t=e.text;m.err=aiWhy(e);if(e.code==='limit'&&!PRO())need('ai');if(!m.t){t.l=t.l.filter(x=>x!==m);toast(m.err,'bad')}}
  clearTimeout(tm);delete m.run;if(ok())tuR()};

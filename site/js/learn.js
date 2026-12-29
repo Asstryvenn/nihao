@@ -16,8 +16,14 @@ const RT=()=>st.lang==='ru'?'':RW;
 /* ошибки: тип задачи, который не вышел, ждёт повтора */
 const errs=()=>st.sn.err||(st.sn.err={});
 const errN=s=>Object.keys(errs()).filter(k=>!s||k.startsWith(s+'|')).length;
-function errLog(q,ok){if(q.gi==null&&!q.bn)return;const k=q.bn?q.bid:q.sub+'|'+q.k+'|'+q.gi,e=errs();if(!ok)e[k]=Math.min(3,(e[k]||0)+2);else if(e[k]&&--e[k]<1)delete e[k]}
-const fromErr=keys=>shuf(keys).slice(0,20).map(k=>{const [s,t,g]=k.split('|');if(g?.[0]==='b')return bnQ(s,t,+g.slice(1));return PREP[s]?.topics[t]?.[g]?{k:t,sub:s,gi:+g,...PREP[s].topics[t][g]()}:null}).filter(Boolean);
+/* ключ ошибки: предмет|тема|номер. b это банк, x готовые задачи из csca_tasks, без буквы генератор */
+const errK=q=>{if(q.bn)return q.bid;if(q.gi!=null)return q.sub+'|'+q.k+'|'+q.gi;const i=(EXT[q.sub+':'+q.k]||[]).findIndex(x=>n1(x.q)===q.t);return i<0?'':q.sub+'|'+q.k+'|x'+i};
+/* сама ошибка: что выбрано и, если числа случайные, вся задача. Держим 60 последних */
+const erM=()=>st.sn.em||(st.sn.em={});
+function errLog(q,ok,sel){const k=errK(q);if(!k)return;const e=errs(),m=erM();if(ok){if(e[k]&&--e[k]<1){delete e[k];delete m[k]}return}
+ const n=Math.min(3,(e[k]||0)+2);delete e[k];e[k]=n;delete m[k];const c=typeof sel==='number'?q.o[sel]:sel,x={c:c==null?'':String(c).slice(0,200)};if(!q.bn&&q.gi!=null)x.q=JSON.parse(JSON.stringify(q));m[k]=x;const a=Object.keys(m);a.slice(0,Math.max(0,a.length-60)).forEach(y=>delete m[y])}
+const erNew=k=>{const [s,t,g]=k.split('|');if(!PREP[s]?.topics[t])return null;if(g?.[0]==='b')return bnQ(s,t,+g.slice(1));if(g?.[0]==='x'){const x=EXT[s+':'+t]?.[+g.slice(1)];return x?exQ(x,s,t):null}return PREP[s].topics[t][g]?{k:t,sub:s,gi:+g,...PREP[s].topics[t][g]()}:null};
+const fromErr=keys=>shuf(keys).slice(0,20).map(erNew).filter(Boolean);
 /* разбор: быстрый способ, ловушка, источник */
 const tipOf=q=>q.bn?null:q.fast?[isE()&&q.fe||tX(q.fast),tX(q.trap)]:q.gk?null:(lget(q.sub,q.k)?.tips?.[q.gi]||lget(q.sub,q.k)?.tips?.['*']);
 
