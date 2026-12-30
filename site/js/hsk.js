@@ -3,6 +3,7 @@ const HS3='https://www.chinesetest.cn/syllabus',HS3G='https://github.com/tonghui
 const HCH=[0,246,371,655,1096,1527,1940,3088],HWD=[0,300,500,1000,2000,3600,5400,11000];
 Object.assign(I,{swipe:'<path d="M3 8h13M12.500 4.500 16 8l-3.500 3.500M21 16H8M11.500 12.500 8 16l3.500 3.500"/>',film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10.500 9.500 4 2.500-4 2.500z"/>',brush:'<path d="M20 4 10.500 13.500M8 13c-2.500 0-4 2-4 4.500 0 1-.5 2-1.500 2.500 4 .8 8-.8 8-4.500A2.500 2.500 0 0 0 8 13z"/>',flip:'<path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/>'});
 /* слова: [слово, пиньинь, рус, англ, уровень, [пример, пиньинь, рус]] */
+const mnS=s=>{for(const p of (s||'').split(';')){const x=p.replace(/\([^)]*\)?/g,'').replace(/\s+/g,' ').trim().replace(/^[,.]\s*/,'');if(x)return x}return ''};
 const mn3=w=>st.lang==='ru'||st.lang==='kk'?(w[2]||w[3]):w[3];
 /* перевод примера: ex[2] по-русски, ex[3] по-английски */
 const exT=e=>(st.lang==='en'?e[3]:e[2])||'';

@@ -20,7 +20,7 @@ export const GET = route(async () => {
   if (!p) return fail('Нужен вход', 401);
   await seen(p);
   const plan = await planOf(p), s = await settings();
-  return json({ email: p.email, name: p.name, data: p.data, telegram: p.telegram_chat_id ? { on: true, username: p.telegram_username } : { on: false }, ...Object.fromEntries(FLAGS.map(k => [k, p[k]])), admin: owner(p), plan, pay: SELL() && (polarOn() ? !polarTest() || owner(p) : payOn(s, owner(p))), ...(SELL() && polarOn() && !plan.sub ? { free: freeDays(p, plan) } : {}), ai: { on: aiOn(), max: plan.full ? s.ai.pro : s.ai.free, deep: plan.full ? s.ai.deep_pro : s.ai.deep_free }, limits: LIMITS, use: plan.pro ? {} : await used(p.id) });
+  return json({ fresh: Date.now() - Date.parse(p.created_at) < 36e5, email: p.email, name: p.name, data: p.data, telegram: p.telegram_chat_id ? { on: true, username: p.telegram_username } : { on: false }, ...Object.fromEntries(FLAGS.map(k => [k, p[k]])), admin: owner(p), plan, pay: SELL() && (polarOn() ? !polarTest() || owner(p) : payOn(s, owner(p))), ...(SELL() && polarOn() && !plan.sub ? { free: freeDays(p, plan) } : {}), ai: { on: aiOn(), max: plan.full ? s.ai.pro : s.ai.free, deep: plan.full ? s.ai.deep_pro : s.ai.deep_free }, limits: LIMITS, use: plan.pro ? {} : await used(p.id) });
 });
 export const PATCH = route(async req => {
   const p = await me();

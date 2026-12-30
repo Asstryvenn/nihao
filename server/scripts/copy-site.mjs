@@ -51,7 +51,8 @@ const seo = build({ from, to: at('../public'), url, shell: readFileSync(pub('ind
 writeFileSync(at('../seo-pages.json'), JSON.stringify(seo.pages.filter(x => !x.home).map(({ source, destination }) => ({ source, destination }))));
 const home = seo.pages.find(x => x.home), h = at('../public/index.html');
 let m = swap(readFileSync(h, 'utf8'), P, url + '/');
-m = swap(m, '<main id="main"></main>', `<main id="main"><div class="wrap">${home.body}</div></main>`);
+/* h0: пока грузится сайт, фото из этого текста не занимают сеть (стиль в index.html). Без скриптов data-theme нет, и фото видны */
+m = swap(m, '<main id="main"></main>', `<main id="main"><div class="wrap h0">${home.body}</div></main>`);
 m = swap(m, '</head>', `${alt(url, '')}${verify()}<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': siteLd(url) }).replace(/</g, '\\u003c')}</script></head>`);
 writeFileSync(h, m);
 /* полная база профессоров остаётся на сервере, в открытых файлах по три человека на вуз */

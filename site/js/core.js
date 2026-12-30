@@ -141,7 +141,7 @@ document.addEventListener('keydown',e=>{const u=$('.dd ul');if(!u)return;const l
 
 /* ---------- окно ---------- */
 const dlg=$('#dlg');$('#dx').innerHTML=ic('x');
-const show=(h,c='')=>{dlg.className=c;$('#db').innerHTML=h;if(!dlg.open)dlg.showModal();$('#db').scrollTop=0};
+const show=(h,c='')=>{dlg.className=c;$('#db').innerHTML=h;if(!dlg.open){dlg.tabIndex=-1;dlg.showModal();dlg.focus({preventScroll:true})}$('#db').scrollTop=0};
 function closeD(){if(!dlg.open)return;dlg.close();if(location.hash.startsWith('#vuz-')){quiet=true;location.hash=vtFrom||base}}
 $('#dx').addEventListener('click',()=>closeU());dlg.addEventListener('cancel',e=>{e.preventDefault();closeU()});dlg.addEventListener('click',e=>{if(e.target===dlg)closeU()});
 
@@ -169,14 +169,16 @@ function help(){const w=$('#hpw');if(w.firstChild)return w.innerHTML='';w.innerH
 /* ---------- общие действия: data-do="имя:аргумент" ---------- */
 /* ---------- тяжёлые скрипты: в index.html они помечены type="late" и приходят после первого экрана.
  lateP готово, когда загрузились все. lateOk: какие страницы работают и без них ---------- */
-let LTE=!document.querySelector('script[type=late]'),L_=window.L,lteR,lteG=0,lesG;const lateP=new Promise(r=>lteR=r),lesS=new Promise(r=>lesG=r);if(LTE)lteR();
+let LTE=!document.querySelector('script[type=late]'),L_=document.querySelector('script[type=map]')?null:window.L,lteR,lteG=0,lesG;const lateP=new Promise(r=>lteR=r),lesS=new Promise(r=>lesG=r);if(LTE)lteR();
 /* bootP готово, когда первая страница нарисована: ответ сервера на медленной сети обгонял скрипты */
 let bootR;const bootP=new Promise(r=>bootR=r);
-const lateOk=h=>/^(|home|kino(-.*)?|start|login|register|zabyl|kod|support|privacy|terms|about|changelog)$/.test(h)&&st.lang!=='kk';
+const lateOk=h=>/^(|home|kino(-[a-z]+\d?-\d)?|start|login|register|zabyl|kod)$/.test(h)&&st.lang!=='kk';
 /* китайский шрифт тяжёлый: приходит после первого экрана, до него иероглифы показывает шрифт телефона */
 let zhfD=0;const zhF=()=>{if(zhfD||IN)return;zhfD=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&display=swap';document.head.append(l)};
-function lateGo(){lesG();zhF();if(lteG||LTE)return lateP;lteG=1;const a=[...document.querySelectorAll('script[type=late]')];let n=a.length;
- const ok=()=>{if(--n)return;LTE=true;L_=window.L;lteR()};
+/* уроки и задачи CSCA (250 КБ) не нужны на главной, в фильмах, на входе и на странице вуза: приходят с первой другой страницей */
+const lesLite=h=>/^(|home|kino.*|start|login|register|zabyl|kod|privacy|terms|about|support|vuz-.*|vuzy|prof-.*)$/.test(h);
+function lateGo(){zhF();if(lteG||LTE)return lateP;lteG=1;const a=[...document.querySelectorAll('script[type=late]')];let n=a.length;
+ const ok=()=>{if(--n)return;LTE=true;lteR()};
  a.forEach(x=>{const go=k=>{const s=document.createElement('script');s.src=x.dataset.src;s.async=false;s.fetchPriority='low';s.onload=ok;/* сеть моргнула: одна повторная попытка */s.onerror=()=>k?ok():setTimeout(()=>go(1),1200);document.head.append(s)};go(0)});return lateP}
 /* словарь языка приходит, когда он нужен: на сервере i18n.js разрезан по языкам (server/scripts/copy-site.mjs) */
 const dicP={},dicL=l=>l==='ru'||DICT[l]||!window.I18S?Promise.resolve():dicP[l]||(dicP[l]=new Promise(r=>{const s=document.createElement('script');s.src='js/i18n_'+l+'.js'+(window.VER||'');s.onload=r;s.onerror=()=>{delete dicP[l];r()};document.head.append(s)}));
@@ -192,7 +194,7 @@ const ACT={menu,menuX,help,up:()=>scrollTo({top:0,behavior:calm?'auto':'smooth'}
 document.addEventListener('click',e=>{const li=e.target.closest('.dd li');if(li)return ddPick(li.closest('.dd'),li);const d=e.target.closest('.dd>button');if(d)return ddOpen(d.parentElement);ddClose();
  const b=e.target.closest('[data-do]');if(!b?.dataset.do.startsWith('tip:'))$('.tipb')?.remove();
  if(!e.target.closest('.hp,[data-do=help]')&&$('#hpw').firstChild&&!e.target.closest('dialog'))$('#hpw').innerHTML='';
- if(b){const s=b.dataset.do,i=s.indexOf(':'),n=i<0?s:s.slice(0,i);const go=()=>{if(b.tagName==='A')e.preventDefault();ACT[n](i<0?'':s.slice(i+1),b,e)};if(!LTE&&!/^(lang|theme|menuX?|ck|um|goog|kn|ls|fs|tip|pw|up$)/.test(n)){if(b.tagName==='A')e.preventDefault();lateGo().then(()=>{if(ACT[n]&&b.isConnected)go()})}else if(ACT[n])go();return}
+ if(b){const s=b.dataset.do,i=s.indexOf(':'),n=i<0?s:s.slice(0,i);const go=()=>{if(b.tagName==='A')e.preventDefault();ACT[n](i<0?'':s.slice(i+1),b,e)};if(!LTE&&!/^(lang|theme|menuX?|ck|um|goog|kn(?!f?q)|ls|fs|tip|pw|up$)/.test(n)){if(b.tagName==='A')e.preventDefault();lateGo().then(()=>{if(ACT[n]&&b.isConnected)go()})}else if(ACT[n])go();return}
  const a=e.target.closest('a[href^="#"]');if(a){menuX();if(a.getAttribute('href')===location.hash){e.preventDefault();route()}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('.tipb'))return $('.tipb').remove();if($('#menu'))menuX();else if($('#hpw').firstChild)$('#hpw').innerHTML='';else if($('#over').firstChild&&!dlg.open)window.overX?.()});
 document.addEventListener('keydown',e=>{const m=$('#menu');if(!m||e.key!=='Tab')return;const f=$$('a,button',m),a=document.activeElement;if(e.shiftKey&&a===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&a===f.at(-1)){e.preventDefault();f[0].focus()}});
@@ -210,4 +212,4 @@ if(!IN&&'serviceWorker' in navigator&&isSecureContext){const S=navigator.service
  const busy=()=>G||dlg.open||$('#over')?.firstChild||document.fullscreenElement||location.hash==='#test'||$$('video,audio').some(v=>!v.paused)||/INPUT|TEXTAREA/.test(document.activeElement?.tagName),go=()=>{if(nw&&!done&&!busy()){done=1;location.reload()}};
  S.addEventListener('controllerchange',()=>{if(!had)return;nw=1;if(performance.now()<8000||document.hidden)go()});addEventListener('hashchange',()=>setTimeout(go,0));document.addEventListener('visibilitychange',()=>document.hidden&&go());
  /* копию для работы без сети кладём, когда страница уже готова: раньше она отбирала интернет у первого экрана */
- lateP.then(()=>setTimeout(()=>S.register('sw.js',{updateViaCache:'none'}).then(r=>{const u=()=>r.update().catch(()=>{});setInterval(u,18e5);document.addEventListener('visibilitychange',()=>document.hidden||u())}).catch(()=>{}),2500))}
+ lateP.then(()=>setTimeout(()=>S.register('sw.js',{updateViaCache:'none'}).then(r=>{const u=()=>r.update().catch(()=>{});setInterval(u,18e5);document.addEventListener('visibilitychange',()=>document.hidden||u())}).catch(()=>{}),had?2500:20000))}

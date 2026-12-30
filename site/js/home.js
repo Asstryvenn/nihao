@@ -55,4 +55,5 @@ document.addEventListener('keydown',e=>{const f=e.target.closest?.('.fdr');if(!f
 ACT.fcit=c=>{fHide();st.f={...F0,city:c};st.mode='full';save();location.hash='vuzy'};
 FORM['fd-h']=FORM['fd-s']=f=>{const v=f.elements.q.value.trim(),r=v?fFind(v):[];fHide();if(r.length===1){location.hash=r[0].u?'vuz-'+r[0].u.id:dhr(r[0].d).slice(1);return}st.f={...F0};dirF={q:r.q||v,p:'',l:'',o:'',s:'',t:''};dn=30;st.mode=v?'dir':'full';save();location.hash='vuzy'};
 /* справочник и фото вузов заранее, когда страница уже показана */
-let wmd=0;function warm(){if(wmd)return;wmd=1;const go=()=>{if(navigator.connection?.saveData)return;loadDir().catch(()=>{});U.forEach(u=>{const i=new Image();i.decoding='async';i.src=th(u.ph[0].f)})};setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:2500}):go(),900)}
+/* справочник вузов и фото заранее качаем только на компьютере: на телефоне они отбирали интернет у первого экрана */
+let wmd=0;function warm(){if(wmd)return;wmd=1;const go=()=>{if(navigator.connection?.saveData||innerWidth<900)return;loadDir().catch(()=>{});U.forEach(u=>{const i=new Image();i.decoding='async';i.src=th(u.ph[0].f)})};lateP.then(()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:2500}):go(),900))}

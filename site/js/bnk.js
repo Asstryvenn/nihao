@@ -18,5 +18,5 @@ const qW=q=>q.w3?q.w3.map(x=>x[LI()]):q.bn?q.w:isE()&&q.we||q.w.map(tX);
 const qTx=q=>{const l=qlang();return q.q3?q.q3[LI()]:q.bn?q.t:l==='ru'?q.t:l!=='kk'&&q.e?enQ(q.e):trE(q.t)};
 /* формулы $...$: пока KaTeX едет, стоит исходный текст, потом он заменяется */
 const lxU=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-const lxH=s=>s.replace(/\$([^$]+)\$/g,(_,x)=>window.katex?`<span class="lx">${chTex(lxU(x))}</span>`:(lxGo(),`<span class="lx" data-x="${x.replace(/"/g,'&quot;')}">${x}</span>`));
-let lxT=0;const lxGo=()=>{chKatex();if(lxT)return;lxT=setInterval(()=>{if(!window.katex)return;clearInterval(lxT);lxT=0;$$('.lx[data-x]').forEach(e=>{e.innerHTML=chTex(e.dataset.x);e.removeAttribute('data-x')})},80)};
+const lxH=s=>s.replace(/\$([^$]+)\$/g,(_,x)=>window.katex&&LTE?`<span class="lx">${chTex(lxU(x))}</span>`:(lxGo(),`<span class="lx" data-x="${x.replace(/"/g,'&quot;')}">${x}</span>`));
+let lxT=0;const lxGo=()=>{chKatex();if(lxT)return;lxT=setInterval(()=>{if(!window.katex||!LTE)return;clearInterval(lxT);lxT=0;$$('.lx[data-x]').forEach(e=>{e.innerHTML=chTex(e.dataset.x);e.removeAttribute('data-x')})},80)};

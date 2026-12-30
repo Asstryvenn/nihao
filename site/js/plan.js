@@ -2,7 +2,7 @@
 const MINS=[[15,'Легко','Одна тема и слова','var(--acc)'],[30,'Оптимально','Тема, слова и аудио','var(--acc)'],[60,'Хардкор','Две темы, слова и диалог','var(--acc)']];
 const HW={1:150,2:300,3:600,4:1200};
 const leftT=n=>n<14?'Финальный рывок: повторяем слабые темы.':n<=45?'Идеальное время для интенсива!':n<=120?'Хороший запас, можно идти в спокойном темпе.':'Времени много. Начни с основ и не бросай.';
-const daysW=n=>plural(n,'день','дня','дней');
+const daysW=n=>st.lang==='en'?n===1?'день':'дней':plural(n,'день','дня','дней');
 let pv=null,pbusy=false;
 const phases=n=>{const a=Math.max(1,Math.round(n*.5)),b=Math.max(1,Math.round(n*.3)),c=Math.max(1,n-a-b);return `<div class="phs">${[['База',a,'var(--acc)'],['Практика',b,'var(--s2)'],['Пробники',c,'var(--s4)']].map(x=>`<span style="--f:${Math.max(.29,x[1]/n)};--c:${x[2]}"><i></i><b>${x[0]}</b><span>${x[1]} дн.</span></span>`).join('')}</div>`};
 const step=(n,ok,t,b)=>`<section class="card stp"><span class="n ${ok?'ok':''}" data-raw>${n}</span><h3>${t}</h3><div>${b}</div></section>`;

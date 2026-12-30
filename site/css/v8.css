@@ -993,3 +993,11 @@ body.ltw:after{content:"";position:fixed;z-index:300;left:0;top:0;width:100%;hei
 /* вопросы на страницах для поиска: ровные строки с плюсом вместо чёрных треугольников */
 .p8b section>details{border-top:1px solid var(--line)}.p8b section>details:last-of-type{border-bottom:1px solid var(--line)}.p8b section>details summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 0;cursor:pointer;list-style:none;font-size:17px;line-height:1.35;letter-spacing:-.02em}.p8b section>details summary::-webkit-details-marker{display:none}.p8b section>details summary::after{content:"";flex:none;width:14px;height:14px;background:linear-gradient(var(--acc),var(--acc)) center/14px 1.5px no-repeat,linear-gradient(var(--acc),var(--acc)) center/1.5px 14px no-repeat}.p8b section>details[open] summary::after{background-size:14px 1.5px,0 0}.p8b section>details p{margin:0 0 18px;color:var(--mute)}
 .p8b .p8l{padding:22px 24px}.p8b .p8l p:last-child{margin-bottom:0}
+
+/* рамка клавиатуры у вкладок и кнопок выбора рисуется внутри: снаружи её обрезала прокрутка */
+:root :is([role=tablist],.tabs,.pick,.seg3)>:is(button,a):focus-visible{outline-offset:-3px!important}
+/* ----- картинка для сторис ----- */
+.srp{padding:24px}@media(min-width:701px){.srd{width:420px!important}}.srp h3{font-size:22px;font-weight:500;letter-spacing:-.04em;margin:0 44px 14px 0}.srv{display:grid;place-items:center;min-height:200px}.srv img{display:block;height:min(56vh,560px);width:auto;max-width:100%;border-radius:18px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}.srb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}.srb .btn{flex:1 1 auto}.srp>.sm{text-align:center;margin-top:12px}
+.fin>.btn[data-do^="sr:"]{margin-top:16px}
+/* ----- путь новых людей: на телефоне процент под числом ----- */
+.avt td small{color:var(--mute)}@media(max-width:700px){.avpt td small{display:block}.avpt td:first-child{min-width:108px;overflow-wrap:break-word;hyphens:manual}.avpt .r{padding-left:8px!important}}

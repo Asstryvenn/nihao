@@ -129,6 +129,9 @@ try {
     const n0 = T.visits.length; await ev({ s: S, e: [E('view')] }, { 'user-agent': 'Googlebot/2.1' }); await ev({ s: S, e: [E('view')] }, { 'sec-gpc': '1' }); await ev({ s: S, e: [E('view')] }, { dnt: '1' }); await ev({ s: '<x>', e: [E('view')] }); await ev({ s: S, e: 'x' }); t('роботов и отказавшихся не считаем', T.visits.length === n0);
     t('чужой сайт счётчик не накрутит', (await ev({ s: S, e: [E('view')] }, { origin: 'https://evil.test' })).s === 403 && T.visits.length === n0);
     r = await boss.f('GET', '/admin/visits?days=7'); t('админ видит посещения', r.s === 200 && r.people === 1 && r.taps === 2 && r.pages[0].p === 'kino' && r.live[0].e.length === 4 && r.days.length === 7, JSON.stringify(r).slice(0, 300));
+    { const at = new Date(Date.now() - 6e4).toISOString(), q = (a, l) => T.visits.push({ id: 9e5 + T.visits.length, at, sid: 'x', vid: 'x', k: 'tap', p: 'home', a, l, ms: 0, sc: 0, src: '', dev: '', br: '', lang: '', cc: '', acc: false }), n1 = T.visits.length;
+      q('fl:new', 'instagram'); q('fl:new', 'google'); q('fl:new', 'google.kz'); q('fl:new', 'googleplus.example.com'); q('fl:act', 'instagram'); q('fl:reg', 'google'); q('fl:back', '');
+      r = await boss.f('GET', '/admin/visits?days=7'); t('путь нового человека по источникам', JSON.stringify(r.path) === '[[4,1,2,1],[1,1,0,0],[1,0,1,0],[1,0,0,1]]', JSON.stringify(r.path)); T.visits.length = n1; }
     T.novis = 1; t('без нового SQL так и говорим', (await boss.f('GET', '/admin/visits')).code === 'sql'); T.novis = 0;
   }
   t('опасное действие просит код', (await boss.f('PATCH', '/admin/users/' + u1.p().id, { blocked: true })).code === 'sudo' && !u1.p().blocked); old(); await boss.f('POST', '/auth/sudo'); await boss.f('POST', '/auth/sudo/verify', { code: code() }); u1.jar.nihao_sudo = boss.jar.nihao_sudo; t('чужой код подтверждения не подходит', (await u1.f('DELETE', '/me')).code === 'sudo'); delete u1.jar.nihao_sudo;
