@@ -7,7 +7,7 @@ const SCP=new Set(['profile','settings','admin','ai','esse','dokumenty','saved',
 const scPg=()=>{const h=location.hash.slice(1);if(base==='page')return location.pathname.replace(/[^\w/-]/g,'').slice(0,80)||'/';return /^(kino|vuz|uni|urok|gayd|zhivoi|opyty|grafy|slova|terminy)-[\w-]{1,60}$/.test(h)?h:/^[\w-]{1,40}$/.test(base)?base:'home'};
 {const r='abcdefghijkmnpqrstuvwxyz23456789',a=crypto.getRandomValues(new Uint8Array(14));SC.s=[...a].map(x=>r[x%32]).join('');
  let h='';try{h=document.referrer?new URL(document.referrer).hostname.replace(/^(www|l|lm|m|out)\./,''):''}catch(e){}
- const u=(new URLSearchParams(location.search).get('utm_source')||'').replace(/[^\w.-]/g,''),A=navigator.userAgent;SC.src=(u||(/instagram/i.test(A)?'instagram':/telegram/i.test(A)?'telegram':/tiktok|musical_ly|bytedance/i.test(A)?'tiktok':h&&h!==location.hostname?h:'')).slice(0,40)}
+ const u=(new URLSearchParams(location.search).get('utm_source')||'').replace(/[^\w.-]/g,''),A=navigator.userAgent;SC.src=(u||(/instagram/i.test(A)?'instagram':/telegram/i.test(A)?'telegram':/tiktok|musical_ly|bytedance/i.test(A)?'tiktok':h&&h!==location.hostname?h:'')).slice(0,40).toLowerCase().replace(/^ig$/,'instagram').replace(/^google\.[a-z.]+$/,'google')}
 const scAdd=(k,o={})=>{if(!scOn()||SC.q.length>200)return;SC.q.push({k,p:SC.p||scPg(),at:Date.now(),...o})};
 const scTick=()=>{if(SC.t){SC.ms+=Date.now()-SC.t;SC.t=0}if(!document.hidden)SC.t=Date.now()};
 const scEnd=()=>{scTick();if(SC.p&&SC.ms>400)scAdd('time',{ms:SC.ms,sc:SC.sc});SC.ms=0;SC.sc=0};

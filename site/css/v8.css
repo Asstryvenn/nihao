@@ -948,3 +948,28 @@ html.nofs body>:not(:has(.knst.fs)):not(#knpp):not(#lspp):not(.knst){visibility:
 /* узкий телефон: подписи этапов не рвутся по буквам, шапка с длинным названием не вылезает вправо */
 @media(max-width:759px){.stg:not(.lab):not(.s2){grid-template-columns:repeat(5,auto)}.stg:not(.lab)>*{overflow-wrap:normal;white-space:nowrap;font-size:11px;letter-spacing:-.03em;padding-inline:0}body.app header .rt{flex:none}}
 @media(max-width:759px){.ml7{display:flex;flex-wrap:wrap;gap:2px 12px}.ml7>*:not(:last-child):after{content:none}}
+/* верхнее меню: восемь слов, на узком окне уходят последние. На телефоне на главной это строка под шапкой, её листают вбок */
+@media(min-width:1000px){.hd .nav a{padding-inline:11px}}
+@media(max-width:1439px){.hd .nav a:nth-child(n+7){display:none}}
+@media(max-width:1319px){.hd .nav a:nth-child(n+6){display:none}}
+@media(min-width:1180px) and (max-width:1240px){.hd .nav a:nth-child(5){display:block}}
+@media(max-width:1079px){.hd .nav a:nth-child(n+4){display:none}}
+@media(max-width:999px){body[data-v=home]:not(.app) .hd:not(.on) .nav{display:flex!important;position:absolute;left:0;right:0;top:60px;margin:0;gap:8px;padding:6px var(--gut) 8px;overflow-x:auto;scrollbar-width:none}body[data-v=home] .hd .nav::-webkit-scrollbar{display:none}
+ body[data-v=home] .hd .nav a:nth-child(n){display:flex;align-items:center;flex:none;min-height:40px;padding:0 15px;font-size:15px;background:rgba(255,255,255,.1);color:#fff}.h8{padding-top:150px}}
+/* страница ждёт тяжёлые скрипты: тонкая полоса сверху */
+body.ltw:after{content:"";position:fixed;z-index:300;left:0;top:0;width:100%;height:3px;background:var(--acc);transform-origin:left;animation:bb 5s cubic-bezier(.1,.6,.2,1) forwards}
+/* ----- после фильма ----- */
+.knfin{margin:14px 0 4px;padding:20px;border-radius:24px;background:var(--accs);animation:knin8 .5s var(--ez8) both}@keyframes knin8{from{opacity:0;transform:translateY(14px)}}
+.knfin h2{font-size:22px!important;font-weight:500!important;letter-spacing:-.04em;line-height:1.15;margin:0 0 14px}.knfin ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.knfin li button{display:grid;justify-items:center;align-content:start;gap:2px;width:100%;height:100%;padding:12px 6px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.knfin li b{font-size:25px;font-weight:500;line-height:1.2}.knfin li span{font-size:14px}.knfin li small{font-size:13px;line-height:1.25;color:var(--mute);overflow-wrap:anywhere}
+.knfb2{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#knf5n:not(:empty){margin-top:14px}
+.knfx{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:14px;padding:8px 14px 8px 8px;border-radius:18px;background:var(--card);color:var(--ink);text-decoration:none}.knfx img{width:100%;height:auto;border-radius:12px;display:block}.knfx span{display:grid;gap:2px;min-width:0}.knfx small{color:var(--mute);font-size:13px}.knfx b{font-weight:500;letter-spacing:-.03em;line-height:1.2}.knfx .btn{font-style:normal}
+@media(max-width:700px){.knfin{padding:16px;border-radius:20px}.knfin ul{grid-template-columns:repeat(6,minmax(0,1fr))}.knfin li{grid-column:span 2}.knfin li:nth-child(n+4){grid-column:span 3}.knfb2 .btn{flex:1 1 auto}.knfb2 .btn:first-child{flex:1 0 100%}.knfx{grid-template-columns:104px minmax(0,1fr)}.knfx .btn{display:none}}
+/* ----- первый экран: четыре кнопки, карточка фильма для Инстаграма ----- */
+.h7b .btn .ic[data-i=play]{width:15px;height:15px}.ig8 .b1f{animation:none}.in8 .b1f{animation:wd8 .9s var(--ez8) both .48s}
+@media(max-width:700px){.h7b{max-width:340px;margin-inline:auto}:root:root:root:root:root .h7b .btn.big{padding:12px 14px;flex:1 1 auto;justify-content:center;max-width:none}.h7b .btn:first-child,.h8t:not(.ig8) .h7b .btn:nth-child(2){flex:1 0 100%!important}.h8:has(.ig8){padding-top:122px}}
+.ign8{display:flex;gap:9px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--accs);color:var(--ink);font-size:14.5px;line-height:1.35;text-align:left}.ign8 .ic{flex:none;width:18px;height:18px;color:var(--acc);margin-top:1px}
+.f8p{width:min(100%,560px);margin:56px auto 0}
+.f8p b span{color:#fff!important}
+/* четыре кнопки шире трёх: шар не должен их закрывать */
+@media(min-width:1241px){.h8w{margin-top:128px}.h8w>.ball{--s:190px!important;top:-134px;right:-44px}}@media(min-width:701px) and (max-width:1240px){.h8w{margin-top:150px}.h8w>.ball{--s:150px!important;top:-128px;right:18px}}

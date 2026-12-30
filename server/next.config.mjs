@@ -21,6 +21,9 @@ export default {
       { key: 'Vary', value: 'Origin' },
       { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), microphone=(self)' },
     ] },
+    /* у файлов с номером версии в адресе содержимое не меняется: браузер хранит их у себя и не переспрашивает.
+       content.js зависит от ключей сервера, поэтому без этого правила */
+    { source: '/:dir(js|css|data|audio|img|video)/:file((?!content\\.js).*)', has: [{ type: 'query', key: 'v' }], headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     /* одна страница, один адрес: служебные копии в поиск не идут */
     ...['/p/:path*', '/index.html', '/404.html', '/api/:path*'].map(source => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }))];
   },

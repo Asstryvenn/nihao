@@ -24,9 +24,9 @@ const gkL=s=>Object.entries(EXT).filter(([k])=>k.startsWith(s+':')).flatMap(([k,
 const make=(sub,k,nb)=>{const bq=!nb&&Math.random()<.4&&bnPick(sub,k);if(bq)return bq;const x=EXT[sub+':'+k]?.filter(q=>!q.off),r=x?.filter(q=>q.gk);if(r?.length&&Math.random()<.2)return exQ(P1(r),sub,k);if(x?.length&&Math.random()<.18)return exQ(P1(x),sub,k);const a=PREP[sub].topics[k],gi=R(0,a.length-1);return {k,sub,gi,...a[gi]()}};
 function series(sub,k,n){const o=[],seen=new Set();for(let g=0;o.length<n&&g<600;g++){const q=make(sub,k||P1(Object.keys(PREP[sub].topics)));if(!seen.has(q.t)||g>400){seen.add(q.t);o.push(q)}}return o}
 const qlang=()=>st.exam?.ts&&!st.exam.done&&!G&&location.hash==='#test'?st.exam.ql||'en':[st.lang,'en','zh'].includes(st.cs.ql)?st.cs.ql:st.lang;
-const qt=q=>{const l=qlang();if(q.bn)return mth(qTx(q));return mth(q.e&&l==='zh'&&zhQ(q)||(l==='ru'?q.t:l==='kk'?trS(q.t):q.e?enQ(q.e):trS(q.t)))};
+const qt=q=>{const l=qlang();if(q.bn)return mth(qTx(q));return mth(q.e&&l==='zh'&&zhQ(q)||(l==='ru'?q.t:l==='kk'?trE(q.t):q.e?enQ(q.e):trE(q.t)))};
 /* вариант ответа на языке условия */
-const oT=(q,o)=>{if(q.bn)return q.o3?.[q.o.indexOf(o)]?.[LI()]??o;if(qlang()==='ru'||q.hq||q.hsk)return o;if(qlang()==='kk')return trS(o);if(q.om?.[o])return q.om[o];const x=enO(o);return /[а-яё]/i.test(x)?trS(o):x};
+const oT=(q,o)=>{if(q.bn)return q.o3?.[q.o.indexOf(o)]?.[LI()]??o;if(qlang()==='ru'||q.hq||q.hsk)return o;if(qlang()==='kk')return trE(o);if(q.om?.[o])return q.om[o];const x=enO(o);return /[а-яё]/i.test(x)?trE(o):x};
 /* числовые дроби столбиком */
 const mth=s=>{s=String(s);return s.includes('$')?s.split(/(\$[^$]+\$)/).map((x,i)=>i%2?lxH(x):mthN(x)).join(''):mthN(s)};
 const mthN=s=>s.replace(/(^|[\s(=≤≥<>;·+−|]|&lt;|&gt;)(−?)(\d+|[a-zπ])\/(\d+|[a-z])(?![\w/²³⁴ⁿа-яё·(])/gi,'$1$2<span class="frc"><i>$3</i><i>$4</i></span>');

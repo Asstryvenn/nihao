@@ -134,7 +134,7 @@ export const start = port => new Promise(res => {
         let a = T[k].filter(r => pass(r, q)); const o = q.get('order')?.split('.');
         if (o) a = [...a].sort((x, y) => (x[o[0]] < y[o[0]] ? -1 : 1) * (o[1] === 'desc' ? -1 : 1));
         if (q.get('limit')) a = a.slice(+q.get('offset') || 0, (+q.get('offset') || 0) + +q.get('limit'));
-        if (q.get('select')?.includes('plan:data')) a = a.map(r => ({ ...r, plan: r.data.planLine ?? null, n: r.data.set?.n ?? null, days: r.data.prep?.days ?? null }));
+        if (q.get('select')?.includes('plan:data')) a = a.map(r => ({ ...r, plan: r.data.planLine ?? null, n: r.data.set?.n ?? null, days: r.data.prep?.days ?? null, lang: r.data.lang ?? null, hsk: r.data.ank?.hsk ?? null }));
         return give(a);
       }
       if (req.method === 'POST') {

@@ -3,9 +3,9 @@ const CSCA_OK='https://csca.cn/about/testprep';
 Object.assign(TDIF,{'Кривые второго порядка':2,'Комплексные числа':1,'Стереометрия':2,'Окружность и колебания':1,'Магнетизм и индукция':2,'Современная физика':1,'Растворы и равновесие':2,'Органика':1});
 Object.assign(TGL,{'Кривые второго порядка':'x²/a²','Комплексные числа':'a + bi','Стереометрия':'V = Sh','Окружность и колебания':'v²/r','Магнетизм и индукция':'BIL','Современная физика':'hν','Растворы и равновесие':'⇌','Органика':'C−C'});
 let LES=null,bk={s:'',t:[],n:10};
-const lesP=dj('csca_tasks').then(d=>{LES={};for(const t of d.topics){LES[t.subject+':'+t.topic]=t;if(t.glyph){TGL[t.topic]=t.glyph;TDIF[t.topic]=t.diff}}for(const q of d.tasks||[])if(PREP[q.subject]?.topics[q.topic])(EXT[q.subject+':'+q.topic]??=[]).push(q);if(['csca','urok'].includes(base)&&!G)render(1)}).catch(()=>{LES=LES||{};if(base==='urok')render(1)});
+const lesP=Promise.all([lesS.then(()=>dj('csca_tasks')),lateP]).then(a=>a[0]).then(d=>{LES={};for(const t of d.topics){LES[t.subject+':'+t.topic]=t;if(t.glyph){TGL[t.topic]=t.glyph;TDIF[t.topic]=t.diff}}for(const q of d.tasks||[])if(PREP[q.subject]?.topics[q.topic])(EXT[q.subject+':'+q.topic]??=[]).push(q);if(['csca','urok'].includes(base)&&!G)render(1)}).catch(()=>{LES=LES||{};if(base==='urok')render(1)});
 /* английские уроки: data/csca_en.json, те же ключи (предмет:тема) */
-let LESE=null,lesEp=null,LESL='';const isE=()=>st.lang==='en',LX=()=>st.lang==='ru'?'':st.lang,tX=s=>LX()?trS(String(s??'')):s;
+let LESE=null,lesEp=null,LESL='';const isE=()=>st.lang==='en',LX=()=>st.lang==='ru'?'':st.lang,tX=s=>LX()?trE(String(s??'')):s;
 const lesE=()=>LESL===st.lang&&lesEp||(LESE=null,LESL=st.lang,lesEp=dj('csca_'+LX()).then((g=>d=>{if(g!==st.lang)return;for(const k in d){const r=LES?.[k],e=d[k];if(r)d[k]={...r,theory:e.theory,tips:e.tips,source:e.source,deep:{...e.deep,fig:r.deep?.fig}}}LESE=d;if(['csca','urok','kurs'].includes(base)&&!G)render(1)})(st.lang)).catch(()=>{lesEp=null}));
 lesP.then(()=>LX()&&lesE());
 const lkey=(s,i)=>s+':'+Object.keys(PREP[s].topics)[i],lget=(s,k)=>{if(!LX())return LES?.[s+':'+k];if(!LESE||LESL!==st.lang){if(LES)lesE();return}return LESE[s+':'+k]};

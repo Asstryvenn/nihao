@@ -22,7 +22,7 @@ export function load(dir) {
   const bank = Object.fromEntries(['math', 'physics', 'chem'].map(k => [k, Object.entries(JSON.parse(readFileSync(`${dir}/data/bank_${k}.json`, 'utf8'))).map(([t, q]) => [t, q.length]).sort((x, y) => y[1] - x[1])]));
   /* теория уроков и термины CSCA: те же файлы, что читает сайт */
   const js1 = f => JSON.parse(readFileSync(`${dir}/data/${f}.json`, 'utf8')), les = { ru: Object.fromEntries(js1('csca_tasks').topics.map(t => [t.subject + ':' + t.topic, t])), en: js1('csca_en'), kk: js1('csca_kk') };
-  return { bank, les, terms: js1('terms'), kino: js1('kino'), words: js1('hsk3_words'), wkk: js1('hsk_kk').w, ekk: js1('hsk_kk').e, U: g('U'), UX: g('UX'), EN: g('EN'), GUIDES: g('GUIDES'), FAQ: g('FAQ'), PD: g('PD'), cscaT: g('cscaT'), WC: g('WC'), MON: g('MON'), MONS: g('MONS'), miss: g('MISS'), T: (l, s) => { st.lang = l; return T0(s); } };
+  return { bank, les, terms: js1('terms'), kino: js1('kino'), kf: Object.fromEntries(Object.keys(js1('kino').s).map(k => [k, js1('kf/' + k)])), words: js1('hsk3_words'), wkk: js1('hsk_kk').w, ekk: js1('hsk_kk').e, U: g('U'), UX: g('UX'), EN: g('EN'), GUIDES: g('GUIDES'), FAQ: g('FAQ'), PD: g('PD'), cscaT: g('cscaT'), WC: g('WC'), MON: g('MON'), MONS: g('MONS'), miss: g('MISS'), T: (l, s) => { st.lang = l; return T0(s); } };
 }
 
 /* Страница для поиска это тот же index.html, только со своим текстом внутри. Язык берём из адреса.
@@ -40,8 +40,8 @@ export const siteLd = url => [org(url), { '@type': 'WebSite', '@id': url + '/#si
 const ld = g => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c')}</script>`;
 export const alt = (url, s) => LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${url}${path(l, s)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url}${path('en', s)}">`;
 
-export function build({ from, to, url }) {
-  const shell = readFileSync(from + '/index.html', 'utf8'), D = load(from), out = [], P = pages(D, { slug, esc, path, UPDATED });
+export function build({ from, to, url, shell }) {
+  const D = load(from), out = [], P = pages(D, { slug, esc, path, UPDATED });
   for (const l of LANGS) {
     const list = P(l), at = Object.fromEntries(list.map(p => [p.slug, p])), W = list.ui;
     const chain = p => p.up ? [...chain(at[p.up]), [p.up, at[p.up].nav]] : [];

@@ -30,14 +30,14 @@ const RB=[[5.615985819155334,61.875],[58.813741715707806,146.25]];
 function mkBox(){mapBox=document.createElement('div');mapBox.innerHTML=`<div id="mapT"></div><div class="map"><div class="mb"><div id="lmap" role="application" aria-label="Карта вузов Китая"></div></div><aside class="mp" id="side" aria-live="polite"></aside></div><label class="ck" style="margin-top:10px"><input type="checkbox" id="allDots"><span>Показать все ${DIRN} вузов</span></label>`}
 const wide=()=>innerWidth>980,vb=()=>map.getContainer().clientWidth<600?[[20,101],[47,129]]:[[21,100],[48,132]];
 const mOpt=()=>({paddingTopLeft:[wide()?396:16,24],paddingBottomRight:[16,24]});
-function initMap(){if(!L_)return;if(map){map.invalidateSize();mapLang();return}
+function initMap(){if(!L_||!DATA.NB)return;if(map){map.invalidateSize();mapLang();return}
  map=L_.map('lmap',{zoomSnap:.25,minZoom:3,maxZoom:13,maxBounds:RB,maxBoundsViscosity:1,scrollWheelZoom:false,attributionControl:false,zoomControl:false});const cover=map.getBoundsZoom(RB,true);map.setMinZoom(cover);map.fitBounds(vb(),{...mOpt(),animate:false});if(map.getZoom()<cover)map.setZoom(cover,{animate:false});
  L_.control.zoom({position:wide()?'topright':'topleft',zoomInTitle:'Приблизить',zoomOutTitle:'Отдалить'}).addTo(map);
  L_.control.attribution({position:'bottomright',prefix:false}).addAttribution('Leaflet · Рельеф: AWS Terrain Tiles · Границы: Natural Earth · © OpenStreetMap, OpenFreeMap').addTo(map);
  map.on('focus click',()=>map.scrollWheelZoom.enable());map.on('blur mouseout',()=>map.scrollWheelZoom.disable());
  map.createPane('rel').style.zIndex=210;map.createPane('land').style.zIndex=350;map.createPane('cities').style.zIndex=360;
  rel=L_.imageOverlay('img/relief.webp',RB,{pane:'rel'}).addTo(map);
- prov={nb:L_.geoJSON(NB,{pane:'land',interactive:false}).addTo(map),ch:L_.geoJSON(CH,{pane:'land',onEachFeature:(f,l)=>{l.bindTooltip(()=>T(f.properties.n),{sticky:true});l.on({mouseover:()=>map.getZoom()<8&&l.setStyle({fillOpacity:.32}),mouseout:()=>l.setStyle({fillOpacity:.01})})}}).addTo(map)};
+ prov={nb:L_.geoJSON(DATA.NB,{pane:'land',interactive:false}).addTo(map),ch:L_.geoJSON(DATA.CH,{pane:'land',onEachFeature:(f,l)=>{l.bindTooltip(()=>T(f.properties.n),{sticky:true});l.on({mouseover:()=>map.getZoom()<8&&l.setStyle({fillOpacity:.32}),mouseout:()=>l.setStyle({fillOpacity:.01})})}}).addTo(map)};
  for(const c of Object.values(CITY)){const b=BOUNDS[c[6]];cityI[c[6]]=L_.imageOverlay(`img/city/${c[6]}.webp`,[[b[0],b[1]],[b[2],b[3]]],{pane:'cities',className:'citymap'})}
  dotL=L_.layerGroup();const cv=L_.canvas({padding:.3});
  window.dirDots=()=>{if(dotL.n)return;dotL.n=1;DIR.forEach((d,i)=>{if(d.uid)return;let x=d.x,y=d.y;if(d.g){const a=i*2.4,r=.02+(i%23)*.005;x+=Math.cos(a)*r;y+=Math.sin(a)*r*.85}L_.circleMarker([y,x],{renderer:cv,radius:d.l?4:3,weight:1,color:'#fff',fillColor:d.l?'#3755ED':'#9A9AA6',fillOpacity:1}).on('click',e=>{L_.DomEvent.stop(e);upick='d'+i;side()}).addTo(dotL)})};
@@ -140,7 +140,9 @@ const PARTS={progulki:1,ceny:1},OLD={kampusy:'progulki',ekzameny:'csca',signup:'
 const nav0=()=>$$('[data-n]').forEach(a=>{const h=location.hash.slice(1)||'home',n=a.dataset.n,own=typeof SECA!=='undefined'&&SECA.some(x=>x[0]===base)&&a.closest('#sbr'),on=n===h||n===base&&!(h in PARTS)||!own&&(n==='csca'&&['urok','test','zhivoi'].includes(base)||n==='hsk'&&['vdorogu','dialogi','tutory','film','pismo','rech'].includes(base)||n==='vuzy'&&['podbor','professii'].includes(base)||n==='profile'&&['settings','login','register','zabyl','saved'].includes(base));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}),nav=()=>{nav0();sbNow();const g=nvG(nvB());$$('#bn a').forEach(a=>a.dataset.g===(g?.[0]||base)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 ACT.reload=()=>location.reload();
 function render(keep){const y=scrollY,f=document.activeElement?.dataset?.do;if(mapBox?.isConnected)mapBox.remove();document.body.dataset.v=base;let h;try{h=V[base]()}catch(e){console.error(e);base='err';h=V.err()}document.body.dataset.v=base;scene(base);const M=$('#main');M.classList.toggle('main-in',!keep);M.innerHTML=`<div>${lnvH()}${h}</div>`;reveal();try{AFTER[base]?.()}catch(e){console.error(e);if(base!=='err'){M.innerHTML=`<div>${V.err()}</div>`}}head();if(keep){scrollTo(0,y);if(f)$(`[data-do="${CSS.escape(f)}"]`)?.focus({preventScroll:true})}}
-function route(){if(quiet){quiet=false;return}let h=location.hash.slice(1)||(window.pgOn?.()?'page':'home');if(OLD[h])return location.replace('#'+OLD[h]);if(gate(h))return;if(W)ACT.walkX();$('.tipb')?.remove();
+function route(){if(quiet){quiet=false;return}let h=location.hash.slice(1)||(window.pgOn?.()?'page':'home');
+ if(!LTE&&!lateOk(h)&&h!=='page'){const w=location.href;document.body.classList.add('ltw');lateGo().then(()=>{document.body.classList.remove('ltw');if(location.href===w)route()});return}
+ if(OLD[h])return location.replace('#'+OLD[h]);if(gate(h))return;if(W)ACT.walkX();$('.tipb')?.remove();
  const id=h.startsWith('vuz-')&&by(h.slice(4))?h.slice(4):null;if(id){if(!$('#main').firstChild){base='home';render()}utab='o';return uni(id)}
  if(dlg.open)dlg.close();clearInterval(tick);if($('#over').firstChild){$('#over').innerHTML='';G=null;document.body.style.overflow=''}
  if(h==='test'){if(!$('#main').firstChild){base='csca';render()}return run()}

@@ -1,5 +1,6 @@
 import { need, SITE } from './env.js';
 import { esc } from './http.js';
+import { wordHtml, wordMail, wordText, wordTitle } from './slovo.js';
 
 export const mailOn = () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 export async function send({ to, subject, html, text, key, headers }) {
@@ -14,7 +15,7 @@ export async function send({ to, subject, html, text, key, headers }) {
 /* Письма на таблицах и со стилями прямо в тегах: иначе часть почтовых программ всё ломает.
    Без картинок шапка остаётся тёмной с названием, код виден всегда */
 const F = "font-family:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;";
-const shell = (title, inner, foot, { lang = 'ru', pre = '' } = {}) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${title}</title></head>
+export const shell = (title, inner, foot, { lang = 'ru', pre = '' } = {}) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${title}</title></head>
 <body style="margin:0;padding:0;background:#f7faff;${F}color:#0a0d15"><div style="display:none;max-height:0;overflow:hidden;opacity:0">${pre}${'&#8199;&#847; '.repeat(pre ? 60 : 0)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f7faff"><tr><td align="center" style="padding:28px 12px 36px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:24px;border:1px solid #e3eaf8;border-collapse:separate;overflow:hidden">
@@ -40,14 +41,15 @@ export const otpMail = (code, purpose, lang = 'en') => {
 };
 
 /* отписка в один клик: ссылка подписана и работает без входа */
-export const digestMail = (d, off) => ({
+export const digestMail = (d, off, w) => (!d ? wordMail(w, off, shell) : {
   headers: { 'List-Unsubscribe': `<${off}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   subject: d.items[0] ? `${d.items[0].name}: ${d.items[0].left}` : d.plan ? 'План на сегодня' : d.notes[0],
-  text: `${d.text}\n\nОтписаться: ${off}`,
+  text: `${d.text}${w ? '\n\n' + wordText(w) : ''}\n\nОтписаться: ${off}`,
   html: shell(d.items.length ? 'Ближайшие дедлайны' : d.plan ? 'План на сегодня' : 'Привет!',
     d.items.map(x => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e3eaf8"><tr><td style="padding:14px 0"><a href="${esc(x.url)}" style="color:#0a0d15;text-decoration:none;font-weight:700;font-size:16px">${esc(x.name)}</a><br><span style="font-size:14px;color:#5b6780">${esc([x.category, x.date].filter(Boolean).join(', '))}</span>${x.missing.length ? `<br><span style="font-size:14px">Не хватает: ${esc(x.missing.join(', '))}</span>` : ''}</td><td align="right" style="padding:14px 0;white-space:nowrap;font-weight:700;font-size:15px;color:${x.days <= 3 ? '#c2362b' : x.hot ? '#b5610a' : '#3755ed'}">${esc(x.left)}</td></tr></table>`).join('')
     + (d.plan ? `<p style="margin:16px 0 0;padding:14px 16px;background:#f0f4ff;border-radius:10px;font-size:15px;line-height:1.5"><b>Сегодня:</b> ${esc(d.plan)}</p>` : '')
     + d.notes.map(x => `<p style="margin:16px 0 0;font-size:15px;line-height:1.5">${esc(x)}</p>`).join('')
+    + (w ? `<p style="margin:26px 0 0;font-size:20px;font-weight:600;letter-spacing:-.03em">${wordTitle(w)}</p>${wordHtml(w)}` : '')
     + `<a href="${SITE()}/#${d.items.length ? 'saved' : 'dash'}" style="display:block;margin-top:20px;background:#3755ed;color:#fff;text-align:center;text-decoration:none;font-weight:600;border-radius:100px;padding:15px">${d.items.length ? 'Открыть мои вузы' : 'Открыть Feiluna'}</a>`,
     `Ты включил напоминания на Feiluna. <a href="${off}" style="color:#5b6780">Отписаться</a> или <a href="${SITE()}/#settings-notifications" style="color:#5b6780">настроить</a>.`),
 });

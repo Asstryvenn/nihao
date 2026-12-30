@@ -15,7 +15,7 @@ const bnEn=(s,k,i)=>BNKE[s+':'+k]?.[i]==='1',bnOk=(s,k,i)=>qlang()==='en'||!bnEn
 const bnPick=(s,k,lv,web=qlang()==='en')=>{const a=BNK[s]?.[k];if(!a)return null;const c=[];a.forEach((x,i)=>{if((lv==null||x.l===lv)&&(web||x.c==='o'))c.push(i)});return c.length?bnQ(s,k,P1(c)):null};
 /* решение и условие на языке человека */
 const qW=q=>q.w3?q.w3.map(x=>x[LI()]):q.bn?q.w:isE()&&q.we||q.w.map(tX);
-const qTx=q=>{const l=qlang();return q.q3?q.q3[LI()]:q.bn?q.t:l==='ru'?q.t:l!=='kk'&&q.e?enQ(q.e):trS(q.t)};
+const qTx=q=>{const l=qlang();return q.q3?q.q3[LI()]:q.bn?q.t:l==='ru'?q.t:l!=='kk'&&q.e?enQ(q.e):trE(q.t)};
 /* формулы $...$: пока KaTeX едет, стоит исходный текст, потом он заменяется */
 const lxU=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
 const lxH=s=>s.replace(/\$([^$]+)\$/g,(_,x)=>window.katex?`<span class="lx">${chTex(lxU(x))}</span>`:(lxGo(),`<span class="lx" data-x="${x.replace(/"/g,'&quot;')}">${x}</span>`));

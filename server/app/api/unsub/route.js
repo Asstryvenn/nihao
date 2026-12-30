@@ -14,6 +14,6 @@ export const POST = route(async req => {
   const id = who(req), p = id && (await profile(id));
   if (!p) return fail('Ссылка устарела', 400);
   const d = p.data || {}, set = d.set || {};
-  await patch(id, { notify_email: false, data: { ...d, set: { ...set, n: { ...(set.n || {}), de: 0, le: 0, se: 0 } } } });
+  await patch(id, { notify_email: false, data: { ...d, set: { ...set, n: { ...(set.n || {}), de: 0, le: 0, se: 0, we: 0 } } } });
   return page('Готово', 'Больше не пишем. Включить снова можно в настройках.');
 });
