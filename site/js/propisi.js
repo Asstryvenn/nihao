@@ -65,7 +65,10 @@ function pmDraw(g,d,i,c='',ms){const id='pmc'+ ++pmI,m=pmMd(d)[i],L0=pmLen(m)+14
 async function pmPlay(g,d,on,c=''){for(let i=0;i<d.strokes.length&&on();i++){await pmDraw(g,d,i,c);await pmWt(calm?0:90)}}
 const pmWt=ms=>new Promise(r=>setTimeout(r,ms));
 /* на странице: знаки урока пишутся сами, пока блок на экране */
-AFTER.propisi=()=>{const e=$('#pmh');if(!e)return;const cs=[...e.dataset.c],on=()=>e.isConnected&&!pmR;(async()=>{for(let i=0;on();i=(i+1)%cs.length){const d=await stk(cs[i]);if(!d||!on())return;const s=$('svg',e);$('.pmg',s)?.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','pmg');s.append(g);if(calm){g.innerHTML=d.strokes.map((_,j)=>pmT(d,j,'pmd')).join('');return}await pmPlay(g,d,()=>on()&&!document.hidden);await pmWt(1100);while(on()&&document.hidden)await pmWt(900)}})().catch(()=>{})};
+const pmSelf=(e,get=stk,vis=()=>1)=>{const cs=[...e.dataset.c],on=()=>e.isConnected&&!pmR;(async()=>{for(let i=0;on();i=(i+1)%cs.length){while(on()&&!vis())await pmWt(400);const d=await get(cs[i]);if(!d||!on())return;const s=$('svg',e);$('.pmg',s)?.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','pmg');s.append(g);if(calm){g.innerHTML=d.strokes.map((_,j)=>pmT(d,j,'pmd')).join('');return}await pmPlay(g,d,()=>on()&&!document.hidden);await pmWt(1100);while(on()&&document.hidden)await pmWt(900)}})().catch(()=>{})};
+AFTER.propisi=()=>{const e=$('#pmh');if(e)pmSelf(e)};
+/* карточка прописей на главной и на дашборде: пишет, пока её видно */
+{const run=()=>$$('.pm9:not([data-on])').forEach(e=>{e.dataset.on=1;let v=0;new IntersectionObserver(x=>v=x.at(-1).isIntersecting).observe(e);pmSelf(e,c=>dj('znaki').then(z=>z[c]),()=>v)});for(const k of ['home','dash']){const f=AFTER[k];AFTER[k]=()=>{f?.();run()}}run()}
 
 /* ---------- шаги урока ---------- */
 const pmCl=(s,g,x={})=>[...s].map(c=>pmHan(c)?{c,g,...x}:{p:c});

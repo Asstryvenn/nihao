@@ -149,7 +149,7 @@ body[data-v=home] .sec{padding-top:140px!important}body[data-v=home] .h8+.sec{pa
  @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){body[data-v=home] :is(#hvl,.rail) .ph img{animation:zm8 linear both;animation-timeline:view()}}}}
 @keyframes zm8{from{scale:1.14}to{scale:1}}
 @media(max-width:999px){
- body[data-v=home] .h8{margin-top:-60px}:root:root body.app .fab{display:none!important}body:not(.app) .fab{display:block!important;right:12px;bottom:12px}
+ body[data-v=home] .h8{margin-top:-68px}:root:root body.app .fab{display:none!important}body:not(.app) .fab{display:block!important;right:12px;bottom:12px}
  .win8{margin-left:0}.mnf8{position:static;width:100%;margin-bottom:12px;padding:5px}.mnf8 .gin{min-height:0;padding:0}.mnf8 .ghd,.mnf8 .gin>small{display:none}.l8mn{display:flex;overflow-x:auto;scrollbar-width:none;padding:5px;gap:3px}.l8mn::-webkit-scrollbar{display:none}.l8mn button{width:auto;margin:0;flex:none;padding:0 13px}.l8mn button :is(i,.ic),.l8mn button>.ic{display:none}.l8h{padding:0 18px}.l8bd{padding:20px}
  .b8{grid-template-columns:1fr;gap:36px}.b8 .pxp{height:500px}.fg8{grid-template-columns:repeat(4,minmax(0,1fr))}.fg8>div:first-child{grid-column:1/-1}.sqs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){
@@ -1021,3 +1021,33 @@ body.ltw:after{content:"";position:fixed;z-index:300;left:0;top:0;width:100%;hei
 @media print{body.pmpg>*:not(#pmpr){display:none!important}html body.pmpg.pmpg{background:#fff!important;overflow:visible!important;padding:0!important;margin:0!important}body.pmpg>#pmpr{display:block!important;color:#000;--ink:#000;font-family:var(--f)}#pmpr h1{font-size:20px;margin:0 0 12px}#pmpr section{break-inside:avoid;margin:0 0 14px}#pmpr p{display:flex;gap:8px;align-items:center;margin:0 0 5px;font-size:13px}#pmpr p span:last-child{display:flex;margin-left:auto}#pmpr p svg{width:22px;height:22px}#pmpr .g1{fill:#000;opacity:.2}#pmpr section>div{display:grid;grid-template-columns:repeat(10,1fr)}#pmpr .pms{aspect-ratio:1;height:auto;border:1px solid #888;margin:0 0 -1px -1px}#pmpr footer{font-size:11px;color:#666}}
 .pmln{display:flex;justify-content:center;max-width:100%;margin-top:14px;padding:0 1px}.pmln[hidden]{display:none}.pmln>*{width:min(38px,calc((100vw - 34px)/var(--n)));aspect-ratio:1;padding:0;margin:0 0 0 -1px;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-radius:0;background:var(--card);font-size:16px;font-weight:400;line-height:1.3}.pmln .on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);position:relative}.pmln .ink{stroke-width:70}
 @media(max-height:700px){.pmw{--s:min(258px,64vw,31dvh)}.pmw .kqas{font-size:18px;margin-bottom:4px}.pmi,.pmi.fr{margin-bottom:8px;gap:2px 12px;font-size:17px;min-height:40px}.pmsg{margin:6px 0 0;font-size:15px;min-height:22px}.pmln{margin-top:8px}.pmtl{min-height:40px}.pmo .gm{padding-block:8px!important}}
+/* ----- игра и прописи на главной и на дашборде. Красный с золотом только у игры: это её собственный вид ----- */
+.ig9{position:relative;display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);align-items:stretch;border-radius:18px;overflow:hidden;background:radial-gradient(90% 120% at 0 0,#8c2117,#5a1210 46%,#36090b);color:#ffe9c4;text-align:left}
+.ig9t{padding:28px 26px;display:flex;flex-direction:column;align-items:flex-start}
+:root:root .ig9 :is(h2,h3){margin:0;color:#ffe9c4;font-size:34px;line-height:1.06;font-weight:500;letter-spacing:-.05em;text-align:left}
+:root:root .ig9 p{margin:12px 0 0;font-size:17px;line-height:1.4;letter-spacing:-.02em;color:rgba(255,233,196,.82)}
+.ig9 small{margin-top:auto;padding-top:16px;font-size:14px;color:rgba(255,233,196,.7);font-variant-numeric:tabular-nums}
+:root:root:root .btn.fon9{margin-top:20px;flex:none;color:#4a1207!important;border:1px solid #ffe3a3!important;background:linear-gradient(180deg,#ffe6a8,#f6b64c)!important;box-shadow:0 0 0 3px rgba(233,180,81,.2),0 8px 24px rgba(30,4,4,.4)!important}
+:root:root:root .btn.fon9 .ic{color:#4a1207}
+.ig9v{position:relative;display:block;min-width:0;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#2a0709;overflow:hidden;cursor:pointer}
+.ig9v :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ig9v video{opacity:0;transition:opacity .4s}.ig9v video.on{opacity:1}
+.ig9v:focus-visible{outline:3px solid #ffe3a3;outline-offset:-3px}
+.hmw8 .ig9{margin-top:16px;border-radius:14px;flex:1}@media(min-width:701px){:is(.hmw8,.chd) .ig9v{aspect-ratio:auto;min-height:100%}}
+/* картинка в кнопке первого экрана */
+.gm9 img{width:32px;height:32px;margin:-6px 2px -6px -12px;border-radius:50%;object-fit:cover;border:1px solid #ffe3a3}
+@media(min-width:701px){.b1g{display:none!important}:root:root:root:root:root .h7b .btn.big,#boot .b1b a{padding:12px 20px;font-size:16px!important;min-height:50px}}
+.b1g{padding:0;background:none;font:inherit;cursor:pointer;border-color:rgba(255,227,163,.6)}.b1g i{background:linear-gradient(180deg,#ffe6a8,#f6b64c)}.b1g i:after{border-left-color:#4a1207}
+/* блок на главной */
+.ch9{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.ig9m{display:flex;flex-direction:column}.ig9b{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px 0}:root:root .ig9b h3{font-size:26px}:root:root .ig9b p{margin-top:6px}:root:root:root .ig9b .btn.fon9{margin:0}
+.pl9{display:flex;flex-wrap:wrap;gap:6px;padding:18px 20px 22px}.pl9 button{padding:9px 14px;border-radius:100px;border:1px solid rgba(255,227,163,.28);background:rgba(255,227,163,.07);color:#ffe9c4;font:inherit;font-size:14.500px;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}.pl9 button[aria-pressed=true]{background:#ffe0a0;border-color:#ffe0a0;color:#4a1207}
+:root:root .pr9{margin:0;padding:26px;display:flex;flex-direction:column;gap:22px;border-radius:18px}.pr9>.pm9{flex:1;display:grid;place-items:center;border-radius:14px;background:var(--accs);padding:24px;min-height:0}
+.pm9 .pms{display:block;width:min(100%,280px);height:auto;aspect-ratio:1;background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 34%,transparent);border-radius:10px}
+:root:root .pr9 :is(h2,h3){margin:0;font-size:26px;line-height:1.1;font-weight:500;letter-spacing:-.045em}.pr9 p{margin:8px 0 16px;color:var(--mute);line-height:1.4}
+/* дашборд */
+.chd{margin-top:16px}:root:root .chd .pr9 :is(h2,h3),:root:root .chd .ig9 h2{font-size:24px}:root:root .chd .pr9{padding:16px;display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:16px;align-items:center}.chd .pr9>.pm9{padding:12px;align-self:stretch}.chd .ig9t{padding:20px}:root:root .chd .ig9 p{font-size:15.500px;margin-top:8px}:root:root:root .chd .btn.fon9{margin-top:14px}.chd .pr9 p{font-size:15px}
+@media(max-width:1100px){.ch9{grid-template-columns:minmax(0,1fr)}:root:root .ch9 .pr9{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr);align-items:center}}
+@media(max-width:700px){.ig9{grid-template-columns:minmax(0,1fr)}.ig9:not(.ig9m) .ig9v{order:-1}.ig9t{padding:18px 18px 20px}:root:root .ig9 :is(h2,h3){font-size:28px}:root:root:root .ig9 .btn.fon9{width:100%;justify-content:center}.ig9b{flex-direction:column;align-items:stretch;padding:18px 18px 0}.pl9{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:16px 18px 20px}.pl9::-webkit-scrollbar{display:none}.pl9 button{flex:none;min-height:42px}
+ .hmw8 .ig9{margin-top:12px}.h7b .gm9{display:none!important}.ig8 .h7b .gm9{display:inline-flex!important}.h7b .btn[href="#uroki"]{order:3}:root:root:root:root:root .h8t:not(.ig8) .h7b .btn:nth-child(3){flex:1 1 auto!important}#boot:not(.ig) .b1b .gm9{display:none}#boot .b1b a[href="#uroki"]{order:3}#boot.hm:not(.ig){padding-top:122px}.h8:has(.b1g){padding-top:122px}.b1g{margin-top:18px}.h8:has(.b1g) .h7b{margin-top:14px}
+ :root:root .ch9 .pr9{padding:14px;gap:14px;grid-template-columns:112px minmax(0,1fr)}.ch9 .pr9>.pm9{padding:8px}:root:root .ch9 .pr9 :is(h2,h3){font-size:21px}.pr9 p{font-size:15px;margin:6px 0 12px}}
+@media(max-width:700px){:root:root:root:root:root .h8t:not(.ig8) .h7b .btn:is(:nth-child(3),:nth-child(5)){padding:12px 8px;font-size:15px!important}}
