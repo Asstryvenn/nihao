@@ -10,9 +10,9 @@ const xpbar=(p,c)=>`<div class="xpb" ${c?`style="--c:${c}"`:''}><i style="width:
 
 /* ----- журнал ответов ----- */
 function log(sub,k,ok){const p=st.prep,q=sub+':'+k,t=p.t[q]||[0,0];p.n++;p.ok+=ok;p.t[q]=[t[0]+1,t[1]+ok];
- const T=st.sn.td=isO(st.sn.td)?st.sn.td:{},d=T[day()]||(T[day()]={}),x=d[q]||[0,0];d[q]=[x[0]+1,x[1]+ok];Object.keys(T).sort().slice(0,-14).forEach(k=>delete T[k]);touch()}
+ const T=st.sn.td=isO(st.sn.td)?st.sn.td:{},d=T[day()]||(T[day()]={}),x=d[q]||[0,0];d[q]=[x[0]+1,x[1]+ok];rtGo();Object.keys(T).sort().slice(0,-14).forEach(k=>delete T[k]);touch()}
 const DUE=[0,1,3,7,14,30];
-function hlog(w,ok){const h=st.hsk[w]||[0,''],b=ok?Math.min(5,h[0]+1):0;st.hsk[w]=[b,addDays(day(),DUE[b])];st.prep.n++;st.prep.ok+=ok;touch()}
+function hlog(w,ok){const h=st.hsk[w]||[0,''],b=ok?Math.min(5,h[0]+1):0;st.hsk[w]=[b,addDays(day(),DUE[b])];st.prep.n++;st.prep.ok+=ok;rtGo();touch()}
 const learned=l=>HSK.filter(w=>(!l||w[4]===l)&&(st.hsk[w[0]]?.[0]||0)>=2).length;
 const lvl=()=>+st.hk.l||1;
 function words(l,n){const t=day(),a=HSK.filter(w=>w[4]===l),due=a.filter(w=>st.hsk[w[0]]&&st.hsk[w[0]][1]<=t),nw=a.filter(w=>!st.hsk[w[0]]),rest=a.filter(w=>st.hsk[w[0]]&&st.hsk[w[0]][1]>t);return [...shuf(due).slice(0,Math.ceil(n/2)),...shuf(nw),...shuf(due),...shuf(rest)].filter((x,i,z)=>z.indexOf(x)===i).slice(0,n)}

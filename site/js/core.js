@@ -104,7 +104,9 @@ async function printOut(title,body){const page=`<!DOCTYPE html><html><head><meta
 let voices=[];const loadV=()=>voices=window.speechSynthesis?.getVoices?.()||[];loadV();window.speechSynthesis?.addEventListener?.('voiceschanged',loadV);
 /* опыт */
 const LV=[[0,'Новичок'],[1000,'Кандидат'],[5000,'Стипендиат']],level=()=>{let i=0;while(LV[i+1]&&st.xp.n>=LV[i+1][0])i++;return i};
-function addXP(n,t,el){const l=level();st.xp.n+=n;const d=day(),a=st.xp.log,z=a[0];if(z&&z.t===t&&z.d===d)z.x+=n;else a.unshift({t,x:n,d});st.xp.log=a.slice(0,120);touch();
+/* человек что-то решил или досмотрел: можно спросить оценку, окно в ocenka.js */
+let rtQ=0;const rtGo=()=>{rtQ=rtQ||Date.now()};
+function addXP(n,t,el){if(t!=='Создал аккаунт')rtGo();const l=level();st.xp.n+=n;const d=day(),a=st.xp.log,z=a[0];if(z&&z.t===t&&z.d===d)z.x+=n;else a.unshift({t,x:n,d});st.xp.log=a.slice(0,120);touch();
  if(el&&n>4){const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.textContent='+'+n+' XP';f.style.cssText=`left:${Math.min(innerWidth-110,r.left)}px;top:${r.top}px`;(dlg.open?dlg:document.body).append(f);setTimeout(()=>f.remove(),1000)}
  if(level()>l)toast('Новый уровень: '+LV[level()][1])}
 const touch=()=>{const d=day();if(!st.prep.days.includes(d))st.prep.days=[...st.prep.days,d].slice(-400)};
