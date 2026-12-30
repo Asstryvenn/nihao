@@ -50,5 +50,6 @@ export async function GET(req) {
   await db.from('hits').delete().lt('until', ago(1));
   await db.from('otp_codes').delete().lt('created_at', ago(2));
   await db.from('visits').delete().lt('at', ago(90));
+  await db.from('igra_players').delete().lt('at', ago(0.01));
   return Response.json(res);
 }

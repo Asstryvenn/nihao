@@ -121,6 +121,7 @@ export const start = port => new Promise(res => {
       if (p.startsWith('/rest/v1/rpc/')) {
         const f = p.slice(13), h = T.hits.find(x => x.k === b?.p_key);
         if (f === 'hit') { const t = Date.now(); if (h && Date.parse(h.until) > t) return out(++h.n); const n = { k: b.p_key, n: 1, until: new Date(t + b.p_secs * 1000).toISOString() }; h ? Object.assign(h, n) : T.hits.push(n); return out(1); }
+        if (f === 'igra_beat') { if (process.env.NOIG) return out({ message: 'нет функции' }, 404); const G = T.igra ??= {}, t = Date.now(); G[b.p_id] = { p: b.p_p, d: b.p_d, t }; return out(Object.entries(G).filter(([i, v]) => i !== b.p_id && v.p === b.p_p && t - v.t < 12e3).slice(0, 12).map(([i, v]) => ({ ...v.d, i }))); }
         if (f === 'unhit') { if (h) h.n--; return out(null); }
         if (f === 'ai_spent') return out(T.ai_usage.reduce((n, x) => n + +x.cost, 0));
         if (f === 'admin_stats') return out({ users: T.profiles.length, active7: 12, saved: 84, pro: 2, tickets: 2, ai_day: 14, ai_month: 312, cost_day: 0.0042, cost_month: 0.1261, days: T.admin_days || [] });
