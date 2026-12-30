@@ -4,7 +4,9 @@ let KD=null,kqM={},kqR=null,kqAC=null;
 const kqS=()=>isO(st.sn.ks)&&st.sn.ks.d?st.sn.ks:(st.sn.ks={c:'h',l:1,d:{},g:30});
 const kqLoad=()=>KD?Promise.resolve():Promise.all([dj('kurs'),wload(1),urLoad().catch(()=>{}),tyLoad()]).then(([a])=>{KD=a;kqM={}});
 const KQC=()=>[['h',L('Chinese','Китайский','Қытай тілі')],['math',T(PREP.math.name)],['physics',T(PREP.physics.name)],['chem',T(PREP.chem.name)],['zh',L('CSCA Chinese','Китайский CSCA','CSCA қытай тілі')]];
-const kqG=w=>{const g=KD.g[w[0]];if(g)return st.lang==="kk"&&g[2]||g[isE()?0:1];let m=(mn3(w)||'').split(/[;(]/)[0].trim();if(m.length>32)m=m.split(',')[0].trim();return m};
+/* короткое значение: первая часть, где что-то остаётся без пояснений в скобках */
+const mnS=s=>{for(const p of (s||'').split(';')){const x=p.replace(/\([^)]*\)?/g,'').replace(/\s+/g,' ').trim().replace(/^[,.]\s*/,'');if(x)return x}return ''};
+const kqG=w=>{const g=KD?.g?.[w[0]];if(g)return st.lang==="kk"&&g[2]||g[isE()?0:1];let m=mnS(mn3(w));if(m.length>32)m=m.split(',')[0].trim();return m};
 const kqBad=/variant|prefix|used in|surname|classifier|erhua|^see |abbr|particle|suffix/i;
 /* перемешивание, одинаковое при каждом заходе: порядок уроков не должен прыгать */
 const kqMix=a=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};

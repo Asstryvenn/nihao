@@ -1,7 +1,7 @@
 /* Тексты сайта. Менять можно без знания кода. */
 /* Впиши контакты: ссылки сами появятся в подвале, поддержке и формах */
 /* seller: кто продаёт Pro, например «ИП Фамилия И. О., БИН/ИИН, адрес». Без него оплату не открывай */
-const CONTACT={telegram:'',email:'',instagram:'',seller:''};
+const CONTACT={telegram:'lethevx',email:'',instagram:'feilunahub.official',seller:''};
 /* Когда появится сервер: адрес API и вход через Google (см. js/core.js, Store) */
 const SERVER={api:'',google:false,mail:false,ai:false,say:false,sell:false,pay:''};
 /* подписка спрятана, всё бесплатно. На сервере включается ключом SELL_PRO=1 */

@@ -9,7 +9,7 @@ const knT=a=>L(a[1],a[0],a[2]),knS=()=>isO(st.sn.kn)?st.sn.kn:(st.sn.kn={});
 /* слово: пиньинь и перевод. Сначала словарь фильма, потом слова HSK */
 /* одно написание, два чтения: смысл зависит от пиньиня */
 const KNP={'只zhī':()=>L('measure word','счётное слово','мөлшер сөз'),'只zhǐ':()=>L('only','только','тек'),'长zhǎng':()=>L('to grow','расти','өсу'),'过guo':()=>L('experienced','уже бывало','болған іс'),'过guò':()=>L('to pass','пройти','өту'),'种zhòng':()=>L('to plant','сажать','отырғызу')};
-const knW=(z,p)=>{const o=p&&KNP[z+p];if(o)return o();const g=KN?.g[z],h=WM.get(z);if(g)return L(g[1],g[0],g[2]);if(h){const m=st.lang==='en'?(h[3]||'').split(/[;(]/)[0]:kqG(h)||'';return m.split(/[,;]/).slice(0,2).join(',').trim()}return ''};
+const knW=(z,p)=>{const o=p&&KNP[z+p];if(o)return o();const g=KN?.g[z],h=WM.get(z);if(g)return L(g[1],g[0],g[2]);if(h){const m=st.lang==='en'?mnS(h[3]):kqG(h)||'';return m.split(/[,;]/).slice(0,2).join(',').trim()}return ''};
 const knLv=z=>WM.get(z)?.[4];
 /* избранные слова: [иероглифы, пиньинь, откуда]. Перевод берём из словаря, чтобы он менялся вместе с языком */
 const fwS=()=>Array.isArray(st.sn.fw)?st.sn.fw:(st.sn.fw=[]),fwOn=z=>fwS().some(x=>x[0]===z);
